@@ -7,6 +7,7 @@ import { routes } from "@/constants/routes";
 import { resolveRequestCheckoutCountry } from "@/lib/marketing/checkout-country";
 import { getAtplProgramMarketing } from "@/lib/marketing/atpl-program-marketing";
 import { resolveAtplSubjectRef } from "@/lib/marketing/resolve-atpl-subject";
+import { programmePageForCourse } from "@/lib/marketing/programme-packages";
 import { getPublicListedCourseByRef } from "@/services/courses/course-service";
 import { listAtplPackageReviewSubjects } from "@/services/marketing/atpl-package-review";
 
@@ -46,6 +47,8 @@ export default async function PublicCourseOrSubjectPage({ params }: PageProps) {
 
   const course = getPublicListedCourseByRef(id);
   if (course) {
+    const programme = programmePageForCourse(course);
+    if (programme) redirect(programme.href);
     return <PublicCatalogCoursePage course={course} />;
   }
 
