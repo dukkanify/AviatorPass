@@ -60,13 +60,11 @@ describe("final client review copy", () => {
     expect(NAV_ITEMS.some((item) => /private session/i.test(item.label))).toBe(false);
     const courses = NAV_ITEMS.find((item) => item.label === "Online Courses");
     expect(courses?.href).toBe(routes.onlineCourses);
-    expect(courses?.children?.map((child) => child.hint ?? "")).toEqual([
-      "Airline Transport Pilot License, Live",
-      "Introduction to aviation, Recorded",
-      "Introduction to aviation, Live 1:1",
-      "English Language Proficiency, Live",
-      "PPL ground school, Recorded",
-      "PPL ground school, Live 1:1",
+    expect(courses?.children?.map((child) => [child.label, child.hint ?? "", child.href])).toEqual([
+      ["ATPL Course", "Airline Transport Pilot License, Live", routes.atpl],
+      ["Basics of Aviation", "Introduction to aviation", routes.onlineCoursesBasics],
+      ["ELP Mock Exams Live", "English Language Proficiency, Live", routes.onlineCoursesElp],
+      ["Private Pilot License", "PPL ground school", routes.onlineCoursesPpl],
     ]);
     expect(ONLINE_COURSE_PROGRAMMES.map((p) => p.title)).toEqual([
       "ATPL Course",
