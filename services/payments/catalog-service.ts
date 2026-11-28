@@ -241,6 +241,104 @@ export function updateAtplTierPrices(
   return saved;
 }
 
+export const PROGRAMME_PACKAGE_PRICE_SKUS = [
+  "BASICS-RECORDED",
+  "BASICS-LIVE",
+  "PPL-RECORDED",
+  "PPL-LIVE",
+] as const;
+
+export type ProgrammePackagePriceSku = (typeof PROGRAMME_PACKAGE_PRICE_SKUS)[number];
+
+const PROGRAMME_PACKAGE_PRICE_LABELS: Record<
+  ProgrammePackagePriceSku,
+  { programme: string; packageName: string }
+> = {
+  "BASICS-RECORDED": { programme: "Basics of Aviation", packageName: "Recorded" },
+  "BASICS-LIVE": { programme: "Basics of Aviation", packageName: "Live One-to-One" },
+  "PPL-RECORDED": { programme: "Private Pilot License", packageName: "Recorded" },
+  "PPL-LIVE": { programme: "Private Pilot License", packageName: "Live One-to-One" },
+};
+
+export function isProgrammePackagePriceSku(value: unknown): value is ProgrammePackagePriceSku {
+  return (
+    typeof value === "string" &&
+    (PROGRAMME_PACKAGE_PRICE_SKUS as readonly string[]).includes(value)
+  );
+}
+
+export type ProgrammePackagePricesMajor = {
+  sku: ProgrammePackagePriceSku;
+  programme: string;
+  packageName: string;
+  productId: string | null;
+  prices: Record<string, number>;
+};
+
+function getProductBySku(sku: string): CatalogProduct | null {
+  return readPaymentsDb().products.find((product) => product.metadata?.sku === sku) ?? null;
+}
+
+function productPricesMajor(product: CatalogProduct | null | undefined): Record<string, number> {
+  const next: Record<string, number> = {};
+  const fallbackCurrency = product?.currency || "KWD";
+  for (const code of ATPL_PRICE_CODES) {
+    const minor =
+      product?.pricesByCurrency?.[code] ??
+      (code === fallbackCurrency ? product?.priceAmount : undefined);
+    next[code] = typeof minor === "number" ? minorToMajor(minor, code) : 0;
+  }
+  return next;
+}
+
+export function listProgrammePackagePricesMajor(): ProgrammePackagePricesMajor[] {
+  return PROGRAMME_PACKAGE_PRICE_SKUS.map((sku) => {
+    const product = getProductBySku(sku);
+    const labels = PROGRAMME_PACKAGE_PRICE_LABELS[sku];
+    return {
+      sku,
+      programme: labels.programme,
+      packageName: labels.packageName,
+      productId: product?.id ?? null,
+      prices: productPricesMajor(product),
+    };
+  });
+}
+
+export function updateProgrammePackagePrices(
+  user: UserProfile,
+  tiers: Partial<Record<ProgrammePackagePriceSku, Record<string, number>>>,
+): CatalogProduct[] {
+  assertCanManageFinance(user);
+  const saved: CatalogProduct[] = [];
+  for (const [sku, majors] of Object.entries(tiers)) {
+    if (!isProgrammePackagePriceSku(sku) || !majors) continue;
+    const existing = getProductBySku(sku);
+    if (!existing) throw new PaymentError(`${sku} product is missing`, 404);
+    const next = applyMajorPrices(existing, majors);
+    saved.push(
+      upsertProduct(user, {
+        id: existing.id,
+        name: existing.name,
+        description: existing.description,
+        pricingModel: existing.pricingModel,
+        courseId: existing.courseId,
+        instructorId: existing.instructorId,
+        priceAmount: next.priceAmount,
+        compareAtAmount: existing.compareAtAmount,
+        currency: next.currency,
+        pricesByCurrency: next.pricesByCurrency,
+        isFree: existing.isFree,
+        active: existing.active,
+      }),
+    );
+  }
+  if (saved.length === 0) {
+    throw new PaymentError("Provide prices for at least one course package", 400);
+  }
+  return saved;
+}
+
 export function listCoupons() {
   return [...readPaymentsDb().coupons].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }

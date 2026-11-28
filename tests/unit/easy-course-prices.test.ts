@@ -6,17 +6,22 @@ import { findUserByEmail, toUserProfile } from "@/services/auth/store";
 import {
   getAtplProductBySku,
   listAtplTierPricesMajor,
+  listProducts,
+  listProgrammePackagePricesMajor,
   updateAtplPackagePrices,
   updateAtplTierPrices,
+  updateProgrammePackagePrices,
 } from "@/services/payments/catalog-service";
 import { resolveCountryPrice } from "@/services/payments/country-pricing";
 import { majorToMinor } from "@/services/payments/money";
+import { ensureCustomerJourneyProducts } from "@/services/journeys/customer-journey-catalog";
 import { ensurePaymentsSeeded } from "@/services/payments/seed";
 
 describe("easy course prices", () => {
   beforeAll(() => {
     ensureDemoUsersSeeded();
     ensurePaymentsSeeded();
+    ensureCustomerJourneyProducts();
   });
 
   it("builds a valid course code from the title", () => {
@@ -69,5 +74,42 @@ describe("easy course prices", () => {
       "ATPL-5": originalMap["ATPL-5"]!,
       "ATPL-PACKAGE": originalMap["ATPL-PACKAGE"]!,
     });
+  });
+
+  it("lets Super Admin set Basics and PPL Live/Recorded package prices", () => {
+    const admin = toUserProfile(findUserByEmail("superadmin@aviatorpass.com")!);
+    const before = listProgrammePackagePricesMajor();
+    expect(before.map((row) => row.sku)).toEqual([
+      "BASICS-RECORDED",
+      "BASICS-LIVE",
+      "PPL-RECORDED",
+      "PPL-LIVE",
+    ]);
+    const original = Object.fromEntries(before.map((row) => [row.sku, row.prices]));
+
+    updateProgrammePackagePrices(admin, {
+      "BASICS-RECORDED": { KWD: 111, AED: 1300, SAR: 1310, USD: 360, EUR: 1320 },
+      "BASICS-LIVE": { KWD: 222, AED: 2600, SAR: 2610, USD: 720, EUR: 2620 },
+    });
+
+    const after = Object.fromEntries(
+      listProgrammePackagePricesMajor().map((row) => [row.sku, row.prices]),
+    );
+    expect(after["BASICS-RECORDED"]?.KWD).toBe(111);
+    expect(after["BASICS-LIVE"]?.KWD).toBe(222);
+
+    const recorded = listProducts({ activeOnly: true }).find(
+      (product) => product.metadata?.sku === "BASICS-RECORDED",
+    );
+    expect(recorded).toBeTruthy();
+    expect(resolveCountryPrice(recorded!, "KW")).toMatchObject({
+      currency: "KWD",
+      amount: majorToMinor(111, "KWD"),
+    });
+
+    updateProgrammePackagePrices(
+      admin,
+      original as Parameters<typeof updateProgrammePackagePrices>[1],
+    );
   });
 });

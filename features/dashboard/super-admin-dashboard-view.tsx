@@ -90,19 +90,23 @@ function SuperAdminDashboardView() {
       if (json.data.journey) setJourney(json.data.journey);
     }
     async function load() {
-      const counts = (await (
-        await fetch("/api/dashboard/metrics?scope=super_admin&part=counts", {
-          cache: "no-store",
-        })
-      ).json()) as MetricsJson;
-      if (cancelled) return;
-      apply(counts);
-      setLoading(false);
-      const full = (await (
-        await fetch("/api/dashboard/metrics?scope=super_admin", { cache: "no-store" })
-      ).json()) as MetricsJson;
-      if (cancelled) return;
-      apply(full);
+      try {
+        const counts = (await (
+          await fetch("/api/dashboard/metrics?scope=super_admin&part=counts", {
+            cache: "no-store",
+          })
+        ).json()) as MetricsJson;
+        if (cancelled) return;
+        apply(counts);
+        setLoading(false);
+        const full = (await (
+          await fetch("/api/dashboard/metrics?scope=super_admin", { cache: "no-store" })
+        ).json()) as MetricsJson;
+        if (cancelled) return;
+        apply(full);
+      } catch {
+        if (!cancelled) setLoading(false);
+      }
     }
     void load();
     return () => {
@@ -220,9 +224,15 @@ function SuperAdminDashboardView() {
             },
             {
               label: "Create course",
-              href: "/super-admin/courses",
+              href: "/super-admin/courses?create=1",
               icon: BookOpen,
-              description: "Open the course catalog",
+              description: "Add a course from the control panel",
+            },
+            {
+              label: "Package prices",
+              href: "/super-admin/courses#programme-prices",
+              icon: DollarSign,
+              description: "Set Basics and PPL Live and Recorded prices",
             },
             {
               label: "Analytics",

@@ -66,6 +66,7 @@ import { courseFetch } from "@/features/courses/lib/api";
 import { AtplSubjectsEasyPanel } from "@/features/courses/components/atpl-subjects-easy-panel";
 import { CourseFormDialog } from "@/features/courses/components/course-form-dialog";
 import { EasyAtplPrices } from "@/features/courses/components/easy-atpl-prices";
+import { EasyProgrammePrices } from "@/features/courses/components/easy-programme-prices";
 import { InlineCoursePrice } from "@/features/courses/components/inline-course-price";
 import { CourseStatsWidgets } from "@/features/courses/components/course-stats-widgets";
 import { formatRelative } from "@/utils/format";
@@ -137,6 +138,16 @@ function CourseManagementView({
   React.useEffect(() => {
     void load();
   }, [load]);
+
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("create") !== "1") return;
+    setEditingCourse(null);
+    setFormOpen(true);
+    params.delete("create");
+    const next = `${window.location.pathname}${params.toString() ? `?${params}` : ""}`;
+    window.history.replaceState(null, "", next);
+  }, []);
 
   async function runAction(id: string, action: string) {
     const result = await courseFetch(`/api/courses/${id}/actions`, {
@@ -400,6 +411,8 @@ function CourseManagementView({
       />
 
       <CourseStatsWidgets stats={stats} loading={loading} categoryHref={`${basePath}/categories`} />
+
+      {canManagePublishing ? <EasyProgrammePrices /> : null}
 
       <Card className="rounded-2xl shadow-soft">
         <CardHeader className="pb-3">
