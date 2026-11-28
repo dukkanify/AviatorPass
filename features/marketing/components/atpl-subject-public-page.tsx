@@ -53,7 +53,7 @@ function AtplSubjectPublicPage({
               src={subject.imageUrl}
               title={subject.title}
               code={subject.code}
-              className="aspect-[4/3] w-full object-cover"
+              className="aspect-[16/9] w-full object-cover sm:aspect-[4/3]"
             />
           </div>
         </div>
@@ -69,10 +69,18 @@ function AtplSubjectPublicPage({
                 <Link
                   key={row.id}
                   href={atplSubjectPublicHref(row)}
-                  className="rounded-2xl border border-border bg-card px-4 py-3 text-sm hover:border-accent"
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 text-sm hover:border-accent"
                 >
-                  <span className="text-xs text-muted-foreground">{row.code}</span>
-                  <p className="font-medium text-foreground">{row.title}</p>
+                  <AtplSubjectCover
+                    src={row.imageUrl}
+                    title={row.title}
+                    code={row.code}
+                    className="h-14 w-[5.5rem] shrink-0 overflow-hidden rounded-xl object-cover"
+                  />
+                  <span>
+                    <span className="text-xs text-muted-foreground">{row.code}</span>
+                    <p className="font-medium text-foreground">{row.title}</p>
+                  </span>
                 </Link>
               ))}
           </div>

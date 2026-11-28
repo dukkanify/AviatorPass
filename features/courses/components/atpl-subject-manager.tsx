@@ -22,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AtplSubjectCover } from "@/components/media/atpl-subject-cover";
 import { CourseMediaUploader } from "@/features/courses/components/course-studio/course-media-uploader";
 import { courseFetch } from "@/features/courses/lib/api";
 import { routes } from "@/constants/routes";
@@ -230,14 +231,12 @@ function AtplSubjectManager({ basePath, roleLabel }: AtplSubjectManagerProps) {
               <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
                   <GripVertical className="mt-1 h-4 w-4 cursor-grab text-muted-foreground" />
-                  {row.imageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={row.imageUrl}
-                      alt=""
-                      className="mt-0.5 h-10 w-10 rounded-md object-cover"
-                    />
-                  ) : null}
+                  <AtplSubjectCover
+                    src={row.imageUrl}
+                    title={row.title}
+                    code={row.code}
+                    className="mt-0.5 h-10 w-[3.75rem] overflow-hidden rounded-md object-cover"
+                  />
                   <div>
                     <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                       Order {index + 1}
