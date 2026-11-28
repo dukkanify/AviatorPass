@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { requireAuth, requirePermission } from "@/services/auth/guards";
 import { PERMISSIONS } from "@/constants/permissions";
+import { ensureCustomerJourneyProducts } from "@/services/journeys/customer-journey-catalog";
 import { ensurePaymentsSeeded } from "@/services/payments/seed";
 import type { AtplPackageSku } from "@/constants/atpl-complete-package";
 import { revalidateMarketingPaths } from "@/lib/marketing/revalidate-marketing";
@@ -10,8 +11,11 @@ import {
   getPaymentSettings,
   listCoupons,
   listAtplTierPricesMajor,
+  listProgrammePackagePricesMajor,
   listProducts,
   updateAtplTierPrices,
+  updateProgrammePackagePrices,
+  type ProgrammePackagePriceSku,
   updatePaymentSettings,
   upsertProduct,
   validateCoupon,
@@ -41,6 +45,15 @@ export async function GET(request: Request) {
       return NextResponse.json({
         success: true,
         data: { tiers },
+        error: null,
+      });
+    }
+    if (view === "programme_prices") {
+      await requirePermission(PERMISSIONS.SYSTEM_PAYMENTS);
+      ensureCustomerJourneyProducts();
+      return NextResponse.json({
+        success: true,
+        data: { packages: listProgrammePackagePricesMajor() },
         error: null,
       });
     }
@@ -85,6 +98,30 @@ export async function POST(request: Request) {
         data: {
           updated: saved.map((product) => product.metadata?.sku),
           tiers: listAtplTierPricesMajor(),
+        },
+        error: null,
+      });
+    }
+
+    if (body?.action === "programme_prices") {
+      const saved = updateProgrammePackagePrices(
+        user,
+        (body.packages as
+          | Partial<Record<ProgrammePackagePriceSku, Record<string, number>>>
+          | undefined) ?? {},
+      );
+      revalidateMarketingPaths([
+        "/",
+        "/online-courses",
+        "/online-courses/basics",
+        "/online-courses/ppl",
+        "/courses",
+      ]);
+      return NextResponse.json({
+        success: true,
+        data: {
+          updated: saved.map((product) => product.metadata?.sku),
+          packages: listProgrammePackagePricesMajor(),
         },
         error: null,
       });
