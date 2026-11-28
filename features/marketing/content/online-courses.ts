@@ -34,11 +34,11 @@ export const ONLINE_COURSE_PROGRAMMES = [
     href: routes.onlineCoursesBasics,
     enrollLabel: "View Basics of Aviation",
     modes: [
-      { label: "Recorded", href: `${routes.onlineCoursesBasics}?mode=recorded` },
-      { label: "Live One-to-One", href: `${routes.onlineCoursesBasics}?mode=live` },
+      { label: "Recorded", href: `${routes.onlineCoursesBasics}#recorded` },
+      { label: "Live One-to-One", href: `${routes.onlineCoursesBasics}#live` },
     ],
     summary:
-      "A foundation programme for new aviation students, available as a recorded course or live 1:1 with an EASA Certified Instructor.",
+      "A foundation programme for new aviation students. One course page, with Recorded and Live 1:1 packages.",
     points: [
       "Recorded self-paced lane",
       "Live One-to-One lane",
@@ -69,11 +69,11 @@ export const ONLINE_COURSE_PROGRAMMES = [
     href: routes.onlineCoursesPpl,
     enrollLabel: "View Private Pilot License",
     modes: [
-      { label: "Recorded", href: `${routes.onlineCoursesPpl}?mode=recorded` },
-      { label: "Live One-to-One", href: `${routes.onlineCoursesPpl}?mode=live` },
+      { label: "Recorded", href: `${routes.onlineCoursesPpl}#recorded` },
+      { label: "Live One-to-One", href: `${routes.onlineCoursesPpl}#live` },
     ],
     summary:
-      "PPL ground school as a recorded programme or live 1:1 training with an EASA Certified Instructor.",
+      "PPL ground school on one course page, with Recorded and Live 1:1 packages.",
     points: [
       "Recorded self-paced lane",
       "Live One-to-One lane",
@@ -102,14 +102,14 @@ export const BASICS_PAGE = {
   kicker: "Online Courses",
   title: "Basics of Aviation",
   intro:
-    "Start your aviation education with a foundation programme designed for new students. Choose recorded self-paced study or live 1:1 sessions with an EASA Certified Instructor.",
+    "Start your aviation education with a foundation programme designed for new students. Choose the recorded package or live 1:1 with an EASA Certified Instructor on this page.",
 } as const;
 
 export const PPL_PAGE = {
   kicker: "Online Courses",
   title: "Private Pilot License",
   intro:
-    "PPL ground school on Aviator Pass. Train with recorded lessons or live 1:1 instruction from EASA Certified Instructors.",
+    "PPL ground school on Aviator Pass. Choose the recorded package or live 1:1 instruction from an EASA Certified Instructor on this page.",
 } as const;
 
 export const ELP_PAGE = {
