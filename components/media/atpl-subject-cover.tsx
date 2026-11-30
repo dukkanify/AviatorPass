@@ -1,5 +1,6 @@
 "use client";
 
+import { AtplSubjectArt } from "@/components/media/atpl-subject-art";
 import { SafeImage } from "@/components/media/safe-image";
 import { usableMediaSrc } from "@/lib/media/public-media-url";
 import { cn } from "@/lib/utils";
@@ -16,12 +17,7 @@ function AtplSubjectCover({ src, title, code, className }: AtplSubjectCoverProps
     return <SafeImage src={src} alt={title} className={className} />;
   }
 
-  return (
-    <div className={cn("atpl-subject-cover", className)} role="img" aria-label={title}>
-      <span className="atpl-subject-cover-kicker">{code ? `ATPL ${code}` : "ATPL"}</span>
-      <span className="atpl-subject-cover-name">{title}</span>
-    </div>
-  );
+  return <AtplSubjectArt code={code} title={title} className={cn("atpl-subject-cover", className)} />;
 }
 
 export { AtplSubjectCover };

@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { SafeImage } from "@/components/media/safe-image";
+import { AtplSubjectCover } from "@/components/media/atpl-subject-cover";
 import { ATPL_COMPLETE_PACKAGE_SUBJECTS } from "@/constants/atpl-complete-package";
 import { CourseMediaUploader } from "@/features/courses/components/course-studio/course-media-uploader";
 import { courseFetch } from "@/features/courses/lib/api";
@@ -102,17 +102,12 @@ function AtplSubjectsEasyPanel() {
                 onClick={() => setDraft(card)}
                 className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 text-left hover:border-accent"
               >
-                {card.imageUrl ? (
-                  <SafeImage
-                    src={card.imageUrl}
-                    alt=""
-                    className="h-14 w-20 shrink-0 rounded-lg object-cover"
-                  />
-                ) : (
-                  <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-muted text-[10px] uppercase tracking-wide text-muted-foreground">
-                    Add photo
-                  </span>
-                )}
+                <AtplSubjectCover
+                  src={card.imageUrl}
+                  title={card.title}
+                  code={card.code}
+                  className="h-14 w-20 shrink-0 overflow-hidden rounded-lg object-cover"
+                />
                 <span>
                   <span className="block text-xs text-muted-foreground">{card.code}</span>
                   <span className="block text-sm font-medium text-foreground">{card.title}</span>
@@ -130,8 +125,8 @@ function AtplSubjectsEasyPanel() {
               {draft?.code} · {draft?.title}
             </DialogTitle>
             <DialogDescription>
-              Upload a photo and a short description. Public page:{" "}
-              {draft ? atplSubjectPublicHref(draft) : ""}
+              Each subject already has a matching icon. Upload a photo only if you want to replace
+              it. Public page: {draft ? atplSubjectPublicHref(draft) : ""}
             </DialogDescription>
           </DialogHeader>
           {draft ? (
