@@ -3,11 +3,16 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { QA_ITEMS } from "@/features/marketing/content/qa";
+import { QA_ITEMS, QA_PAGE } from "@/features/marketing/content/qa";
 
 const PAYMENT_START = /pay|account before|currency|apple pay|payment fails/i;
 
 describe("Q&A page", () => {
+  it("uses a visitor-facing heading instead of a content outline", () => {
+    expect(QA_PAGE.heading).toBe("What to know before you enrol");
+    expect(QA_PAGE.heading).not.toMatch(/then enrolment/i);
+  });
+
   it("opens with programmes, not payment", () => {
     expect(QA_ITEMS[0]?.topic).toBe("courses");
     expect(QA_ITEMS[0]?.q).not.toMatch(PAYMENT_START);

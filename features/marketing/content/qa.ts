@@ -107,7 +107,6 @@ export const QA_ITEMS: readonly QaItem[] = [
 export const QA_PAGE = {
   kicker: "Frequently asked questions",
   title: "Q&A",
-  intro:
-    "Start with the programmes: Foundation, PPL, ATPL, and certificates. Enrolment and payment answers follow.",
-  heading: "Courses, certificates, then enrolment",
+  intro: "Clear answers about Foundation, PPL, ATPL, certificates, and how enrolment works.",
+  heading: "What to know before you enrol",
 } as const;
