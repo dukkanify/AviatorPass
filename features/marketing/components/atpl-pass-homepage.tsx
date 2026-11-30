@@ -1,16 +1,16 @@
 import Link from "@/components/ui/app-link";
 import {
+  ArrowRight,
   ArrowUpRight,
   Award,
   BarChart3,
-  BookOpen,
   CalendarCheck,
   Headphones,
   Layers3,
   MonitorPlay,
   Radio,
+  Route,
   Shield,
-  UserPlus,
   Users,
   Video,
   Zap,
@@ -29,7 +29,7 @@ import { MarketingSectionKicker } from "@/features/marketing/components/marketin
 import { routes } from "@/constants/routes";
 import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 
-const HOW_IT_WORKS_ICONS = [UserPlus, BookOpen, CalendarCheck, Video] as const;
+const HOW_IT_WORKS_ICONS = [Route, Layers3, CalendarCheck, Video] as const;
 
 const FEATURE_ICONS = [
   Video,
@@ -143,6 +143,7 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
             {howItWorks.steps.map((step, index) => {
               const Icon = HOW_IT_WORKS_ICONS[index]!;
               const number = String(index + 1).padStart(2, "0");
+              const isLast = index === howItWorks.steps.length - 1;
               return (
                 <li key={`${number}-${step.title}`} className="atpl-how-step">
                   <div className="atpl-how-step-top">
@@ -155,6 +156,11 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
                   </div>
                   <h3 className="atpl-how-title">{step.title}</h3>
                   <p className="atpl-how-body">{step.body}</p>
+                  {isLast ? null : (
+                    <span className="atpl-how-arrow" aria-hidden>
+                      <ArrowRight className="h-5 w-5" strokeWidth={2.25} />
+                    </span>
+                  )}
                 </li>
               );
             })}
