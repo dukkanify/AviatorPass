@@ -108,5 +108,5 @@ export const QA_PAGE = {
   kicker: "Frequently asked questions",
   title: "Q&A",
   intro: "Clear answers about Foundation, PPL, ATPL, certificates, and how enrolment works.",
-  heading: "What to know before you enrol",
+  heading: "Frequently Asked Questions",
 } as const;

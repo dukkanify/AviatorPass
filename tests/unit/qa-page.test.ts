@@ -8,9 +8,10 @@ import { QA_ITEMS, QA_PAGE } from "@/features/marketing/content/qa";
 const PAYMENT_START = /pay|account before|currency|apple pay|payment fails/i;
 
 describe("Q&A page", () => {
-  it("uses a visitor-facing heading instead of a content outline", () => {
-    expect(QA_PAGE.heading).toBe("What to know before you enrol");
+  it("uses Frequently Asked Questions as the section heading", () => {
+    expect(QA_PAGE.heading).toBe("Frequently Asked Questions");
     expect(QA_PAGE.heading).not.toMatch(/then enrolment/i);
+    expect(QA_PAGE.heading).not.toMatch(/What to know before you enrol/i);
   });
 
   it("opens with programmes, not payment", () => {
