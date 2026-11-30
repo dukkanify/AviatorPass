@@ -81,7 +81,13 @@ function AboutPageContent() {
               <h2 className="atpl-about-intro-title">Built for every stage of the pilot journey</h2>
             </div>
             <div className="atpl-about-intro-copy">
-              <p>{about.whoWeAre}</p>
+              {about.whoWeAre
+                .split(/\n\n+/)
+                .map((paragraph) => paragraph.trim())
+                .filter(Boolean)
+                .map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
             </div>
           </article>
 

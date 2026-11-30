@@ -281,6 +281,10 @@
   color: rgba(20, 48, 72, 0.78);
 }
 
+.atpl-about-intro-copy p + p {
+  margin-top: 1rem;
+}
+
 .atpl-about-story {
   display: grid;
   gap: 0;
