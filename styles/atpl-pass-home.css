@@ -1177,6 +1177,56 @@ a.atpl-subject-card {
   justify-content: center;
 }
 
+.atpl-qa-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) {
+  .atpl-qa-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+}
+
+.atpl-qa-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.35rem 1.25rem 1.2rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(20, 48, 72, 0.08);
+  background: white;
+  box-shadow: 0 8px 28px -18px rgba(20, 48, 72, 0.14);
+}
+
+.atpl-qa-card-topic {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #9e712e;
+}
+
+.atpl-qa-card-q {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-display), "Exo 2", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--landing-ink-soft);
+}
+
+.atpl-qa-card-a {
+  margin: 0.7rem 0 0;
+  flex: 1 1 auto;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+
 .atpl-faq-item {
   border-color: rgba(20, 48, 72, 0.08);
 }
