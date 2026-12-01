@@ -7,6 +7,7 @@ import { ATPL_DESCRIPTION } from "@/features/marketing/content/atpl-course-landi
 import {
   BASICS_PAGE,
   COURSE_DESCRIPTION_HEADINGS,
+  ELP_PAGE,
   PPL_PAGE,
 } from "@/features/marketing/content/online-courses";
 import { listSiteCopySnapshots } from "@/services/marketing/site-copy-service";
@@ -26,6 +27,8 @@ describe("course page descriptions", () => {
     expect(BASICS_PAGE.benefits.toLowerCase()).toContain("personal use");
     expect(PPL_PAGE.whoFor.toLowerCase()).toContain("ppl");
     expect(ATPL_DESCRIPTION.benefits.toLowerCase()).toContain("competency-based");
+    expect(ELP_PAGE.whatIs.toLowerCase()).toContain("all aviators must take it");
+    expect(ELP_PAGE.whoFor.toLowerCase()).toContain("upcoming elp test");
   });
 
   it("renders the four description headings on programme and ATPL pages", () => {

@@ -54,7 +54,7 @@ export const ONLINE_COURSE_PROGRAMMES = [
     enrollLabel: "View ELP mock exams",
     modes: [{ label: "Live", href: routes.onlineCoursesElp }],
     summary:
-      "Live English Language Proficiency mock exam. Choose a slot, review rush fees, pay, then sit the exam on Zoom. Certificate after examiner approval.",
+      "English Language Proficiency is a test required of all aviators. Sit a live ELP mock exam to prepare for the official test or to see how aviation English works.",
     points: [
       "Mon-Fri 17:00-20:00, Sat-Sun 09:00-18:00 (Kuwait)",
       "Rush fees under 24h and 6-12h shown before pay",
@@ -165,14 +165,14 @@ export const ELP_PAGE = {
   kicker: "Online Courses",
   title: "ELP Mock Exams Live",
   intro:
-    "Book a live English Language Proficiency mock exam with an EASA Certified Instructor. Choose a slot in the published hours, review the total including any rush fee, pay, then join the Zoom room. The Aviator Pass certificate is issued after the examiner approves the session.",
+    "English Language Proficiency is a test required of all pilots, whether they work in ATC or hold a Private Pilot License or a Commercial Pilot License. All aviators must take it.",
   whatIs:
-    "A live English Language Proficiency mock exam with an EASA Certified Instructor, so you know what to expect in the real ELP exam.",
+    "English Language Proficiency is a test required of all pilots, whether they work in ATC or hold a Private Pilot License or a Commercial Pilot License. All aviators must take it. This test measures your level of aviation English, the main language of aviation.",
   whoFor:
-    "This mock exam is for students who need to practise ELP before sitting the official test.",
+    "This ELP mock exam prepares you if you have an upcoming ELP test, if you want to enter the aviation world and see how strong your aviation English is, or if you want to learn how aviation English works.",
   includes:
-    "A booked live Zoom mock exam, with instructor materials and feedback during the session.",
+    "A live English Language Proficiency mock exam with an EASA Certified Instructor. Choose a slot, review the total including any rush fee, pay, then join the Zoom room.",
   benefits:
-    "Practise before the real exam and receive an Aviator Pass certificate after examiner approval.",
+    "Practise before your official ELP test, check your aviation English, and receive an Aviator Pass certificate after examiner approval.",
   detailsDownload: "",
 } as const;

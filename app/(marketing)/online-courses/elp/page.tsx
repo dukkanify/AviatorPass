@@ -15,7 +15,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "ELP Mock Exams Live",
   description:
-    "Book a live English Language Proficiency mock exam with an EASA Certified Instructor. Choose a slot, review rush fees, pay, then join Zoom.",
+    "English Language Proficiency is a test required of all aviators. Sit a live ELP mock exam with an EASA Certified Instructor to prepare for the official test or to learn how aviation English works.",
   alternates: { canonical: routes.onlineCoursesElp },
 };
 
