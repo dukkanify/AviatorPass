@@ -13,13 +13,16 @@ import { cn } from "@/lib/utils";
 import { AtplCourseFaq } from "@/features/marketing/components/atpl-course-faq";
 import { AtplStickyEnrol } from "@/features/marketing/components/atpl-sticky-enrol";
 import { AtplSubjectGrid } from "@/features/marketing/components/atpl-subject-grid";
+import { CourseDescriptionSection } from "@/features/marketing/components/course-description-section";
 import {
+  ATPL_DESCRIPTION,
   ATPL_LANDING_HERO,
   atplSubjectsIncludedLabel,
   COURSE_BENEFITS,
   COURSE_OVERVIEW,
   PRICING,
 } from "@/features/marketing/content/atpl-course-landing";
+import { mergeProgrammeDescription } from "@/features/marketing/content/online-courses";
 import { LEARNING_METHOD, PAYMENTS } from "@/features/marketing/content/atpl-pass-home";
 import { MarketingSectionKicker } from "@/features/marketing/components/marketing-section-kicker";
 import type { AtplPackageTierMarketing } from "@/lib/marketing/atpl-program-marketing";
@@ -63,6 +66,7 @@ function AtplProgramPageContent({
   const copy = getAtplSiteCopy();
   const hero = { ...ATPL_LANDING_HERO, ...copy.hero };
   const overview = { ...COURSE_OVERVIEW, ...copy.overview };
+  const description = mergeProgrammeDescription(copy.description, ATPL_DESCRIPTION);
   const subjectCount = subjects.length;
   const subjectLabel = subjectCount === 1 ? "ATPL Subject" : "ATPL Subjects";
   const overviewStats = [
@@ -144,6 +148,8 @@ function AtplProgramPageContent({
           </div>
         </div>
       </section>
+
+      <CourseDescriptionSection description={description} />
 
       <section
         id="subjects"

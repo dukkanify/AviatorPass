@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { ATPL_DESCRIPTION } from "@/features/marketing/content/atpl-course-landing";
 import {
   BASICS_PAGE,
   COURSE_DESCRIPTION_HEADINGS,
@@ -17,11 +18,17 @@ describe("course page descriptions", () => {
     expect(keys).toEqual(
       expect.arrayContaining(["intro", "whatIs", "whoFor", "includes", "benefits", "detailsDownload"]),
     );
+    const atpl = listSiteCopySnapshots().find((page) => page.id === "atpl");
+    expect(atpl?.fields.map((field) => field.key) ?? []).toEqual(
+      expect.arrayContaining(["whatIs", "whoFor", "includes", "benefits", "detailsDownload"]),
+    );
+    expect(BASICS_PAGE.whoFor.toLowerCase()).toContain("not sure whether aviation is your career");
     expect(BASICS_PAGE.benefits.toLowerCase()).toContain("personal use");
     expect(PPL_PAGE.whoFor.toLowerCase()).toContain("ppl");
+    expect(ATPL_DESCRIPTION.benefits.toLowerCase()).toContain("competency-based");
   });
 
-  it("renders the four description headings on programme course pages", () => {
+  it("renders the four description headings on programme and ATPL pages", () => {
     const source = readFileSync(
       path.join(process.cwd(), "features/marketing/components/course-description-section.tsx"),
       "utf8",
@@ -37,5 +44,10 @@ describe("course page descriptions", () => {
       "utf8",
     );
     expect(page).toContain("CourseDescriptionSection");
+    const atpl = readFileSync(
+      path.join(process.cwd(), "features/marketing/components/atpl-program-page.tsx"),
+      "utf8",
+    );
+    expect(atpl).toContain("CourseDescriptionSection");
   });
 });

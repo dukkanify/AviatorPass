@@ -182,6 +182,13 @@ export function getAtplSiteCopy() {
       title: c["overview.title"],
       body: c["overview.body"],
     },
+    description: {
+      whatIs: c.whatIs,
+      whoFor: c.whoFor,
+      includes: c.includes,
+      benefits: c.benefits,
+      detailsDownload: c.detailsDownload,
+    },
   };
 }
 

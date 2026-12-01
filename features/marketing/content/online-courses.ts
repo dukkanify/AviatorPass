@@ -38,7 +38,7 @@ export const ONLINE_COURSE_PROGRAMMES = [
       { label: "Live One-to-One", href: `${routes.onlineCoursesBasics}#live` },
     ],
     summary:
-      "A foundation programme for new aviation students. One course page, with Recorded and Live 1:1 packages.",
+      "If you are not sure whether aviation is your career, this is the best chance to learn about aviation and what the aviation world includes.",
     points: [
       "Recorded self-paced lane",
       "Live One-to-One lane",
@@ -133,11 +133,11 @@ export const BASICS_PAGE = {
   kicker: "Online Courses",
   title: "Basics of Aviation",
   intro:
-    "Start your aviation education with a foundation programme designed for new students. Choose the recorded package or live 1:1 with an EASA Certified Instructor on this page.",
+    "If you are not sure whether aviation is your career, this is the best chance to learn about aviation and what the aviation world includes. Choose the recorded package or live 1:1 with an EASA Certified Instructor on this page.",
   whatIs:
     "Basics of Aviation is an introduction to aviation for people starting their journey. It covers first principles before you move to PPL or further training.",
   whoFor:
-    "This course is for anyone exploring aviation: personal interest, a foundation before a PPL, or to discover whether aviation is the right path.",
+    "If you are not sure whether aviation is your career, this is the best chance to learn about aviation and what the aviation world includes.",
   includes:
     "Foundation subjects and materials from the Basics of Aviation syllabus. On this page you choose a Recorded package or Live 1:1 instruction.",
   benefits:

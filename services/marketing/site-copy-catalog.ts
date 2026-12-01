@@ -5,6 +5,7 @@
 import { routes } from "@/constants/routes";
 import { ABOUT, HERO, HOW_IT_WORKS } from "@/features/marketing/content/atpl-pass-home";
 import {
+  ATPL_DESCRIPTION,
   ATPL_LANDING_HERO,
   COURSE_OVERVIEW,
 } from "@/features/marketing/content/atpl-course-landing";
@@ -97,6 +98,11 @@ export const SITE_COPY_PAGES: SiteCopyPageDef[] = [
       { key: "hero.secondaryCta", label: "Hero secondary CTA" },
       { key: "overview.title", label: "Overview title", multiline: true },
       { key: "overview.body", label: "Overview body", multiline: true },
+      { key: "whatIs", label: "What is the course?", multiline: true },
+      { key: "whoFor", label: "Who should take this course?", multiline: true },
+      { key: "includes", label: "What does this course include?", multiline: true },
+      { key: "benefits", label: "What are the benefits?", multiline: true },
+      { key: "detailsDownload", label: "Downloadable details URL" },
     ],
   },
   {
@@ -237,6 +243,11 @@ const DEFAULTS: Record<SiteCopyPageId, Record<string, string>> = {
     "hero.secondaryCta": ATPL_LANDING_HERO.secondaryCta,
     "overview.title": COURSE_OVERVIEW.title,
     "overview.body": COURSE_OVERVIEW.body,
+    whatIs: ATPL_DESCRIPTION.whatIs,
+    whoFor: ATPL_DESCRIPTION.whoFor,
+    includes: ATPL_DESCRIPTION.includes,
+    benefits: ATPL_DESCRIPTION.benefits,
+    detailsDownload: ATPL_DESCRIPTION.detailsDownload,
   },
   "online-courses": {
     "hub.kicker": ONLINE_COURSES_HUB.kicker,
