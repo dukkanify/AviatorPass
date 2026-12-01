@@ -35,7 +35,11 @@ export default async function BasicsOfAviationPage({ searchParams }: PageProps) 
     intro: copy.intro || BASICS_PAGE.intro || defaults.intro,
   };
   const packages = getProgrammePackageMarketing("basics", country);
-  const description = mergeProgrammeDescription(copy, BASICS_PAGE);
+  const description = {
+    ...mergeProgrammeDescription(copy, BASICS_PAGE),
+    detailsKicker: copy.detailsKicker,
+    detailsTitle: copy.detailsTitle,
+  };
 
   return (
     <ProgrammeCoursePage

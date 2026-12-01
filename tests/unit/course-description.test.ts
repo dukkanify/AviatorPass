@@ -17,7 +17,16 @@ describe("course page descriptions", () => {
     const ppl = listSiteCopySnapshots().find((page) => page.id === "online-courses-ppl");
     const keys = ppl?.fields.map((field) => field.key) ?? [];
     expect(keys).toEqual(
-      expect.arrayContaining(["intro", "whatIs", "whoFor", "includes", "benefits", "detailsDownload"]),
+      expect.arrayContaining([
+        "intro",
+        "detailsKicker",
+        "detailsTitle",
+        "whatIs",
+        "whoFor",
+        "includes",
+        "benefits",
+        "detailsDownload",
+      ]),
     );
     const atpl = listSiteCopySnapshots().find((page) => page.id === "atpl");
     expect(atpl?.fields.map((field) => field.key) ?? []).toEqual(

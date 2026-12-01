@@ -8,6 +8,8 @@ export type CourseDescriptionCopy = {
   includes: string;
   benefits: string;
   detailsDownload?: string;
+  detailsKicker?: string;
+  detailsTitle?: string;
 };
 
 const ITEMS = [
@@ -19,13 +21,15 @@ const ITEMS = [
 
 function CourseDescriptionSection({ description }: { description: CourseDescriptionCopy }) {
   const download = description.detailsDownload?.trim() ?? "";
+  const kicker = description.detailsKicker?.trim() || COURSE_DESCRIPTION_HEADINGS.kicker;
+  const title = description.detailsTitle?.trim() || COURSE_DESCRIPTION_HEADINGS.title;
 
   return (
     <section className="atpl-section atpl-section-light" aria-labelledby="course-details-heading">
       <div className="container-app">
-        <p className="atpl-kicker">{COURSE_DESCRIPTION_HEADINGS.kicker}</p>
+        <p className="atpl-kicker">{kicker}</p>
         <h2 id="course-details-heading" className="atpl-heading mt-4 max-w-[16ch]">
-          {COURSE_DESCRIPTION_HEADINGS.title}
+          {title}
         </h2>
         <div className="atpl-course-detail-grid">
           {ITEMS.map((item) => (

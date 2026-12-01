@@ -35,7 +35,11 @@ export default async function PrivatePilotLicensePage({ searchParams }: PageProp
     intro: copy.intro || PPL_PAGE.intro || defaults.intro,
   };
   const packages = getProgrammePackageMarketing("ppl", country);
-  const description = mergeProgrammeDescription(copy, PPL_PAGE);
+  const description = {
+    ...mergeProgrammeDescription(copy, PPL_PAGE),
+    detailsKicker: copy.detailsKicker,
+    detailsTitle: copy.detailsTitle,
+  };
 
   return (
     <ProgrammeCoursePage

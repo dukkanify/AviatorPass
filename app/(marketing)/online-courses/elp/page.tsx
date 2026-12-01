@@ -66,7 +66,11 @@ export default function ElpMockExamsPage() {
     title: copy.title || ELP_PAGE.title,
     intro: copy.intro || ELP_PAGE.intro,
   };
-  const description = mergeProgrammeDescription(copy, ELP_PAGE);
+  const description = {
+    ...mergeProgrammeDescription(copy, ELP_PAGE),
+    detailsKicker: copy.detailsKicker,
+    detailsTitle: copy.detailsTitle,
+  };
 
   return (
     <div className="landing-root home-premium">

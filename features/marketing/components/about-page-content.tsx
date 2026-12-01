@@ -20,22 +20,11 @@ import {
 
 import { PartnerStrip } from "@/features/marketing/components/partner-strip";
 import { MarketingSectionKicker } from "@/features/marketing/components/marketing-section-kicker";
-import {
-  ABOUT,
-  PLATFORM_FEATURES,
-  WHY_AVIATOR_PASS,
-} from "@/features/marketing/content/atpl-pass-home";
+import { ABOUT, PLATFORM_FEATURES } from "@/features/marketing/content/atpl-pass-home";
 import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 
 const VALUE_ICONS = [Shield, GraduationCap, Route, Scale] as const;
 
-const PROFILE_SEGMENTS = [
-  { key: "whoWeAre", title: "Who We Are", Icon: BookOpen },
-  { key: "mission", title: "Our Mission", Icon: Goal },
-  { key: "vision", title: "Our Vision", Icon: Eye },
-] as const;
-
-const HISTORY_SEGMENT = { key: "history", title: "Our History", Icon: History } as const;
 
 const WHY_AVIATOR_PASS_ICONS = [
   Lightbulb,
@@ -62,15 +51,27 @@ function AboutPageContent() {
   const copy = getHomeSiteCopy();
   const about = {
     title: copy.about.title || ABOUT.title,
+    whoWeAreTitle: copy.about.whoWeAreTitle || "Who We Are",
     whoWeAre: copy.about.whoWeAre || ABOUT.whoWeAre,
+    missionTitle: copy.about.missionTitle || "Our Mission",
     mission: copy.about.mission || ABOUT.mission,
+    visionTitle: copy.about.visionTitle || "Our Vision",
     vision: copy.about.vision || ABOUT.vision,
+    historyTitle: copy.about.historyTitle || "Our History",
     history: copy.about.history || ABOUT.history,
+    valuesHeading: copy.about.valuesHeading || "Our Values",
     values: copy.about.values.map((v, i) => ({
       title: v.title || ABOUT.values[i]?.title || "",
       body: v.body || ABOUT.values[i]?.body || "",
     })),
   };
+  const whyAviatorPass = copy.whyAviatorPass;
+
+  const profileSegments = [
+    { key: "whoWeAre" as const, title: about.whoWeAreTitle, Icon: BookOpen },
+    { key: "mission" as const, title: about.missionTitle, Icon: Goal },
+    { key: "vision" as const, title: about.visionTitle, Icon: Eye },
+  ];
 
   const segmentBodies = {
     whoWeAre: about.whoWeAre,
@@ -94,7 +95,7 @@ function AboutPageContent() {
       >
         <div className="container-app atpl-about-profile">
           <div className="atpl-about-segments">
-            {PROFILE_SEGMENTS.map(({ key, title, Icon }) => (
+            {profileSegments.map(({ key, title, Icon }) => (
               <article key={key} className="atpl-about-segment">
                 <div className="atpl-about-segment-head">
                   <h2 className="atpl-about-segment-title">{title}</h2>
@@ -118,9 +119,9 @@ function AboutPageContent() {
           <div className="atpl-about-profile-side">
             <article className="atpl-about-segment">
               <div className="atpl-about-segment-head">
-                <h2 className="atpl-about-segment-title">{HISTORY_SEGMENT.title}</h2>
+                <h2 className="atpl-about-segment-title">{about.historyTitle}</h2>
                 <span className="atpl-about-segment-icon" aria-hidden>
-                  <HISTORY_SEGMENT.Icon />
+                  <History />
                 </span>
               </div>
               <div className="atpl-about-segment-body">
@@ -129,7 +130,7 @@ function AboutPageContent() {
             </article>
 
             <div className="atpl-about-values-block">
-              <h2 className="atpl-about-values-heading">Our Values</h2>
+              <h2 className="atpl-about-values-heading">{about.valuesHeading}</h2>
               <div className="atpl-about-values">
                 {about.values.map((v, i) => {
                   const Icon = VALUE_ICONS[i % VALUE_ICONS.length]!;
@@ -152,10 +153,10 @@ function AboutPageContent() {
       <section className="atpl-about-why-section">
         <div className="container-app">
           <div className="atpl-about-why-copy">
-            <h2 className="atpl-heading-light">{WHY_AVIATOR_PASS.title}</h2>
+            <h2 className="atpl-heading-light">{whyAviatorPass.title}</h2>
           </div>
           <div className="atpl-about-why-grid">
-            {WHY_AVIATOR_PASS.items.map((item, i) => {
+            {whyAviatorPass.items.map((item, i) => {
               const Icon = WHY_AVIATOR_PASS_ICONS[i]!;
               return (
                 <article key={item.title} className="atpl-about-why-box">

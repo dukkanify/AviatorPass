@@ -25,7 +25,7 @@ describe("About Why Aviator Pass", () => {
       "utf8",
     );
     expect(source).toContain("atpl-about-why-box");
-    expect(source).toContain("WHY_AVIATOR_PASS");
+    expect(source).toContain("whyAviatorPass");
     expect(source).not.toContain("Why Students Choose Us");
     expect(source).not.toContain("CheckCircle2");
 

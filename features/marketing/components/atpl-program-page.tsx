@@ -66,7 +66,11 @@ function AtplProgramPageContent({
   const copy = getAtplSiteCopy();
   const hero = { ...ATPL_LANDING_HERO, ...copy.hero };
   const overview = { ...COURSE_OVERVIEW, ...copy.overview };
-  const description = mergeProgrammeDescription(copy.description, ATPL_DESCRIPTION);
+  const description = {
+    ...mergeProgrammeDescription(copy.description, ATPL_DESCRIPTION),
+    detailsKicker: copy.description.detailsKicker,
+    detailsTitle: copy.description.detailsTitle,
+  };
   const subjectCount = subjects.length;
   const subjectLabel = subjectCount === 1 ? "ATPL Subject" : "ATPL Subjects";
   const overviewStats = [

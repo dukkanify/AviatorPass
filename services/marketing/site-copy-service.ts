@@ -6,8 +6,15 @@ import {
   getSiteCopyDefaults,
   getSiteCopyPageDef,
   isSiteCopyPageId,
+  parseQaTopic,
+  QA_CMS_ITEM_COUNT,
   SITE_COPY_PAGES,
 } from "@/services/marketing/site-copy-catalog";
+import { QA_ITEMS, QA_PAGE } from "@/features/marketing/content/qa";
+import {
+  WHY_AVIATOR_PASS,
+  WHY_CHOOSE,
+} from "@/features/marketing/content/atpl-pass-home";
 import { readSiteCopyDb, writeSiteCopyDb } from "@/services/marketing/site-copy-store";
 import type {
   SiteCopyPageId,
@@ -146,15 +153,34 @@ export function getHomeSiteCopy() {
     about: {
       kicker: c["about.kicker"],
       title: c["about.title"],
+      whoWeAreTitle: c["about.whoWeAreTitle"],
       whoWeAre: c["about.whoWeAre"],
+      missionTitle: c["about.missionTitle"],
       mission: c["about.mission"],
+      visionTitle: c["about.visionTitle"],
       vision: c["about.vision"],
+      historyTitle: c["about.historyTitle"],
       history: c["about.history"],
+      valuesHeading: c["about.valuesHeading"],
       values: [0, 1, 2, 3].map((i) => ({
         title: c[`about.values.${i}.title`] ?? "",
         body: c[`about.values.${i}.body`] ?? "",
       })),
-      whyChoose: [0, 1, 2, 3, 4, 5, 6].map((i) => c[`about.whyChoose.${i}`] ?? ""),
+    },
+    whyAviatorPass: {
+      title: c["whyAviatorPass.title"] || WHY_AVIATOR_PASS.title,
+      items: WHY_AVIATOR_PASS.items.map((item, i) => ({
+        title: c[`whyAviatorPass.items.${i}.title`] || item.title,
+        body: c[`whyAviatorPass.items.${i}.body`] || item.body,
+      })),
+    },
+    whyChoose: {
+      kicker: c["whyChoose.kicker"] || WHY_CHOOSE.kicker,
+      title: c["whyChoose.title"] || WHY_CHOOSE.title,
+      features: WHY_CHOOSE.features.map((item, i) => ({
+        title: c[`whyChoose.features.${i}.title`] || item.title,
+        body: c[`whyChoose.features.${i}.body`] || item.body,
+      })),
     },
     howItWorks: {
       kicker: c["howItWorks.kicker"],
@@ -183,6 +209,8 @@ export function getAtplSiteCopy() {
       body: c["overview.body"],
     },
     description: {
+      detailsKicker: c.detailsKicker,
+      detailsTitle: c.detailsTitle,
       whatIs: c.whatIs,
       whoFor: c.whoFor,
       includes: c.includes,
@@ -210,11 +238,31 @@ export function getProgrammePageSiteCopy(
     kicker: c.kicker,
     title: c.title,
     intro: c.intro,
+    detailsKicker: c.detailsKicker,
+    detailsTitle: c.detailsTitle,
     whatIs: c.whatIs,
     whoFor: c.whoFor,
     includes: c.includes,
     benefits: c.benefits,
     detailsDownload: c.detailsDownload,
+  };
+}
+
+export function getQaSiteCopy() {
+  const c = resolvePageCopy("qa");
+  return {
+    kicker: c.kicker || QA_PAGE.kicker,
+    title: c.title || QA_PAGE.title,
+    intro: c.intro || QA_PAGE.intro,
+    heading: c.heading || QA_PAGE.heading,
+    items: Array.from({ length: QA_CMS_ITEM_COUNT }, (_, i) => {
+      const fallback = QA_ITEMS[i];
+      return {
+        topic: parseQaTopic(c[`items.${i}.topic`] || fallback?.topic),
+        q: (c[`items.${i}.q`] || fallback?.q || "").trim(),
+        a: (c[`items.${i}.a`] || fallback?.a || "").trim(),
+      };
+    }).filter((item) => item.q.length > 0),
   };
 }
 
