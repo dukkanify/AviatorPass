@@ -62,6 +62,32 @@ export const ABOUT = {
   ],
 } as const;
 
+export const WHY_AVIATOR_PASS = {
+  title: "Why Aviator Pass?",
+  items: [
+    {
+      title: "Understand the why.",
+      body: "Learn from EASA- or FAA-certified instructors who help you understand the concepts behind your EASA ATPL or FAA syllabus, beyond memorizing answers.",
+    },
+    {
+      title: "Get support that fits you.",
+      body: "One-to-one coaching focused on your questions, your pace, where you need help, and the most important thing is how to deliver the lecture.",
+    },
+    {
+      title: "Choose a time that works for you.",
+      body: "Schedule your sessions directly with your instructor at a time that suits you both.",
+    },
+    {
+      title: "Learn wherever you are.",
+      body: "Access training and coaching online.",
+    },
+    {
+      title: "Practise before the real thing.",
+      body: "Prepare for your ELP exam with a mock exam so you know what to expect.",
+    },
+  ],
+} as const;
+
 export const HOW_IT_WORKS = {
   kicker: "Getting started",
   title: "How It Works",

@@ -2,21 +2,29 @@ import {
   Award,
   BarChart3,
   BookOpen,
-  CheckCircle2,
+  CalendarCheck,
+  ClipboardCheck,
   Eye,
+  Globe,
   GraduationCap,
   History,
+  Lightbulb,
   MonitorPlay,
   Route,
   Scale,
   Shield,
   Target,
+  Users,
   Video,
 } from "lucide-react";
 
 import { PartnerStrip } from "@/features/marketing/components/partner-strip";
 import { MarketingSectionKicker } from "@/features/marketing/components/marketing-section-kicker";
-import { ABOUT, PLATFORM_FEATURES } from "@/features/marketing/content/atpl-pass-home";
+import {
+  ABOUT,
+  PLATFORM_FEATURES,
+  WHY_AVIATOR_PASS,
+} from "@/features/marketing/content/atpl-pass-home";
 import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 
 const VALUE_ICONS = [Shield, GraduationCap, Route, Scale] as const;
@@ -25,6 +33,14 @@ const STORY_TILES = [
   { key: "mission", title: "Our Mission", Icon: Target },
   { key: "vision", title: "Our Vision", Icon: Eye },
   { key: "history", title: "Our History", Icon: History },
+] as const;
+
+const WHY_AVIATOR_PASS_ICONS = [
+  Lightbulb,
+  Users,
+  CalendarCheck,
+  Globe,
+  ClipboardCheck,
 ] as const;
 
 const PLATFORM_ICONS = [
@@ -51,7 +67,6 @@ function AboutPageContent() {
       title: v.title || ABOUT.values[i]?.title || "",
       body: v.body || ABOUT.values[i]?.body || "",
     })),
-    whyChoose: copy.about.whyChoose.map((item, i) => item || ABOUT.whyChoose[i] || ""),
   };
 
   const storyBodies = {
@@ -135,21 +150,24 @@ function AboutPageContent() {
       </section>
 
       <section className="atpl-about-why-section">
-        <div className="container-app atpl-about-why">
+        <div className="container-app">
           <div className="atpl-about-why-copy">
-            <MarketingSectionKicker>Why Students Choose Us</MarketingSectionKicker>
-            <h2 className="atpl-heading-light mt-4 max-w-[14ch]">
-              Clear reasons to train with Aviator Pass
-            </h2>
+            <h2 className="atpl-heading-light">{WHY_AVIATOR_PASS.title}</h2>
           </div>
-          <ul className="atpl-about-why-list">
-            {about.whyChoose.map((item) => (
-              <li key={item}>
-                <CheckCircle2 aria-hidden />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="atpl-about-why-grid">
+            {WHY_AVIATOR_PASS.items.map((item, i) => {
+              const Icon = WHY_AVIATOR_PASS_ICONS[i]!;
+              return (
+                <article key={item.title} className="atpl-about-why-box">
+                  <span className="atpl-about-why-box-icon" aria-hidden>
+                    <Icon />
+                  </span>
+                  <h3 className="atpl-about-why-box-title">{item.title}</h3>
+                  <p className="atpl-about-why-box-body">{item.body}</p>
+                </article>
+              );
+            })}
+          </div>
         </div>
       </section>
 

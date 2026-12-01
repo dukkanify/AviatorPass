@@ -479,49 +479,83 @@
   color: white;
 }
 
-.atpl-about-why {
-  display: grid;
-  gap: 2.25rem;
+.atpl-about-why-copy {
+  margin-bottom: 2rem;
 }
 
-@media (min-width: 900px) {
-  .atpl-about-why {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: 3.5rem;
-    align-items: start;
+.atpl-about-why-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 700px) {
+  .atpl-about-why-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
   }
 }
 
-.atpl-about-why-copy .atpl-kicker {
-  color: rgba(246, 195, 108, 0.9);
+@media (min-width: 1100px) {
+  .atpl-about-why-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .atpl-about-why-box {
+    grid-column: span 2;
+  }
+
+  .atpl-about-why-box:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  .atpl-about-why-box:nth-child(5) {
+    grid-column: 4 / span 2;
+  }
 }
 
-.atpl-about-why-list {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.atpl-about-why-list li {
+.atpl-about-why-box {
   display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.95rem;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.88);
+  flex-direction: column;
+  gap: 0.7rem;
+  min-height: 100%;
+  padding: 1.45rem 1.4rem 1.55rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
 }
 
-.atpl-about-why-list svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  margin-top: 0.18rem;
-  flex-shrink: 0;
-  color: #cca04c;
+.atpl-about-why-box-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: rgba(204, 160, 76, 0.14);
+  color: #f6c36c;
+}
+
+.atpl-about-why-box-icon svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  stroke-width: 1.7;
+}
+
+.atpl-about-why-box-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.atpl-about-why-box-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .atpl-highlight-panel {
