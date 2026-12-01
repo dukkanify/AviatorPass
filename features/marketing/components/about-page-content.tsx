@@ -4,13 +4,13 @@ import {
   BookOpen,
   CheckCircle2,
   Eye,
-  Flag,
   GraduationCap,
   History,
   MonitorPlay,
   Route,
   Scale,
   Shield,
+  Target,
   Video,
 } from "lucide-react";
 
@@ -22,7 +22,7 @@ import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 const VALUE_ICONS = [Shield, GraduationCap, Route, Scale] as const;
 
 const STORY_TILES = [
-  { key: "mission", title: "Our Mission", Icon: Flag },
+  { key: "mission", title: "Our Mission", Icon: Target },
   { key: "vision", title: "Our Vision", Icon: Eye },
   { key: "history", title: "Our History", Icon: History },
 ] as const;
