@@ -108,14 +108,6 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="hero-cta-secondary w-full border-white/25 bg-white/[0.06] px-8 text-white hover:bg-white/12 hover:text-white sm:w-auto"
-              asChild
-            >
-              <Link href={routes.atpl}>{hero.secondaryCta}</Link>
-            </Button>
           </div>
 
           <div className="animate-in-up-delay-3 mt-14 flex flex-wrap gap-3">
