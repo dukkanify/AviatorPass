@@ -83,6 +83,19 @@ describe("site copy CMS", () => {
     expect(getHomeSiteCopy().about.vision).toBe(ABOUT.vision);
   });
 
+  it("drops a stored Middle East vision override", () => {
+    expect(ABOUT.vision.toLowerCase()).toContain("world's most");
+    expect(ABOUT.vision.toLowerCase()).not.toContain("middle east");
+
+    updatePageCopy("home", {
+      "about.vision":
+        "To build the Middle East's most trusted aviation learning community, where aspiring aviators, pilots, instructors, and aviation organizations connect, learn, and grow together.",
+    });
+    const vision = getHomeSiteCopy().about.vision ?? "";
+    expect(vision).toBe(ABOUT.vision);
+    expect(vision.toLowerCase()).not.toContain("middle east");
+  });
+
   it("exposes How It Works fields for Home site copy", () => {
     const home = listSiteCopySnapshots().find((p) => p.id === "home");
     const keys = home?.fields.map((f) => f.key) ?? [];

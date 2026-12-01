@@ -24,9 +24,9 @@ function mergePageCopy(
   if (!overrides) return merged;
   for (const key of Object.keys(defaults)) {
     const override = overrides[key];
-    if (typeof override === "string" && override.trim()) {
-      merged[key] = override;
-    }
+    if (typeof override !== "string" || !override.trim()) continue;
+    if (key === "about.vision" && /middle\s*east/i.test(override)) continue;
+    merged[key] = override;
   }
   return merged;
 }

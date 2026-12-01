@@ -30,7 +30,7 @@ export const ABOUT = {
   mission:
     "To deliver professional aviation education that builds real competence at every stage of a pilot’s journey, combining live instructor-led training, selected recorded programmes, and a structured digital platform that supports students from first lesson to exam-ready performance.",
   vision:
-    "To be the trusted aviation education platform for students across Dubai, Copenhagen, Kuwait, Qatar, and beyond, recognised for EASA Certified Instructors, complete programme coverage, and graduates who meet international professional standards.",
+    "To build the world's most trusted aviation learning community, where aspiring aviators, pilots, instructors, and aviation organisations connect, learn, and grow together.",
   history:
     "Aviator Pass was built because aviation students needed more than a single ATPL video library. We assembled a full academy: recorded and live pathways for Basics of Aviation and Private Pilot License, a live ATPL theory programme covering the official syllabus, and live ELP mock exams, all taught to airline-grade standards with EASA Certified Instructors.",
   values: [
