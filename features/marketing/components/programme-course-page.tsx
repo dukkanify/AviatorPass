@@ -5,6 +5,10 @@ import { Button } from "@/components/ui/button";
 import { EasaBadge } from "@/features/marketing/components/easa-badge";
 import { cn } from "@/lib/utils";
 import {
+  CourseDescriptionSection,
+  type CourseDescriptionCopy,
+} from "@/features/marketing/components/course-description-section";
+import {
   PROGRAMME_PACKAGE_PRICING,
   type ProgrammePackageMarketing,
   type ProgrammePackageMode,
@@ -15,9 +19,15 @@ type ProgrammeCoursePageProps = {
   page: ProgrammePackagePageDef;
   packages: ProgrammePackageMarketing[];
   highlight?: ProgrammePackageMode | null;
+  description: CourseDescriptionCopy;
 };
 
-function ProgrammeCoursePage({ page, packages, highlight }: ProgrammeCoursePageProps) {
+function ProgrammeCoursePage({
+  page,
+  packages,
+  highlight,
+  description,
+}: ProgrammeCoursePageProps) {
   return (
     <div className="landing-root home-premium">
       <section className="atpl-section atpl-section-dark pt-16 sm:pt-20">
@@ -39,6 +49,8 @@ function ProgrammeCoursePage({ page, packages, highlight }: ProgrammeCoursePageP
           </div>
         </div>
       </section>
+
+      <CourseDescriptionSection description={description} />
 
       <section
         id="packages"

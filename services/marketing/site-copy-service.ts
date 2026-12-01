@@ -203,6 +203,11 @@ export function getProgrammePageSiteCopy(
     kicker: c.kicker,
     title: c.title,
     intro: c.intro,
+    whatIs: c.whatIs,
+    whoFor: c.whoFor,
+    includes: c.includes,
+    benefits: c.benefits,
+    detailsDownload: c.detailsDownload,
   };
 }
 

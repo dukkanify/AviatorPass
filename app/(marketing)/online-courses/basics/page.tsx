@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { routes } from "@/constants/routes";
 import { ProgrammeCoursePage } from "@/features/marketing/components/programme-course-page";
-import { BASICS_PAGE } from "@/features/marketing/content/online-courses";
+import { BASICS_PAGE, mergeProgrammeDescription } from "@/features/marketing/content/online-courses";
 import { resolveRequestCheckoutCountry } from "@/lib/marketing/checkout-country";
 import {
   getProgrammePackageMarketing,
@@ -35,6 +35,14 @@ export default async function BasicsOfAviationPage({ searchParams }: PageProps) 
     intro: copy.intro || BASICS_PAGE.intro || defaults.intro,
   };
   const packages = getProgrammePackageMarketing("basics", country);
+  const description = mergeProgrammeDescription(copy, BASICS_PAGE);
 
-  return <ProgrammeCoursePage page={page} packages={packages} highlight={highlight} />;
+  return (
+    <ProgrammeCoursePage
+      page={page}
+      packages={packages}
+      highlight={highlight}
+      description={description}
+    />
+  );
 }

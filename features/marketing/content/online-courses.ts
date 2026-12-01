@@ -98,11 +98,51 @@ export const ONLINE_COURSES_FAQ = [
   },
 ] as const;
 
+export type ProgrammeDescriptionFields = {
+  whatIs: string;
+  whoFor: string;
+  includes: string;
+  benefits: string;
+  detailsDownload: string;
+};
+
+export function mergeProgrammeDescription(
+  copy: Partial<ProgrammeDescriptionFields> | undefined,
+  defaults: ProgrammeDescriptionFields,
+): ProgrammeDescriptionFields {
+  return {
+    whatIs: copy?.whatIs?.trim() || defaults.whatIs,
+    whoFor: copy?.whoFor?.trim() || defaults.whoFor,
+    includes: copy?.includes?.trim() || defaults.includes,
+    benefits: copy?.benefits?.trim() || defaults.benefits,
+    detailsDownload: copy?.detailsDownload?.trim() || defaults.detailsDownload,
+  };
+}
+
+export const COURSE_DESCRIPTION_HEADINGS = {
+  kicker: "Course details",
+  title: "About this course",
+  whatIs: "What is the course?",
+  whoFor: "Who should take this course?",
+  includes: "What does this course include?",
+  benefits: "What are the benefits?",
+  download: "Download full details",
+} as const;
+
 export const BASICS_PAGE = {
   kicker: "Online Courses",
   title: "Basics of Aviation",
   intro:
     "Start your aviation education with a foundation programme designed for new students. Choose the recorded package or live 1:1 with an EASA Certified Instructor on this page.",
+  whatIs:
+    "Basics of Aviation is an introduction to aviation for people starting their journey. It covers first principles before you move to PPL or further training.",
+  whoFor:
+    "This course is for anyone exploring aviation: personal interest, a foundation before a PPL, or to discover whether aviation is the right path.",
+  includes:
+    "Foundation subjects and materials from the Basics of Aviation syllabus. On this page you choose a Recorded package or Live 1:1 instruction.",
+  benefits:
+    "Personal use, a foundation to start a career, or a way to discover whether aviation suits you.",
+  detailsDownload: "",
 } as const;
 
 export const PPL_PAGE = {
@@ -110,6 +150,15 @@ export const PPL_PAGE = {
   title: "Private Pilot License",
   intro:
     "PPL ground school on Aviator Pass. Choose the recorded package or live 1:1 instruction from an EASA Certified Instructor on this page.",
+  whatIs:
+    "Private Pilot License ground school on Aviator Pass. You learn PPL theory with EASA Certified Instructors.",
+  whoFor:
+    "This course is for students who want a PPL for personal flying, or as a step toward professional aviation training.",
+  includes:
+    "PPL theory subjects and materials. On this page you choose a Recorded package or Live 1:1 instruction.",
+  benefits:
+    "Structured ground school, live or recorded, toward the Private Pilot License.",
+  detailsDownload: "",
 } as const;
 
 export const ELP_PAGE = {
@@ -117,4 +166,13 @@ export const ELP_PAGE = {
   title: "ELP Mock Exams Live",
   intro:
     "Book a live English Language Proficiency mock exam with an EASA Certified Instructor. Choose a slot in the published hours, review the total including any rush fee, pay, then join the Zoom room. The Aviator Pass certificate is issued after the examiner approves the session.",
+  whatIs:
+    "A live English Language Proficiency mock exam with an EASA Certified Instructor, so you know what to expect in the real ELP exam.",
+  whoFor:
+    "This mock exam is for students who need to practise ELP before sitting the official test.",
+  includes:
+    "A booked live Zoom mock exam, with instructor materials and feedback during the session.",
+  benefits:
+    "Practise before the real exam and receive an Aviator Pass certificate after examiner approval.",
+  detailsDownload: "",
 } as const;
