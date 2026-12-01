@@ -24,5 +24,10 @@ describe("About Why Aviator Pass", () => {
     expect(source).toContain("WHY_AVIATOR_PASS");
     expect(source).not.toContain("Why Students Choose Us");
     expect(source).not.toContain("CheckCircle2");
+
+    const css = readFileSync(path.join(process.cwd(), "styles/atpl-pass-home.css"), "utf8");
+    const titleRule = css.match(/\.atpl-about-why-box-title\s*\{[^}]+\}/)?.[0] ?? "";
+    expect(titleRule).toContain("font-style: normal");
+    expect(titleRule).not.toContain("italic");
   });
 });
