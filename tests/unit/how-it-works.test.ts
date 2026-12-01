@@ -25,6 +25,10 @@ describe("How It Works", () => {
       "utf8",
     );
     expect(page).toContain("atpl-how-arrow");
+    expect(page).toContain("atpl-how-connector");
     expect(page).toContain("ArrowRight");
+    const css = readFileSync(path.join(process.cwd(), "styles/atpl-pass-home.css"), "utf8");
+    expect(css).toMatch(/atpl-how-connector/);
+    expect(css).toMatch(/align-items:\s*center/);
   });
 });

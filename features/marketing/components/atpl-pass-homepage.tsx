@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+
 import Link from "@/components/ui/app-link";
 import {
   ArrowRight,
@@ -145,23 +147,27 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
               const number = String(index + 1).padStart(2, "0");
               const isLast = index === howItWorks.steps.length - 1;
               return (
-                <li key={`${number}-${step.title}`} className="atpl-how-step">
-                  <div className="atpl-how-step-top">
-                    <span className="atpl-how-icon" aria-hidden>
-                      <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.75} />
-                    </span>
-                    <span className="atpl-how-number" aria-hidden>
-                      {number}
-                    </span>
-                  </div>
-                  <h3 className="atpl-how-title">{step.title}</h3>
-                  <p className="atpl-how-body">{step.body}</p>
+                <Fragment key={`${number}-${step.title}`}>
+                  <li className="atpl-how-step">
+                    <div className="atpl-how-step-top">
+                      <span className="atpl-how-icon" aria-hidden>
+                        <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.75} />
+                      </span>
+                      <span className="atpl-how-number" aria-hidden>
+                        {number}
+                      </span>
+                    </div>
+                    <h3 className="atpl-how-title">{step.title}</h3>
+                    <p className="atpl-how-body">{step.body}</p>
+                  </li>
                   {isLast ? null : (
-                    <span className="atpl-how-arrow" aria-hidden>
-                      <ArrowRight className="h-5 w-5" strokeWidth={2.25} />
-                    </span>
+                    <li className="atpl-how-connector" aria-hidden>
+                      <span className="atpl-how-arrow">
+                        <ArrowRight className="h-5 w-5" strokeWidth={2.25} />
+                      </span>
+                    </li>
                   )}
-                </li>
+                </Fragment>
               );
             })}
           </ol>
