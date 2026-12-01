@@ -53,7 +53,7 @@ export const ABOUT = {
   ],
   whyChoose: [
     "EASA Certified Instructors across every programme",
-    "Complete aviation pathways, Basics, PPL, ATPL, and ELP",
+    "Pathways available for everyone: general knowledge of aviation, a PPL for personal use, or aviation as a profession",
     "Live 1:1 sessions and selected recorded courses",
     "Structured learning paths with assignments and performance reviews",
     "Mock examinations and practice assessments built into the programmes",
@@ -84,6 +84,10 @@ export const WHY_AVIATOR_PASS = {
     {
       title: "Practise before the real thing.",
       body: "Prepare for your ELP exam with a mock exam so you know what to expect.",
+    },
+    {
+      title: "Pathways available for everyone.",
+      body: "Options are open to every audience: general knowledge of aviation, a PPL for personal use, or aviation as a profession.",
     },
   ],
 } as const;

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { WHY_AVIATOR_PASS } from "@/features/marketing/content/atpl-pass-home";
 
 describe("About Why Aviator Pass", () => {
-  it("ships five titled points as boxed cards", () => {
+  it("ships titled points as boxed cards", () => {
     expect(WHY_AVIATOR_PASS.title).toBe("Why Aviator Pass?");
     expect(WHY_AVIATOR_PASS.items.map((item) => item.title)).toEqual([
       "Understand the why.",
@@ -14,7 +14,11 @@ describe("About Why Aviator Pass", () => {
       "Choose a time that works for you.",
       "Learn wherever you are.",
       "Practise before the real thing.",
+      "Pathways available for everyone.",
     ]);
+    expect(WHY_AVIATOR_PASS.items[5]?.body.toLowerCase()).toContain("general knowledge");
+    expect(WHY_AVIATOR_PASS.items[5]?.body.toLowerCase()).toContain("ppl");
+    expect(WHY_AVIATOR_PASS.items[5]?.body.toLowerCase()).toContain("profession");
 
     const source = readFileSync(
       path.join(process.cwd(), "features/marketing/components/about-page-content.tsx"),

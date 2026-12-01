@@ -43,6 +43,7 @@ const WHY_AVIATOR_PASS_ICONS = [
   CalendarCheck,
   Globe,
   ClipboardCheck,
+  Route,
 ] as const;
 
 const PLATFORM_ICONS = [
