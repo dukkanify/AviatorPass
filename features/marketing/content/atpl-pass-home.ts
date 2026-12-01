@@ -65,15 +65,15 @@ export const ABOUT = {
 export const HOW_IT_WORKS = {
   kicker: "Getting started",
   title: "How It Works",
-  subtitle: "From sign-up to live lectures in four clear steps.",
+  subtitle: "Four clear steps from your first course to live training.",
   steps: [
     {
-      title: "Create an Account",
-      body: "Register and set up your student profile.",
+      title: "Choose Your Pathway",
+      body: "Choose the course you want — Foundation, PPL, ATPL, or ELP.",
     },
     {
       title: "Choose Your Package",
-      body: "Explore the available ATPL learning packages.",
+      body: "Select the package that suits how you want to train.",
     },
     {
       title: "Book Your Session",
