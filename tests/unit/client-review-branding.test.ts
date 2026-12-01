@@ -14,7 +14,12 @@ describe("final client review copy", () => {
     expect(siteStatic.name).toBe("Aviator Pass");
     expect(siteStatic.shortName).toBe("AviatorPass");
     expect(HERO.primaryCta).toBe("Explore Online Courses");
-    expect(ABOUT.whoWeAre).toMatch(/complete aviation education platform/i);
+    expect(ABOUT.whoWeAre).toMatch(/EASA and FAA certified instructors and pilots/i);
+    expect(ABOUT.whoWeAre).toMatch(/aviation foundation courses/i);
+    expect(ABOUT.whoWeAre).toMatch(/Private Pilot License \(PPL\)/);
+    expect(ABOUT.whoWeAre).toMatch(/PPL and ATPL/);
+    expect(ABOUT.whoWeAre).toMatch(/consultations/i);
+    expect(ABOUT.whoWeAre).not.toMatch(/Instrumentation, General Navigation/);
     expect(ABOUT.whoWeAre).not.toMatch(/focused exclusively on Airline Transport Pilot License/i);
   });
 
