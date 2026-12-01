@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   Eye,
   Globe,
+  Goal,
   GraduationCap,
   History,
   Lightbulb,
@@ -13,7 +14,6 @@ import {
   Route,
   Scale,
   Shield,
-  Target,
   Users,
   Video,
 } from "lucide-react";
@@ -30,7 +30,7 @@ import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 const VALUE_ICONS = [Shield, GraduationCap, Route, Scale] as const;
 
 const STORY_TILES = [
-  { key: "mission", title: "Our Mission", Icon: Target },
+  { key: "mission", title: "Our Mission", Icon: Goal },
   { key: "vision", title: "Our Vision", Icon: Eye },
   { key: "history", title: "Our History", Icon: History },
 ] as const;
