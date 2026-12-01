@@ -29,11 +29,13 @@ import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 
 const VALUE_ICONS = [Shield, GraduationCap, Route, Scale] as const;
 
-const STORY_TILES = [
+const PROFILE_SEGMENTS = [
+  { key: "whoWeAre", title: "Who We Are", Icon: BookOpen },
   { key: "mission", title: "Our Mission", Icon: Goal },
   { key: "vision", title: "Our Vision", Icon: Eye },
-  { key: "history", title: "Our History", Icon: History },
 ] as const;
+
+const HISTORY_SEGMENT = { key: "history", title: "Our History", Icon: History } as const;
 
 const WHY_AVIATOR_PASS_ICONS = [
   Lightbulb,
@@ -69,10 +71,10 @@ function AboutPageContent() {
     })),
   };
 
-  const storyBodies = {
+  const segmentBodies = {
+    whoWeAre: about.whoWeAre,
     mission: about.mission,
     vision: about.vision,
-    history: about.history,
   } as const;
 
   return (
@@ -89,61 +91,58 @@ function AboutPageContent() {
         id="about"
         className="atpl-section atpl-section-light atpl-section-about scroll-mt-28"
       >
-        <div className="container-app atpl-about-stack">
-          <article className="atpl-about-intro">
-            <div className="atpl-about-intro-aside">
-              <p className="atpl-about-intro-label">Who We Are</p>
-              <h2 className="atpl-about-intro-title">Built for every stage of the pilot journey</h2>
-            </div>
-            <div className="atpl-about-intro-copy">
-              {about.whoWeAre
-                .split(/\n\n+/)
-                .map((paragraph) => paragraph.trim())
-                .filter(Boolean)
-                .map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-            </div>
-          </article>
-
-          <div className="atpl-about-story">
-            {STORY_TILES.map(({ key, title, Icon }, i) => (
-              <article key={key} className="atpl-about-story-item">
-                <div className="atpl-about-story-meta">
-                  <span className="atpl-about-story-index">{String(i + 1).padStart(2, "0")}</span>
-                  <span className="atpl-about-story-icon" aria-hidden>
+        <div className="container-app atpl-about-profile">
+          <div className="atpl-about-segments">
+            {PROFILE_SEGMENTS.map(({ key, title, Icon }) => (
+              <article key={key} className="atpl-about-segment">
+                <div className="atpl-about-segment-head">
+                  <h2 className="atpl-about-segment-title">{title}</h2>
+                  <span className="atpl-about-segment-icon" aria-hidden>
                     <Icon />
                   </span>
                 </div>
-                <h2 className="atpl-about-story-title">{title}</h2>
-                <p className="atpl-about-story-body">{storyBodies[key]}</p>
+                <div className="atpl-about-segment-body">
+                  {segmentBodies[key]
+                    .split(/\n\n+/)
+                    .map((paragraph) => paragraph.trim())
+                    .filter(Boolean)
+                    .map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                </div>
               </article>
             ))}
           </div>
 
-          <div className="atpl-about-block">
-            <div className="atpl-about-block-head">
-              <MarketingSectionKicker>Our Values</MarketingSectionKicker>
-              <h2 className="atpl-heading mt-4 max-w-[18ch]">
-                Principles that guide every programme
-              </h2>
-            </div>
-            <div className="atpl-about-values">
-              {about.values.map((v, i) => {
-                const Icon = VALUE_ICONS[i % VALUE_ICONS.length]!;
-                return (
-                  <article key={v.title} className="atpl-about-value">
-                    <span className="atpl-about-value-index" aria-hidden>
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="atpl-about-value-icon" aria-hidden>
-                      <Icon />
-                    </span>
-                    <h3 className="atpl-about-value-title">{v.title}</h3>
-                    <p className="atpl-about-value-body">{v.body}</p>
-                  </article>
-                );
-              })}
+          <div className="atpl-about-profile-side">
+            <article className="atpl-about-segment">
+              <div className="atpl-about-segment-head">
+                <h2 className="atpl-about-segment-title">{HISTORY_SEGMENT.title}</h2>
+                <span className="atpl-about-segment-icon" aria-hidden>
+                  <HISTORY_SEGMENT.Icon />
+                </span>
+              </div>
+              <div className="atpl-about-segment-body">
+                <p>{about.history}</p>
+              </div>
+            </article>
+
+            <div className="atpl-about-values-block">
+              <h2 className="atpl-about-values-heading">Our Values</h2>
+              <div className="atpl-about-values">
+                {about.values.map((v, i) => {
+                  const Icon = VALUE_ICONS[i % VALUE_ICONS.length]!;
+                  return (
+                    <article key={v.title} className="atpl-about-value">
+                      <span className="atpl-about-value-icon" aria-hidden>
+                        <Icon />
+                      </span>
+                      <h3 className="atpl-about-value-title">{v.title}</h3>
+                      <p className="atpl-about-value-body">{v.body}</p>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
