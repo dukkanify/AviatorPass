@@ -30,7 +30,7 @@ export const ABOUT = {
   mission:
     "To deliver professional aviation education that builds real competence at every stage of a pilot’s journey, combining live instructor-led training, selected recorded programmes, and a structured digital platform that supports students from first lesson to exam-ready performance.",
   vision:
-    "To be the trusted aviation education platform for students across Dubai, Copenhagen, Kuwait, Qatar, and beyond, recognised for EASA Certified Instructors, complete programme coverage, and graduates who meet international professional standards.",
+    "To build the world's most trusted aviation learning community, where aspiring aviators, pilots, instructors, and aviation organisations connect, learn, and grow together.",
   history:
     "Aviator Pass was built because aviation students needed more than a single ATPL video library. We assembled a full academy: recorded and live pathways for Basics of Aviation and Private Pilot License, a live ATPL theory programme covering the official syllabus, and live ELP mock exams, all taught to airline-grade standards with EASA Certified Instructors.",
   values: [
@@ -53,12 +53,42 @@ export const ABOUT = {
   ],
   whyChoose: [
     "EASA Certified Instructors across every programme",
-    "Complete aviation pathways, Basics, PPL, ATPL, and ELP",
+    "Pathways available for everyone: general knowledge of aviation, a PPL for personal use, or aviation as a profession",
     "Live 1:1 sessions and selected recorded courses",
     "Structured learning paths with assignments and performance reviews",
     "Mock examinations and practice assessments built into the programmes",
     "Dedicated academy support for students and instructors",
     "No Hidden Fees",
+  ],
+} as const;
+
+export const WHY_AVIATOR_PASS = {
+  title: "Why Aviator Pass?",
+  items: [
+    {
+      title: "Understand the why.",
+      body: "Learn from EASA- or FAA-certified instructors who help you understand the concepts behind your EASA ATPL or FAA syllabus, beyond memorizing answers.",
+    },
+    {
+      title: "Get support that fits you.",
+      body: "One-to-one coaching focused on your questions, your pace, where you need help, and the most important thing is how to deliver the lecture.",
+    },
+    {
+      title: "Choose a time that works for you.",
+      body: "Schedule your sessions directly with your instructor at a time that suits you both.",
+    },
+    {
+      title: "Learn wherever you are.",
+      body: "Access training and coaching online.",
+    },
+    {
+      title: "Practise before the real thing.",
+      body: "Prepare for your ELP exam with a mock exam so you know what to expect.",
+    },
+    {
+      title: "Pathways available for everyone.",
+      body: "Options are open to every audience: general knowledge of aviation, a PPL for personal use, or aviation as a profession.",
+    },
   ],
 } as const;
 

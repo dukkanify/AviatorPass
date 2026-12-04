@@ -5,7 +5,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/constants/routes";
 import { EasaBadge } from "@/features/marketing/components/easa-badge";
-import { ELP_PAGE } from "@/features/marketing/content/online-courses";
+import { CourseDescriptionSection } from "@/features/marketing/components/course-description-section";
+import { ELP_PAGE, mergeProgrammeDescription } from "@/features/marketing/content/online-courses";
 import { ElpJourneyBooking } from "@/features/mock-exams/components/elp-journey-booking";
 import { getProgrammePageSiteCopy } from "@/services/marketing/site-copy-service";
 
@@ -14,7 +15,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "ELP Mock Exams Live",
   description:
-    "Book a live English Language Proficiency mock exam with an EASA Certified Instructor. Choose a slot, review rush fees, pay, then join Zoom.",
+    "English Language Proficiency is a test required of all aviators. Sit a live ELP mock exam with an EASA Certified Instructor to prepare for the official test or to learn how aviation English works.",
   alternates: { canonical: routes.onlineCoursesElp },
 };
 
@@ -58,7 +59,18 @@ const STEPS = [
 ];
 
 export default function ElpMockExamsPage() {
-  const page = { ...ELP_PAGE, ...getProgrammePageSiteCopy("online-courses-elp") };
+  const copy = getProgrammePageSiteCopy("online-courses-elp");
+  const page = {
+    ...ELP_PAGE,
+    kicker: copy.kicker || ELP_PAGE.kicker,
+    title: copy.title || ELP_PAGE.title,
+    intro: copy.intro || ELP_PAGE.intro,
+  };
+  const description = {
+    ...mergeProgrammeDescription(copy, ELP_PAGE),
+    detailsKicker: copy.detailsKicker,
+    detailsTitle: copy.detailsTitle,
+  };
 
   return (
     <div className="landing-root home-premium">
@@ -90,6 +102,8 @@ export default function ElpMockExamsPage() {
           </div>
         </div>
       </section>
+
+      <CourseDescriptionSection description={description} />
 
       <section className="atpl-section atpl-section-dark border-t border-white/10 py-12">
         <div className="container-app max-w-3xl space-y-4">

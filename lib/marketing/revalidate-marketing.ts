@@ -51,7 +51,10 @@ export function revalidateCoursePublishing() {
 export function siteCopyRevalidatePaths(pageId: SiteCopyPageId): string[] {
   const page = SITE_COPY_PAGES.find((row) => row.id === pageId);
   const path = page?.path || "/";
-  if (pageId === "home" || pageId === "atpl") {
+  if (pageId === "home") {
+    return Array.from(new Set([path, "/", "/about", "/atpl"]));
+  }
+  if (pageId === "atpl") {
     return Array.from(new Set([path, "/", "/atpl"]));
   }
   return [path];

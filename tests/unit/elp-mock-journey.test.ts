@@ -200,7 +200,8 @@ describe("ELP mock exam customer journey", () => {
     const publicCatalog = getPublicElpCatalog();
     expect(publicCatalog.examTypes.every((t) => t.code === "ELP-MOCK")).toBe(true);
     expect(readPaymentsDb().products.some((p) => p.metadata?.sku === "ELP-MOCK")).toBe(true);
-    expect(ELP_PAGE.intro).toMatch(/rush fee/i);
+    expect(ELP_PAGE.intro).toMatch(/all aviators must take it/i);
+    expect(ELP_PAGE.includes).toMatch(/rush fee/i);
     expect(ONLINE_COURSE_PROGRAMMES.find((p) => p.id === "elp")?.points.join(" ")).toMatch(
       /17:00-20:00/,
     );

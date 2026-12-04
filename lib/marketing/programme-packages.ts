@@ -48,7 +48,7 @@ export const PROGRAMME_PACKAGE_PAGES: Record<ProgrammePackageId, ProgrammePackag
     commonName: PROGRAMME_TERMS.basics.commonName,
     kicker: "Online Courses",
     intro:
-      "Start your aviation education with a foundation programme designed for new students. Choose the recorded package or live 1:1 with an EASA Certified Instructor on this page.",
+      "If you are not sure whether aviation is your career, this is the best chance to learn about aviation and what the aviation world includes. Choose the recorded package or live 1:1 with an EASA Certified Instructor on this page.",
     packages: [
       {
         mode: "recorded",
