@@ -14,6 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { authFetch } from "@/features/auth/services/auth-api";
+import { SiteCopyBulletEditor } from "@/features/marketing/components/site-copy-bullet-editor";
+import { copyBlocksHaveList, siteCopyFieldAllowsBullets } from "@/lib/marketing/copy-blocks";
 import type { SiteCopyPageId, SiteCopyPageSnapshot } from "@/types/site-copy";
 
 type ListResponse = { pages: SiteCopyPageSnapshot[] };
@@ -36,6 +38,7 @@ function SiteCopyManager() {
   const [pages, setPages] = React.useState<SiteCopyPageSnapshot[]>([]);
   const [activeId, setActiveId] = React.useState<SiteCopyPageId | null>(null);
   const [draft, setDraft] = React.useState<Record<string, string>>({});
+  const [listMode, setListMode] = React.useState<Record<string, boolean>>({});
   const [loading, setLoading] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
 
@@ -63,10 +66,14 @@ function SiteCopyManager() {
       return;
     }
     const next: Record<string, string> = {};
+    const nextList: Record<string, boolean> = {};
     for (const field of active.fields) {
       next[field.key] = field.value;
+      nextList[field.key] =
+        siteCopyFieldAllowsBullets(field.key) && copyBlocksHaveList(field.value);
     }
     setDraft(next);
+    setListMode(nextList);
   }, [active]);
 
   async function save() {
@@ -238,7 +245,19 @@ function SiteCopyManager() {
                             ) : null}
                           </div>
                         </div>
-                        {field.multiline ? (
+                        {siteCopyFieldAllowsBullets(field.key) ? (
+                          <SiteCopyBulletEditor
+                            id={`site-copy-${field.key}`}
+                            value={draft[field.key] ?? ""}
+                            listMode={Boolean(listMode[field.key])}
+                            onListModeChange={(next) =>
+                              setListMode((prev) => ({ ...prev, [field.key]: next }))
+                            }
+                            onChange={(next) =>
+                              setDraft((prev) => ({ ...prev, [field.key]: next }))
+                            }
+                          />
+                        ) : field.multiline ? (
                           <Textarea
                             id={`site-copy-${field.key}`}
                             rows={field.key.endsWith(".a") || field.key.includes("whoWeAre") ? 6 : 4}

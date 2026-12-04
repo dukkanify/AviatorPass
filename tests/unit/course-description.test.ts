@@ -46,6 +46,7 @@ describe("course page descriptions", () => {
       "utf8",
     );
     expect(source).toContain("COURSE_DESCRIPTION_HEADINGS");
+    expect(source).toContain("CopyBlocks");
     expect(COURSE_DESCRIPTION_HEADINGS.whatIs).toBe("What is the course?");
     expect(COURSE_DESCRIPTION_HEADINGS.whoFor).toBe("Who should take this course?");
     expect(COURSE_DESCRIPTION_HEADINGS.includes).toBe("What does this course include?");

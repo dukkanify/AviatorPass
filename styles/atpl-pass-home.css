@@ -982,6 +982,24 @@ a.atpl-subject-card {
   color: rgba(20, 48, 72, 0.72);
 }
 
+.atpl-copy-blocks-intro {
+  margin: 0 0 0.55rem;
+}
+
+.atpl-copy-blocks-list {
+  margin: 0;
+  padding: 0 0 0 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+  list-style-type: disc;
+  list-style-position: outside;
+}
+
+.atpl-copy-blocks-list li {
+  padding-left: 0.2rem;
+  display: list-item;
+}
+
 .atpl-course-detail-download {
   margin: 1.35rem 0 0;
 }

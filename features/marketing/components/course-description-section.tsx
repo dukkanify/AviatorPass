@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 
+import { CopyBlocks } from "@/features/marketing/components/copy-blocks";
 import { COURSE_DESCRIPTION_HEADINGS } from "@/features/marketing/content/online-courses";
 
 export type CourseDescriptionCopy = {
@@ -35,7 +36,7 @@ function CourseDescriptionSection({ description }: { description: CourseDescript
           {ITEMS.map((item) => (
             <article key={item.key} className="atpl-course-detail-card">
               <h3 className="atpl-course-detail-title">{item.heading}</h3>
-              <p className="atpl-course-detail-body">{description[item.key]}</p>
+              <CopyBlocks className="atpl-course-detail-body" text={description[item.key]} />
             </article>
           ))}
         </div>
