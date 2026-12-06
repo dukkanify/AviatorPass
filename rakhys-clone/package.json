@@ -1,0 +1,10 @@
+{
+  "name": "rakhys-clone",
+  "private": true,
+  "description": "Static visual clone of the public rakhys.com marketing site. Not the AviatorPass app.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "build": "python3 scripts/build.py"
+  }
+}
