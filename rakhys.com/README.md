@@ -4,11 +4,14 @@ Static visual clone of the public pages on [rakhys.com](https://rakhys.com/) (Ar
 
 ## Run locally
 
-From this folder:
+From the repository root:
 
 ```bash
+cd rakhys.com
 npm run dev
 ```
+
+On this machine that folder is `/workspace/rakhys.com`.
 
 That starts a small static server with no dependencies on [http://127.0.0.1:4173/](http://127.0.0.1:4173/). `/` redirects to `/ar/`, the same way the live site does. English pages are under `/en/`.
 
