@@ -1,7 +1,9 @@
 import { parseCopyBlocks } from "@/lib/marketing/copy-blocks";
 
 function CopyBlocks({ text, className }: { text: string; className?: string }) {
-  const { intro, items } = parseCopyBlocks(text);
+  const parsed = parseCopyBlocks(text);
+  const items = parsed.items.filter(Boolean);
+  const intro = parsed.intro;
 
   if (items.length === 0) {
     return intro ? <p className={className}>{intro}</p> : null;

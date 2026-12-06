@@ -11,6 +11,11 @@ export type CopyBlocks = {
   items: string[];
 };
 
+export type CopyBlockDraft = {
+  intro: string;
+  items: string[];
+};
+
 export function parseCopyBlocks(raw: string | undefined): CopyBlocks {
   const text = (raw ?? "").replace(/\r\n/g, "\n").trim();
   if (!text) return { intro: "", items: [] };
@@ -58,6 +63,42 @@ export function serializeCopyBlocks(intro: string, items: readonly string[]): st
   if (cleanItems.length === 0) return lead;
   const bullets = cleanItems.map((item) => `- ${item}`).join("\n");
   return lead ? `${lead}\n${bullets}` : bullets;
+}
+
+export function toCopyBlockDraft(raw: string | undefined): CopyBlockDraft {
+  const parsed = parseCopyBlocks(raw);
+  return {
+    intro: parsed.intro,
+    items: parsed.items.length > 0 ? [...parsed.items] : [""],
+  };
+}
+
+export function setCopyBlockIntro(draft: CopyBlockDraft, intro: string): CopyBlockDraft {
+  return { ...draft, intro };
+}
+
+export function setCopyBlockPoint(
+  draft: CopyBlockDraft,
+  index: number,
+  text: string,
+): CopyBlockDraft {
+  if (index < 0 || index >= draft.items.length) return draft;
+  const items = [...draft.items];
+  items[index] = text;
+  return { ...draft, items };
+}
+
+export function addCopyBlockPoint(draft: CopyBlockDraft): CopyBlockDraft {
+  return { ...draft, items: [...draft.items, ""] };
+}
+
+export function removeCopyBlockPoint(draft: CopyBlockDraft, index: number): CopyBlockDraft {
+  const items = draft.items.filter((_, itemIndex) => itemIndex !== index);
+  return { ...draft, items: items.length > 0 ? items : [""] };
+}
+
+export function commitCopyBlockDraft(draft: CopyBlockDraft): string {
+  return serializeCopyBlocks(draft.intro, draft.items);
 }
 
 export function copyBlocksHaveList(raw: string | undefined): boolean {
