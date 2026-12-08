@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ABOUT, HERO } from "@/features/marketing/content/atpl-pass-home";
 import {
   getHomeSiteCopy,
+  getQaSiteCopy,
   listSiteCopySnapshots,
   resetFieldCopy,
   resetPageCopy,
@@ -62,6 +63,7 @@ describe("site copy CMS", () => {
       "online-courses-basics",
       "online-courses-ppl",
       "online-courses-elp",
+      "qa",
       "flightpath",
       "live",
       "contact",
@@ -76,11 +78,26 @@ describe("site copy CMS", () => {
     expect(keys).toContain("about.vision");
     expect(keys).toContain("about.history");
     expect(keys).toContain("about.values.0.title");
-    expect(keys).toContain("about.whyChoose.0");
+    expect(keys).toContain("whyAviatorPass.title");
+    expect(keys).toContain("whyAviatorPass.items.5.body");
+    expect(keys).toContain("whyChoose.features.0.title");
 
     updatePageCopy("home", { "about.mission": "Custom mission for Aviator Pass" });
     expect(getHomeSiteCopy().about.mission).toBe("Custom mission for Aviator Pass");
     expect(getHomeSiteCopy().about.vision).toBe(ABOUT.vision);
+  });
+
+  it("drops a stored Middle East vision override", () => {
+    expect(ABOUT.vision.toLowerCase()).toContain("world's most");
+    expect(ABOUT.vision.toLowerCase()).not.toContain("middle east");
+
+    updatePageCopy("home", {
+      "about.vision":
+        "To build the Middle East's most trusted aviation learning community, where aspiring aviators, pilots, instructors, and aviation organizations connect, learn, and grow together.",
+    });
+    const vision = getHomeSiteCopy().about.vision ?? "";
+    expect(vision).toBe(ABOUT.vision);
+    expect(vision.toLowerCase()).not.toContain("middle east");
   });
 
   it("exposes How It Works fields for Home site copy", () => {
@@ -93,5 +110,27 @@ describe("site copy CMS", () => {
     updatePageCopy("home", { "howItWorks.steps.0.title": "Open your account" });
     expect(getHomeSiteCopy().howItWorks.steps[0]?.title).toBe("Open your account");
     expect(getHomeSiteCopy().howItWorks.title).toBe("How It Works");
+  });
+
+  it("lets Super Admin rewrite Why Aviator Pass, Why Choose, and Q&A", () => {
+    updatePageCopy("home", {
+      "whyAviatorPass.items.5.body": "CMS pathways for every audience.",
+      "whyChoose.features.5.body": "CMS EASA syllabus line.",
+    });
+    expect(getHomeSiteCopy().whyAviatorPass.items[5]?.body).toBe("CMS pathways for every audience.");
+    expect(getHomeSiteCopy().whyChoose.features[5]?.body).toBe("CMS EASA syllabus line.");
+
+    const qa = listSiteCopySnapshots().find((page) => page.id === "qa");
+    expect(qa?.fields.some((field) => field.key === "items.0.q")).toBe(true);
+    expect(qa?.fields.some((field) => field.key === "items.17.q")).toBe(true);
+
+    updatePageCopy("qa", {
+      heading: "Questions we hear often",
+      "items.17.q": "Can I add a new question from Site copy?",
+      "items.17.a": "Yes. Spare slots appear at the bottom of Q&A.",
+    });
+    const liveQa = getQaSiteCopy();
+    expect(liveQa.heading).toBe("Questions we hear often");
+    expect(liveQa.items.some((item) => item.q.includes("new question from Site copy"))).toBe(true);
   });
 });

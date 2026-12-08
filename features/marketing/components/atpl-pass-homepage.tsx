@@ -21,12 +21,7 @@ import {
 import { HomeHeroSlider } from "@/components/media/home-hero-slider";
 import { Button } from "@/components/ui/button";
 import type { HomeSliderSlide } from "@/types/home-slider";
-import {
-  HERO,
-  HOW_IT_WORKS,
-  PROGRAM,
-  WHY_CHOOSE,
-} from "@/features/marketing/content/atpl-pass-home";
+import { HERO, HOW_IT_WORKS, PROGRAM } from "@/features/marketing/content/atpl-pass-home";
 import { MarketingSectionKicker } from "@/features/marketing/components/marketing-section-kicker";
 import { routes } from "@/constants/routes";
 import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
@@ -54,6 +49,7 @@ type AtplPassHomepageProps = {
 function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHomepageProps) {
   const copy = getHomeSiteCopy();
   const hero = { ...HERO, ...copy.hero };
+  const whyChoose = copy.whyChoose;
   const howItWorks = {
     kicker: copy.howItWorks.kicker || HOW_IT_WORKS.kicker,
     title: copy.howItWorks.title || HOW_IT_WORKS.title,
@@ -107,14 +103,6 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
                 {hero.primaryCta}
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="hero-cta-secondary w-full border-white/25 bg-white/[0.06] px-8 text-white hover:bg-white/12 hover:text-white sm:w-auto"
-              asChild
-            >
-              <Link href={routes.atpl}>{hero.secondaryCta}</Link>
             </Button>
           </div>
 
@@ -177,10 +165,10 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
       {/* —— Why Choose —— */}
       <section className="atpl-section atpl-section-dark">
         <div className="container-app">
-          <MarketingSectionKicker>{WHY_CHOOSE.kicker}</MarketingSectionKicker>
-          <h2 className="atpl-heading-light mt-4 max-w-[16ch]">{WHY_CHOOSE.title}</h2>
+          <MarketingSectionKicker>{whyChoose.kicker}</MarketingSectionKicker>
+          <h2 className="atpl-heading-light mt-4 max-w-[16ch]">{whyChoose.title}</h2>
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {WHY_CHOOSE.features.map((f, i) => {
+            {whyChoose.features.map((f, i) => {
               const Icon = FEATURE_ICONS[i % FEATURE_ICONS.length]!;
               return (
                 <article

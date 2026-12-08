@@ -21,11 +21,23 @@ export const ATPL_LANDING_HERO = {
 export const COURSE_OVERVIEW = {
   kicker: "Course overview",
   title: "Complete ATPL theory in one professional programme",
-  body: "The Aviator Pass ATPL Course is a single Airline Transport Pilot License theory programme. You enrol once, receive every subject module, and train live with EASA Certified Instructors. Progression is competency-based: you move forward when you demonstrate mastery, not when a calendar says so.",
+  body: "The Aviator Pass ATPL Course is a single Airline Transport Pilot License theory programme.",
   stats: [
     { value: "Syllabus", label: "ATPL Subjects" },
     { value: "LIVE", label: "Instruction only" },
   ],
+} as const;
+
+export const ATPL_DESCRIPTION = {
+  whatIs:
+    "The Aviator Pass ATPL Course is a single Airline Transport Pilot License theory programme. You enrol once, receive every subject module, and train live with EASA Certified Instructors.",
+  whoFor:
+    "This professional programme is for students who want airline ATPL theory: career pilots, CPL holders stepping up, and cadets training to a professional standard.",
+  includes:
+    "All 13 ATPL theory subjects in one enrolment. Live instruction only with EASA Certified Instructors. Recordings are not available to students.",
+  benefits:
+    "Progression is competency-based: you move forward when you demonstrate mastery, not when a calendar says so.",
+  detailsDownload: "",
 } as const;
 
 export const WHO_SHOULD_JOIN = {
