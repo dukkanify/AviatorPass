@@ -535,7 +535,9 @@
 .atpl-how-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.75rem;
+  align-items: center;
+  justify-items: stretch;
+  gap: 0.35rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -543,13 +545,12 @@
 
 @media (min-width: 1024px) {
   .atpl-how-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 0 0.45rem;
   }
 }
 
 .atpl-how-step {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -564,9 +565,14 @@
     box-shadow 180ms ease;
 }
 
+.atpl-how-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+}
+
 .atpl-how-arrow {
-  position: absolute;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -576,19 +582,12 @@
   color: #143048;
   background: #f6c36c;
   box-shadow: 0 6px 16px -8px rgba(20, 48, 72, 0.45);
-  pointer-events: none;
-  left: 50%;
-  bottom: 0;
-  transform: translate(-50%, 50%) rotate(90deg);
+  transform: rotate(90deg);
 }
 
 @media (min-width: 1024px) {
   .atpl-how-arrow {
-    left: auto;
-    right: 0;
-    bottom: auto;
-    top: 2.35rem;
-    transform: translateX(50%) rotate(0deg);
+    transform: none;
   }
 }
 
