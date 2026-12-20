@@ -21,6 +21,17 @@ type Bootstrap = {
   context: AiUserContext;
 };
 
+function AssistantText({ content }: { content: string }) {
+  const parts = content.split(/(\*\*[^*]+?\*\*)/g);
+  return parts.map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={index}>{part.slice(2, -2)}</strong>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
 function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const { user } = useAuth();
   const [open, setOpen] = React.useState(defaultOpen);
@@ -331,7 +342,7 @@ function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } 
                             : "me-6 border bg-muted/40",
                         )}
                       >
-                        {m.content}
+                        <AssistantText content={m.content} />
                         {m.role === "assistant" && !m.id.startsWith("tmp-") ? (
                           <div className="mt-2 flex gap-1">
                             <Button
@@ -363,7 +374,7 @@ function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } 
                     ))}
                     {streaming ? (
                       <div className="me-6 rounded-2xl border bg-muted/40 px-3 py-2 text-sm whitespace-pre-wrap">
-                        {streaming}
+                        <AssistantText content={streaming} />
                         <span className="animate-pulse">▍</span>
                       </div>
                     ) : null}

@@ -173,6 +173,8 @@ export interface AiUserContext {
   packageOwned?: boolean;
   nextSubjectTitle?: string | null;
   nextLectureLabel?: string | null;
+  /** Joinable lecture, same line the student dashboard shows. */
+  activeLectureLabel?: string | null;
   firstLectureLabel?: string | null;
   upcomingLiveClassLabel?: string | null;
   scheduleNotice?: string | null;
