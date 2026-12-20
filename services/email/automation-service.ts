@@ -21,6 +21,7 @@ import {
   otpEmailIdempotencyKey,
   scheduleEmailIdempotencyKey,
 } from "@/services/email/idempotency-store";
+import { AVIATORPASS_CEO_EMAIL } from "@/services/email/instructor-assignment-ops-email";
 import { isEmailDeliveryConfigured, sendEmail } from "@/services/email/mailer";
 import { listOutboundEmails } from "@/services/email/outbox";
 import {
@@ -361,8 +362,8 @@ export function configureAutomationEvent(event: EmailAutomationEvent, enabled: b
 
 export { EMAIL_AUTOMATION_CATALOG };
 
-const ADMIN_COPY_EVENTS = new Set<EmailAutomationEvent>([
-  "registration",
+const SUPPORT_COPY_EVENTS = new Set<EmailAutomationEvent>(["registration"]);
+const FINANCIAL_COPY_EVENTS = new Set<EmailAutomationEvent>([
   "payment",
   "purchase",
   "invoice",
@@ -370,13 +371,57 @@ const ADMIN_COPY_EVENTS = new Set<EmailAutomationEvent>([
   "refund",
 ]);
 
+function staffCopyLooksFinancial(input: EmailAutomationDispatchInput): boolean {
+  if (FINANCIAL_COPY_EVENTS.has(input.event)) return true;
+  if (input.event !== "admin_alert") return false;
+  const blob = [
+    input.subject,
+    input.data.title,
+    input.data.detail,
+    input.data.amount,
+    input.data.amountLabel,
+  ]
+    .map((value) => String(value ?? ""))
+    .join(" ")
+    .toLowerCase();
+  return /payment|refund|invoice|receipt|purchase|amount|\b(?:kwd|aed|usd|eur|gbp|qar)\b/.test(
+    blob,
+  );
+}
+
+async function completeInvoiceMail(invoiceId: string): Promise<{
+  subject: string;
+  html: string;
+  text: string;
+} | null> {
+  const { getInvoice, renderInvoiceHtml } = await import("@/services/payments/invoice-service");
+  const { formatMinor } = await import("@/services/payments/money");
+  const invoice = getInvoice(invoiceId);
+  if (!invoice) return null;
+  const total = formatMinor(invoice.totalAmount, invoice.currency);
+  const lines = invoice.items
+    .map(
+      (item) =>
+        `${item.description} x${item.quantity} ${formatMinor(item.totalAmount, invoice.currency)}`,
+    )
+    .join("\n");
+  return {
+    subject: `Invoice ${invoice.invoiceNumber}`,
+    html: renderInvoiceHtml(invoice.id),
+    text: `Invoice ${invoice.invoiceNumber}\nBill to: ${invoice.studentName} <${invoice.studentEmail}>\n${lines}\nTotal: ${total}\nPaid via ${invoice.paymentMethodSummary}`,
+  };
+}
+
 async function maybeCopyAdmin(
   input: EmailAutomationDispatchInput,
   already: string[],
   result: EmailAutomationDispatchResult,
 ) {
-  if (!ADMIN_COPY_EVENTS.has(input.event) && input.event !== "admin_alert") return;
-  const adminEmail = getAdminNotificationEmail();
+  const financial = staffCopyLooksFinancial(input);
+  const supportCopy =
+    SUPPORT_COPY_EVENTS.has(input.event) || (input.event === "admin_alert" && !financial);
+  if (!financial && !supportCopy) return;
+  const adminEmail = financial ? AVIATORPASS_CEO_EMAIL : getAdminNotificationEmail();
   if (!adminEmail) return;
   const seen = new Set(already.map((e) => e.trim().toLowerCase()));
   if (seen.has(adminEmail.toLowerCase())) return;
@@ -402,13 +447,15 @@ async function maybeCopyAdmin(
     },
     title,
   );
+  const invoiceId = typeof input.meta?.invoiceId === "string" ? input.meta.invoiceId : "";
+  const completeInvoice = financial && invoiceId ? await completeInvoiceMail(invoiceId) : null;
   const mail = await sendEmail({
     to: adminEmail,
-    subject: template.subject,
-    html: template.html,
-    text: template.text,
+    subject: completeInvoice?.subject ?? template.subject,
+    html: completeInvoice?.html ?? template.html,
+    text: completeInvoice?.text ?? template.text,
     meta: {
-      kind: "admin_copy",
+      kind: completeInvoice ? "ceo_invoice" : "admin_copy",
       event: input.event,
       system: true,
       ...input.meta,

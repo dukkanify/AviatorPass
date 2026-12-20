@@ -1,6 +1,7 @@
 /**
- * Support + CEO notice after an ATPL package is paid and still
- * Pending Instructor Assignment.
+ * Instructor-assignment notice after an ATPL package is paid.
+ * Support gets the student and schedule only. The CEO gets the payment figures.
+ * The complete invoice is emailed separately to the CEO.
  */
 
 import {
@@ -154,12 +155,16 @@ export async function sendStudentAtplPurchaseEmail(order: Order): Promise<boolea
 
 export function renderInstructorAssignmentPendingOpsEmail(
   input: InstructorAssignmentOpsEmailInput,
+  options?: { includeFinance?: boolean },
 ): { subject: string; html: string; text: string } {
+  const includeFinance = options?.includeFinance !== false;
   const subject = instructorAssignmentOpsSubject(input.studentName);
   const dashboard = escapeHtml(input.adminDashboardUrl);
   const bodyHtml = `
     <p>Dear Team,</p>
-    <p>A new student has successfully registered for the <strong>${escapeHtml(input.packageName)}</strong> through Aviator Pass, and their payment has been confirmed.</p>
+    <p>A new student has successfully registered for the <strong>${escapeHtml(input.packageName)}</strong> through Aviator Pass${
+      includeFinance ? ", and their payment has been confirmed" : ""
+    }.</p>
     <p>The registration is now awaiting instructor assignment.</p>
     <p><strong>Student Information</strong></p>
     <ul>
@@ -176,13 +181,17 @@ export function renderInstructorAssignmentPendingOpsEmail(
       ${listItem("Preferred Training Time", input.preferredTrainingTime)}
       ${listItem("Registration Status", ATPL_PENDING_INSTRUCTOR_ASSIGNMENT, true)}
     </ul>
-    <p><strong>Payment Information</strong></p>
+    ${
+      includeFinance
+        ? `<p><strong>Payment Information</strong></p>
     <ul>
       ${listItem("Payment Status", "Confirmed")}
       ${listItem("Payment Method", input.paymentMethod)}
       ${listItem("Total Package Price", input.amountLabel)}
       ${listItem("Amount Received", input.amountLabel)}
-    </ul>
+    </ul>`
+        : ""
+    }
     <p><strong>Action Required. Instructor Assignment</strong></p>
     <p>Please access the <a href="${dashboard}">Aviator Pass Admin Dashboard</a> and assign an available Theoretical Knowledge Instructor (TKI).</p>
     <p>Best regards,<br/>Aviator Pass Automated Notification System<br/>${escapeHtml(PROJECT_SUPPORT_EMAIL)}</p>
@@ -190,7 +199,9 @@ export function renderInstructorAssignmentPendingOpsEmail(
   `;
   const rendered = renderBrandedEmail({
     title: subject,
-    preheader: `${input.studentName} paid for ${input.packageName}. ${ATPL_PENDING_INSTRUCTOR_ASSIGNMENT}.`,
+    preheader: includeFinance
+      ? `${input.studentName} paid for ${input.packageName}. ${ATPL_PENDING_INSTRUCTOR_ASSIGNMENT}.`
+      : `${input.studentName} registered for ${input.packageName}. ${ATPL_PENDING_INSTRUCTOR_ASSIGNMENT}.`,
     bodyHtml,
   });
   return { subject, html: rendered.html, text: rendered.text };
@@ -248,25 +259,31 @@ function opsEmailInputFromOrder(order: Order): InstructorAssignmentOpsEmailInput
   };
 }
 
-/** Send the Support + CEO assignment-pending notice once per paid ATPL order. */
+/** Send the assignment-pending notice once per paid ATPL order. */
 export async function notifyInstructorAssignmentPendingOps(order: Order): Promise<number> {
   if (!isPaidAtplOrder(order)) return 0;
   if (order.metadata.instructorAssignmentStatus === "assigned") return 0;
   if (order.metadata.opsInstructorAssignmentEmailAt) return 0;
 
   const input = opsEmailInputFromOrder(order);
-  const rendered = renderInstructorAssignmentPendingOpsEmail(input);
+  const supportLetter = renderInstructorAssignmentPendingOpsEmail(input, { includeFinance: false });
+  const ceoLetter = renderInstructorAssignmentPendingOpsEmail(input, { includeFinance: true });
   let sent = 0;
-  for (const to of INSTRUCTOR_ASSIGNMENT_OPS_RECIPIENTS) {
+  const deliveries = [
+    { to: PROJECT_SUPPORT_EMAIL, letter: supportLetter },
+    { to: AVIATORPASS_CEO_EMAIL, letter: ceoLetter },
+  ];
+  for (const delivery of deliveries) {
     const mail = await sendEmail({
-      to,
-      subject: rendered.subject,
-      html: rendered.html,
-      text: rendered.text,
+      to: delivery.to,
+      subject: delivery.letter.subject,
+      html: delivery.letter.html,
+      text: delivery.letter.text,
       meta: {
         kind: "instructor_assignment_ops",
         orderId: order.id,
         studentEmail: input.studentEmail,
+        includeFinance: delivery.to === AVIATORPASS_CEO_EMAIL,
       },
     });
     if (mail.success) sent += 1;
