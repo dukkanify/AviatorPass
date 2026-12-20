@@ -17,6 +17,7 @@ import { listOrders } from "@/services/payments/checkout-service";
 import { listRefunds } from "@/services/payments/refund-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
 import { canUseAdminInsights } from "@/services/ai/access";
+import { platformGuide } from "@/services/ai/platform-guide";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
 
@@ -69,6 +70,8 @@ function courseTokens(query: string) {
 }
 
 export function lookupAdminQuestion(user: UserProfile, query: string): AdminLookup {
+  const guide = platformGuide(user, query);
+  if (guide) return { topic: "overview", answer: guide.answer, results: guide.results };
   if (!canUseAdminInsights(user)) {
     return pack(null, NOT_ON_RECORD, []);
   }
