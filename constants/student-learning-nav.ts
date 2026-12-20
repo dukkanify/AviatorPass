@@ -20,6 +20,8 @@ const LEARNING_HREFS = [
   "/student/courses",
   STUDENT_BROWSE_COURSES_HREF,
   "/student/schedule",
+  "/student/mock-exams",
+  "/student/ai",
 ] as const;
 
 const PROGRESS_HREFS = ["/student/performance-reports", "/student/certificates"] as const;
@@ -45,6 +47,8 @@ const LABEL_OVERRIDES: Record<string, string> = {
   "/student/courses": "My Courses",
   [STUDENT_BROWSE_COURSES_HREF]: ACTION_LABELS.browseCourses,
   "/student/schedule": "Schedule",
+  "/student/mock-exams": "Mock exams",
+  "/student/ai": "AI Assistant",
   "/student/performance-reports": "Performance reports",
   "/student/certificates": "Certificates",
   "/student/messages": "Messages",
@@ -116,8 +120,6 @@ export const STUDENT_LEARNING_NAV_ITEMS: DashboardNavItem[] = STUDENT_LEARNING_N
 const HIDDEN_FROM_PACKAGE_STUDENT = [
   "/student/bookings",
   "/student/checkout",
-  "/student/mock-exams",
-  "/student/ai",
   "/student/community",
   "/student/calendar",
   "/student/planner",

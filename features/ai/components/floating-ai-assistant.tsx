@@ -21,9 +21,9 @@ type Bootstrap = {
   context: AiUserContext;
 };
 
-function FloatingAiAssistant() {
+function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const { user } = useAuth();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   const [boot, setBoot] = React.useState<Bootstrap | null>(null);
   const [conversations, setConversations] = React.useState<AiConversation[]>([]);
   const [conversationId, setConversationId] = React.useState<string | null>(null);
@@ -50,6 +50,11 @@ function FloatingAiAssistant() {
       if (r.success && r.data) setBoot(r.data);
     });
   }, [user]);
+
+  React.useEffect(() => {
+    if (defaultOpen && user) void loadHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once on mount when requested
+  }, [defaultOpen, user?.id]);
 
   React.useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
