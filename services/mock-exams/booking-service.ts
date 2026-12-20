@@ -24,6 +24,8 @@ import {
   writeMockExamsDb,
 } from "@/services/mock-exams/store";
 import { formatMinor } from "@/services/payments/money";
+import { ensurePaymentsSeeded } from "@/services/payments/seed";
+import { writePaymentsDb } from "@/services/payments/store";
 import type {
   MockExamCertificate,
   MockExamExtraFee,
@@ -73,6 +75,29 @@ export function listMockExamExtraFees(): MockExamExtraFee[] {
   return readMockExamsDb().extraFees.filter((f) => f.active);
 }
 
+function normalizeMoneyAmount(value: unknown, label: string): number {
+  const amount = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(amount) || amount < 0) {
+    throw new MockExamError(`${label} must be a number that is 0 or greater`);
+  }
+  return Math.round(amount);
+}
+
+function syncElpCatalogBasePrice(basePrice: number, currency: string) {
+  try {
+    ensurePaymentsSeeded();
+    writePaymentsDb((db) => {
+      const product = db.products.find((row) => row.metadata?.sku === "ELP-MOCK");
+      if (!product) return;
+      product.priceAmount = basePrice;
+      product.currency = currency || product.currency;
+      product.updatedAt = nowIso();
+    });
+  } catch {
+    // Catalog sync is best-effort; mock exam store remains the booking source of truth.
+  }
+}
+
 export function updateMockExamSettings(
   patch: Partial<MockExamSettings> & {
     examTypes?: MockExamType[];
@@ -91,10 +116,60 @@ export function updateMockExamSettings(
       ...settingsPatch,
       updatedAt: nowIso(),
     };
-    if (Array.isArray(examTypes)) db.examTypes = examTypes;
-    if (Array.isArray(extraFees)) db.extraFees = extraFees;
+    if (Array.isArray(examTypes)) {
+      const byId = new Map(db.examTypes.map((exam) => [exam.id, exam]));
+      db.examTypes = examTypes.map((incoming) => {
+        const existing = byId.get(incoming.id);
+        if (!existing) {
+          return {
+            ...incoming,
+            basePrice: normalizeMoneyAmount(incoming.basePrice, incoming.name || "Exam price"),
+          };
+        }
+        return {
+          ...existing,
+          ...incoming,
+          id: existing.id,
+          code: existing.code,
+          basePrice: normalizeMoneyAmount(incoming.basePrice ?? existing.basePrice, existing.name),
+          peakMultiplier:
+            typeof incoming.peakMultiplier === "number"
+              ? incoming.peakMultiplier
+              : existing.peakMultiplier,
+          offPeakMultiplier:
+            typeof incoming.offPeakMultiplier === "number"
+              ? incoming.offPeakMultiplier
+              : existing.offPeakMultiplier,
+          active: typeof incoming.active === "boolean" ? incoming.active : existing.active,
+        };
+      });
+    }
+    if (Array.isArray(extraFees)) {
+      const byId = new Map(db.extraFees.map((fee) => [fee.id, fee]));
+      db.extraFees = extraFees.map((incoming) => {
+        const existing = byId.get(incoming.id);
+        if (!existing) {
+          return {
+            ...incoming,
+            amount: normalizeMoneyAmount(incoming.amount, incoming.label || "Fee amount"),
+          };
+        }
+        return {
+          ...existing,
+          ...incoming,
+          id: existing.id,
+          code: existing.code,
+          amount: normalizeMoneyAmount(incoming.amount ?? existing.amount, existing.label),
+          active: typeof incoming.active === "boolean" ? incoming.active : existing.active,
+          autoApply:
+            typeof incoming.autoApply === "boolean" ? incoming.autoApply : existing.autoApply,
+        };
+      });
+    }
   });
   const db = readMockExamsDb();
+  const elp = db.examTypes.find((exam) => exam.code === "ELP-MOCK");
+  if (elp) syncElpCatalogBasePrice(elp.basePrice, db.settings.currency);
   return { settings: db.settings, examTypes: db.examTypes, extraFees: db.extraFees };
 }
 

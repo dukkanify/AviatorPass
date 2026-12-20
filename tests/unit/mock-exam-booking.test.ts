@@ -141,6 +141,46 @@ describe("mock exam booking (CR007)", () => {
     expect(getMockExamSettings().pricingMode).toBe("fixed");
   });
 
+  it("updates exam base prices and rush fees from admin settings", () => {
+    const before = readMockExamsDb();
+    const elp = before.examTypes.find((t) => t.code === "ELP-MOCK")!;
+    const rush24 = before.extraFees.find((f) => f.code === "RUSH_24H")!;
+    const previousBase = elp.basePrice;
+    const previousRush = rush24.amount;
+
+    try {
+      updateMockExamSettings({
+        examTypes: before.examTypes.map((exam) =>
+          exam.id === elp.id ? { ...exam, basePrice: 55_000 } : exam,
+        ),
+        extraFees: before.extraFees.map((fee) =>
+          fee.id === rush24.id ? { ...fee, amount: 18_000 } : fee,
+        ),
+      });
+
+      const next = readMockExamsDb();
+      expect(next.examTypes.find((t) => t.code === "ELP-MOCK")?.basePrice).toBe(55_000);
+      expect(next.extraFees.find((f) => f.code === "RUSH_24H")?.amount).toBe(18_000);
+
+      const startsAt = new Date(Date.now() + 5 * 24 * 3_600_000);
+      startsAt.setUTCMinutes(0, 0, 0);
+      const quote = quoteMockExam({
+        examTypeId: elp.id,
+        startsAt: startsAt.toISOString(),
+      });
+      expect(quote.baseAmount).toBe(55_000);
+    } finally {
+      updateMockExamSettings({
+        examTypes: readMockExamsDb().examTypes.map((exam) =>
+          exam.id === elp.id ? { ...exam, basePrice: previousBase } : exam,
+        ),
+        extraFees: readMockExamsDb().extraFees.map((fee) =>
+          fee.id === rush24.id ? { ...fee, amount: previousRush } : fee,
+        ),
+      });
+    }
+  });
+
   it("issues an Aviator Pass certificate after examiner approval even when not passed", async () => {
     const student = readAuthDb().users.find(
       (u) => u.role === ROLES.STUDENT && u.status === "active",
