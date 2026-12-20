@@ -91,7 +91,7 @@ function AtplPassHomepage({ heroSlides = [], heroIntervalMs = 6000 }: AtplPassHo
           </p>
 
           <p className="animate-in-up-delay-2 mt-4 max-w-xl text-sm leading-relaxed text-white/65">
-            {HERO.audience}
+            {hero.audience}
           </p>
 
           <div className="animate-in-up-delay-3 mt-12 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center">

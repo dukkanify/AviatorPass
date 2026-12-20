@@ -83,6 +83,19 @@ describe("site copy CMS", () => {
     expect(getHomeSiteCopy().about.vision).toBe(ABOUT.vision);
   });
 
+  it("exposes the homepage hero audience line for Site copy", () => {
+    const home = listSiteCopySnapshots().find((p) => p.id === "home");
+    const audience = home?.fields.find((f) => f.key === "hero.audience");
+    expect(audience?.defaultValue).toBe(HERO.audience);
+    expect(audience?.overridden).toBe(false);
+
+    updatePageCopy("home", {
+      "hero.audience": "Serving students across the Gulf and worldwide.",
+    });
+    expect(getHomeSiteCopy().hero.audience).toBe("Serving students across the Gulf and worldwide.");
+    expect(getHomeSiteCopy().hero.headline).toBe(HERO.headline);
+  });
+
   it("exposes How It Works fields for Home site copy", () => {
     const home = listSiteCopySnapshots().find((p) => p.id === "home");
     const keys = home?.fields.map((f) => f.key) ?? [];
