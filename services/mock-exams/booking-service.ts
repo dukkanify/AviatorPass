@@ -13,6 +13,7 @@ import {
 } from "@/services/classes/zoom-service";
 import { createNotification } from "@/services/notifications/notification-service";
 import { dispatchEmailEvent } from "@/services/email/automation-service";
+import { AVIATORPASS_CEO_EMAIL } from "@/services/email/instructor-assignment-ops-email";
 import { sendEmail } from "@/services/email/mailer";
 import { renderBrandedEmail } from "@/services/settings/email-templates";
 import { getAdminNotificationEmail } from "@/services/settings/settings-service";
@@ -291,7 +292,6 @@ async function notifyBookingConfirmed(session: MockExamSession) {
           <li>Examiner: ${[examiner?.firstName, examiner?.lastName].filter(Boolean).join(" ") || "-"}</li>
           <li>Service: ${session.examTypeName}</li>
           <li>When: ${when}</li>
-          <li>Total: ${price}</li>
         </ul>`,
     });
     await sendEmail({
@@ -301,12 +301,30 @@ async function notifyBookingConfirmed(session: MockExamSession) {
       text: template.text,
       meta: { kind: "mock_exam_admin", sessionId: session.id, system: true },
     });
+    const ceoTemplate = renderBrandedEmail({
+      title: "ELP mock exam payment",
+      preheader: `${studentName} · ${price}`,
+      bodyHtml: `<p>Mock exam payment for the CEO record.</p>
+        <ul>
+          <li>Student: ${studentName} (${student?.email ?? "-"})</li>
+          <li>Service: ${session.examTypeName}</li>
+          <li>When: ${when}</li>
+          <li>Total: ${price}</li>
+        </ul>`,
+    });
+    await sendEmail({
+      to: AVIATORPASS_CEO_EMAIL,
+      subject: ceoTemplate.subject,
+      html: ceoTemplate.html,
+      text: ceoTemplate.text,
+      meta: { kind: "mock_exam_ceo_payment", sessionId: session.id, system: true },
+    });
     await dispatchEmailEvent({
       event: "admin_alert",
       to: adminEmail,
       data: {
         title: "Mock exam booking",
-        detail: `${studentName} · ${when} · ${price}`,
+        detail: `${studentName} · ${when}`,
         reference: session.id,
       },
       system: true,

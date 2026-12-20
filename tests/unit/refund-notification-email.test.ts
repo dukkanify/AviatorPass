@@ -177,9 +177,16 @@ describe("refund notification emails", () => {
     expect(studentMail?.subject).toMatch(/refund approved/i);
     expect(studentMail?.text).toMatch(/processed/i);
     expect(studentMail && !beforeIds.has(studentMail.id)).toBe(true);
-    const adminMail = getLatestOutboundTo("ops-refund@aviatorpass.test");
+    const adminMail = getLatestOutboundTo("ceo@aviatorpass.com");
     expect(adminMail).toBeTruthy();
     expect(adminMail && !beforeIds.has(adminMail.id)).toBe(true);
+    expect(adminMail?.text ?? "").toMatch(/refund/i);
+    const supportCopy = listOutboundEmails(200).find(
+      (row) =>
+        !beforeIds.has(row.id) &&
+        (row.to === "ops-refund@aviatorpass.test" || row.to === "support@aviatorpass.com"),
+    );
+    expect(supportCopy).toBeUndefined();
 
     const inbox = readAuthDb().notifications.filter(
       (n) => n.userId === student.id && n.type === "refund.approved",
@@ -198,6 +205,7 @@ describe("refund notification emails", () => {
       orderId: order.id,
       reason: "Student requested a refund for rejection path.",
     });
+    const beforeIds = new Set(listOutboundEmails(200).map((row) => row.id));
     await reviewRefund({
       user: admin,
       refundId: refund.id,
@@ -210,8 +218,14 @@ describe("refund notification emails", () => {
     expect(studentMail?.subject).toMatch(/refund rejected/i);
     expect(studentMail?.text).toMatch(/rejected/i);
     expect(studentMail?.text).not.toMatch(/has been issued/i);
-    const adminMail = getLatestOutboundTo("ops-refund@aviatorpass.test");
+    const adminMail = getLatestOutboundTo("ceo@aviatorpass.com");
     expect(adminMail?.meta?.kind).toBe("admin_copy");
+    expect(adminMail?.text ?? "").toMatch(/refund/i);
+    expect(adminMail && !beforeIds.has(adminMail.id)).toBe(true);
+    const supportCopy = listOutboundEmails(200).find(
+      (row) => !beforeIds.has(row.id) && row.to === "ops-refund@aviatorpass.test",
+    );
+    expect(supportCopy).toBeUndefined();
     const inbox = readAuthDb().notifications.filter(
       (n) => n.userId === student.id && n.type === "refund.rejected",
     );

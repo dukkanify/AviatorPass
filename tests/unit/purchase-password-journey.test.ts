@@ -133,6 +133,28 @@ describe("purchase password and package confirmation journey", () => {
     expect(rendered.html).toContain("Pending Instructor Assignment");
     expect(rendered.html).toContain("https://www.aviatorpass.com/cgi/dashboard");
     expect(rendered.html).toContain(PROJECT_SUPPORT_EMAIL);
+    expect(rendered.html).toContain("KWD 1.000");
+    expect(rendered.html).toContain("Amount Received");
+    const supportOnly = renderInstructorAssignmentPendingOpsEmail(
+      {
+        studentName: "ABDULAZIZ ALSHOAIL",
+        studentEmail: "redarrow_@yahoo.com",
+        phone: "+96595555030",
+        country: "Kuwait",
+        registrationDate: "8 Oct 2026",
+        packageName: "ATPL Complete Package",
+        preferredStartDate: "18 Oct 2026",
+        preferredTrainingTime: "18:00",
+        paymentMethod: "Credit Card",
+        amountLabel: "KWD 1.000",
+        adminDashboardUrl: "https://www.aviatorpass.com/cgi/dashboard",
+      },
+      { includeFinance: false },
+    );
+    expect(supportOnly.html).not.toContain("KWD 1.000");
+    expect(supportOnly.html).not.toContain("Amount Received");
+    expect(supportOnly.html).not.toContain("Payment Information");
+    expect(supportOnly.html).toContain("Pending Instructor Assignment");
     expect(AVIATORPASS_CEO_EMAIL).toBe("ceo@aviatorpass.com");
   });
 

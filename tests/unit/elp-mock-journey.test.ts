@@ -149,7 +149,14 @@ describe("ELP mock exam customer journey", () => {
     );
     expect(getLatestOutboundTo(student.email)?.subject).toMatch(/mock exam/i);
     expect(getLatestOutboundTo(examiner.email)?.subject).toMatch(/mock exam/i);
-    expect(getLatestOutboundTo("support@aviatorpass.com")?.subject).toMatch(/mock exam/i);
+    const supportMail = getLatestOutboundTo("support@aviatorpass.com");
+    expect(supportMail?.subject).toMatch(/mock exam/i);
+    expect(`${supportMail?.subject ?? ""} ${supportMail?.text ?? ""}`).not.toMatch(
+      /total|kwd|aed/i,
+    );
+    const ceoMail = getLatestOutboundTo("ceo@aviatorpass.com");
+    expect(ceoMail?.subject).toMatch(/payment/i);
+    expect(ceoMail?.text ?? "").toMatch(/total/i);
   });
 
   it("saves examiner documents on the student session", async () => {
