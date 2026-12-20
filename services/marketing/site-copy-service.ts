@@ -140,6 +140,7 @@ export function getHomeSiteCopy() {
       kicker: c["hero.kicker"],
       headline: c["hero.headline"],
       subheadline: c["hero.subheadline"],
+      audience: c["hero.audience"],
       primaryCta: c["hero.primaryCta"],
       secondaryCta: c["hero.secondaryCta"],
     },
