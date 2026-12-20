@@ -15,6 +15,7 @@ import {
   safetyCheck,
 } from "@/services/ai/access";
 import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
+import { platformGuide } from "@/services/ai/platform-guide";
 import { buildUserContext } from "@/services/ai/context-service";
 import {
   detectIntent,
@@ -139,7 +140,10 @@ export async function sendMessage(input: {
 
   const intent = detectIntent(input.message, persona);
   const context = buildUserContext(input.user);
-  if (persona !== "student" && canUseAdminInsights(input.user)) {
+  const guide = platformGuide(input.user, input.message);
+  if (guide) {
+    context.recordAnswer = guide.answer;
+  } else if (persona !== "student" && canUseAdminInsights(input.user)) {
     context.recordAnswer = lookupAdminQuestion(input.user, input.message).answer;
   }
   const reply = generateAssistantReply({

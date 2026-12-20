@@ -88,6 +88,14 @@ const DEFAULT_PROMPTS: Array<Omit<AiPromptTemplate, "id">> = [
     active: true,
   },
   {
+    key: "admin_roles",
+    persona: "admin",
+    title: "Who reschedules and assigns",
+    prompt: "Who can reschedule a class and assign the instructor?",
+    intent: "search",
+    active: true,
+  },
+  {
     key: "admin_tickets",
     persona: "admin",
     title: "Open support tickets",

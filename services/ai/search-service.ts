@@ -16,6 +16,7 @@ import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
+import { platformGuide } from "@/services/ai/platform-guide";
 import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
@@ -30,6 +31,13 @@ export function aiSearch(
   ensureAiSeeded();
   assertAiAccess(user);
   assertRateLimit(user.id);
+  const guide = platformGuide(user, query);
+  if (guide) {
+    return {
+      interpretation: guide.answer.split("\n")[0] ?? guide.answer,
+      results: guide.results,
+    };
+  }
   if (canUseAdminInsights(user) && user.role !== ROLES.STUDENT) {
     const lookup = lookupAdminQuestion(user, query);
     return {
