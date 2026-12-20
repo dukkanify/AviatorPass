@@ -362,7 +362,7 @@ function LearningDashboardView() {
               time: "Today",
               title: ACTION_LABELS.enrolInACourse,
               detail: "Browse programmes and start your first enrolment.",
-              href: "/courses",
+              href: "/online-courses",
               live: false,
               action: ACTION_LABELS.browseCourses,
             },
@@ -437,7 +437,7 @@ function LearningDashboardView() {
             start.
           </p>
           <div className="sl-hero-actions" style={{ marginTop: 14 }}>
-            <Link className="sl-btn-gold" href="/courses">
+            <Link className="sl-btn-gold" href="/online-courses">
               {ACTION_LABELS.browseCourses}
             </Link>
             <Link className="sl-btn-ghost" href="/atpl">
@@ -507,11 +507,9 @@ function LearningDashboardView() {
             <Link className="sl-btn-ghost" href="/student/schedule">
               View Schedule
             </Link>
-            {packageJourney ? null : (
-              <Link className="sl-btn-ghost" href="/student/courses">
-                Explore Courses
-              </Link>
-            )}
+            <Link className="sl-btn-ghost" href="/online-courses">
+              {ACTION_LABELS.browseCourses}
+            </Link>
           </div>
         </div>
         <p className="sl-hero-brandline">
@@ -632,7 +630,7 @@ function LearningDashboardView() {
               </div>
               <Link
                 className="sl-btn-navy"
-                href={packageJourney || hasEnrolledCourses ? resumeHref : "/courses"}
+                href={packageJourney || hasEnrolledCourses ? resumeHref : "/online-courses"}
               >
                 <PlayCircle className="h-4 w-4" aria-hidden />
                 {packageJourney
@@ -892,7 +890,7 @@ function LearningDashboardView() {
                 {ACTION_LABELS.viewTimetable}
               </Link>
             ) : (
-              <Link className="sl-btn-gold" href="/courses">
+              <Link className="sl-btn-gold" href="/online-courses">
                 {ACTION_LABELS.browseCourses}
               </Link>
             )}

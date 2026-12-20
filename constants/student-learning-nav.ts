@@ -1,4 +1,6 @@
 import { STUDENT_NAV, type DashboardNavItem } from "@/constants/dashboard-nav";
+import { ACTION_LABELS } from "@/constants/programme-terms";
+import { routes } from "@/constants/routes";
 
 export type StudentNavGroupId =
   "main" | "learning" | "progress" | "communication" | "account" | "more";
@@ -11,7 +13,14 @@ export type StudentNavGroup = {
 
 const MAIN_HREFS = ["/student/dashboard"] as const;
 
-const LEARNING_HREFS = ["/student/courses", "/student/schedule"] as const;
+/** Public catalogue so enrolled students can still buy another programme. */
+export const STUDENT_BROWSE_COURSES_HREF = routes.onlineCourses;
+
+const LEARNING_HREFS = [
+  "/student/courses",
+  STUDENT_BROWSE_COURSES_HREF,
+  "/student/schedule",
+] as const;
 
 const PROGRESS_HREFS = ["/student/performance-reports", "/student/certificates"] as const;
 
@@ -34,6 +43,7 @@ const PRIORITY_HREFS = new Set<string>([
 const LABEL_OVERRIDES: Record<string, string> = {
   "/student/dashboard": "Dashboard",
   "/student/courses": "My Courses",
+  [STUDENT_BROWSE_COURSES_HREF]: ACTION_LABELS.browseCourses,
   "/student/schedule": "Schedule",
   "/student/performance-reports": "Performance reports",
   "/student/certificates": "Certificates",
@@ -45,7 +55,22 @@ const LABEL_OVERRIDES: Record<string, string> = {
   "/student/settings": "Settings",
 };
 
+const MARKETING_NAV_ITEMS: Record<string, DashboardNavItem> = {
+  [STUDENT_BROWSE_COURSES_HREF]: {
+    label: ACTION_LABELS.browseCourses,
+    href: STUDENT_BROWSE_COURSES_HREF,
+    icon: "courses",
+  },
+};
+
 function itemByHref(href: string): DashboardNavItem {
+  const marketing = MARKETING_NAV_ITEMS[href];
+  if (marketing) {
+    return {
+      ...marketing,
+      label: LABEL_OVERRIDES[href] ?? marketing.label,
+    };
+  }
   const found = STUDENT_NAV.find((item) => item.href === href);
   if (!found) {
     throw new Error(`Student nav is missing required href: ${href}`);
