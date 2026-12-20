@@ -9,10 +9,12 @@ import {
   AiError,
   assertAiAccess,
   assertRateLimit,
+  canUseAdminInsights,
   redactSensitive,
   resolvePersona,
   safetyCheck,
 } from "@/services/ai/access";
+import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
 import { buildUserContext } from "@/services/ai/context-service";
 import {
   detectIntent,
@@ -40,9 +42,7 @@ export function listConversations(user: UserProfile): AiConversation[] {
 
 export function getConversation(user: UserProfile, id: string) {
   assertAiAccess(user);
-  const conversation = readAiDb().conversations.find(
-    (c) => c.id === id && c.userId === user.id,
-  );
+  const conversation = readAiDb().conversations.find((c) => c.id === id && c.userId === user.id);
   if (!conversation) throw new AiError("Conversation not found", 404);
   const messages = readAiDb()
     .messages.filter((m) => m.conversationId === id)
@@ -139,6 +139,9 @@ export async function sendMessage(input: {
 
   const intent = detectIntent(input.message, persona);
   const context = buildUserContext(input.user);
+  if (persona !== "student" && canUseAdminInsights(input.user)) {
+    context.recordAnswer = lookupAdminQuestion(input.user, input.message).answer;
+  }
   const reply = generateAssistantReply({
     message: input.message,
     persona,

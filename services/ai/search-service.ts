@@ -15,6 +15,7 @@ import { listOrders } from "@/services/payments/checkout-service";
 import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
+import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
 import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
@@ -29,6 +30,15 @@ export function aiSearch(
   ensureAiSeeded();
   assertAiAccess(user);
   assertRateLimit(user.id);
+  if (canUseAdminInsights(user) && user.role !== ROLES.STUDENT) {
+    const lookup = lookupAdminQuestion(user, query);
+    return {
+      interpretation: lookup.topic
+        ? (lookup.answer.split("\n")[0] ?? lookup.answer)
+        : "Not on record",
+      results: lookup.results,
+    };
+  }
   const q = query.toLowerCase();
   const results: AiSearchResult[] = [];
   let interpretation = "General platform search";
