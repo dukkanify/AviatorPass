@@ -16,6 +16,11 @@ import {
 } from "@/services/communication/access";
 import { moderateText } from "@/services/communication/moderation-service";
 import { notifyUsers } from "@/services/communication/notify";
+import { sendEmail } from "@/services/email/mailer";
+import {
+  getAdminNotificationEmail,
+  getPublicBrandConfig,
+} from "@/services/settings/settings-service";
 import { readCommunicationDb, writeCommunicationDb } from "@/services/communication/store";
 import type {
   AttachmentRef,
@@ -28,6 +33,32 @@ import type { UserProfile } from "@/types";
 
 function nowIso() {
   return new Date().toISOString();
+}
+
+function escapeHtml(value: string) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function supportInbox(): string | null {
+  return getAdminNotificationEmail() || getPublicBrandConfig().supportEmail || null;
+}
+
+async function emailSupportInbox(input: { subject: string; text: string }) {
+  const to = supportInbox();
+  if (!to) return;
+  const brand = getPublicBrandConfig();
+  const html = `<div style="font-family:sans-serif;line-height:1.5"><p>${escapeHtml(input.text).replace(/\n/g, "<br/>")}</p><p style="color:#666">AviatorPass support · ${escapeHtml(brand.supportEmail)}</p></div>`;
+  try {
+    await sendEmail({
+      to,
+      subject: input.subject,
+      html,
+      text: input.text,
+      meta: { kind: "support_ticket", system: true },
+    });
+  } catch {
+    /* Ticket is already stored; mailbox delivery is best-effort. */
+  }
 }
 
 function nextTicketNumber(): string {
@@ -102,15 +133,36 @@ export async function createTicket(input: {
   });
 
   const admins = [...listUsersByRole(ROLES.ADMIN), ...listUsersByRole(ROLES.SUPER_ADMIN)];
+  const fullDetail = [
+    `${ticket.ticketNumber}`,
+    `Type: ${ticket.type}`,
+    `From: ${ticket.requesterName} <${input.user.email}> (${ticket.requesterRole})`,
+    `Subject: ${ticket.subject}`,
+    "",
+    ticket.description,
+  ].join("\n");
   await notifyUsers(
     admins.map((a) => a.id),
     {
       title: "New support ticket",
-      body: `${ticket.ticketNumber}: ${ticket.subject}`,
+      body: fullDetail,
       type: "ticket.created",
-      data: { ticketId: ticket.id },
+      data: { ticketId: ticket.id, ticketNumber: ticket.ticketNumber },
+      email: true,
     },
   );
+  await emailSupportInbox({
+    subject: `${ticket.ticketNumber}: ${ticket.subject}`,
+    text: fullDetail,
+  });
+  await notifyUsers([input.user.id], {
+    title: "We received your request",
+    body: `${ticket.ticketNumber} is with support. Subject: ${ticket.subject}. We will reply in Support.`,
+    type: "ticket.updated",
+    data: { ticketId: ticket.id, ticketNumber: ticket.ticketNumber },
+    actionUrl: `/student/support?ticket=${ticket.id}`,
+    email: true,
+  });
 
   await logActivity({
     actorId: input.user.id,
@@ -223,13 +275,26 @@ export async function replyToTicket(input: {
 
   if (!isInternal) {
     const notifyId = isStaff ? ticket.requesterId : ticket.assigneeId;
+    const replyDetail = [
+      `${ticket.ticketNumber}: ${ticket.subject}`,
+      `From: ${reply.authorName} <${input.user.email}>`,
+      "",
+      reply.body,
+    ].join("\n");
     if (notifyId) {
       await notifyUsers([notifyId], {
         title: "Ticket reply",
-        body: `${ticket.ticketNumber}: ${reply.body.slice(0, 80)}`,
+        body: replyDetail,
         type: "ticket.reply",
         data: { ticketId: ticket.id, replyId: reply.id },
         actionUrl: `/support?ticket=${ticket.id}`,
+        email: true,
+      });
+    }
+    if (!isStaff) {
+      await emailSupportInbox({
+        subject: `Reply on ${ticket.ticketNumber}: ${ticket.subject}`,
+        text: replyDetail,
       });
     }
   }

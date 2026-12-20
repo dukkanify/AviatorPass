@@ -55,6 +55,7 @@ function SupportCenterInner({ manage = false }: { manage?: boolean }) {
   const [reply, setReply] = React.useState("");
   const [internalNote, setInternalNote] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [received, setReceived] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
 
   const load = React.useCallback(async () => {
@@ -98,10 +99,17 @@ function SupportCenterInner({ manage = false }: { manage?: boolean }) {
     });
     if (!result.success) {
       setError(result.error);
+      setReceived(null);
       return;
     }
     setSubject("");
     setDescription("");
+    setError(null);
+    setReceived(
+      result.data
+        ? `We received your request ${result.data.ticketNumber}. A confirmation was sent to your email, and support has the full details.`
+        : "We received your request.",
+    );
     if (result.data) setActiveId(result.data.id);
     void load();
   }
@@ -145,6 +153,7 @@ function SupportCenterInner({ manage = false }: { manage?: boolean }) {
         breadcrumbs={[{ label: "Support" }, { label: "Tickets" }]}
       />
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {received ? <p className="text-sm text-emerald-700">{received}</p> : null}
 
       {stats ? (
         <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">

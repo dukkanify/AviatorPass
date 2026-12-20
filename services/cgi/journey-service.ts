@@ -65,6 +65,7 @@ import { dispatchEmailEvent } from "@/services/email/automation-service";
 import { notifyInstructorAssignmentPendingOps } from "@/services/email/instructor-assignment-ops-email";
 import { sendEmail } from "@/services/email/mailer";
 import { getPublicBrandConfig } from "@/services/settings/settings-service";
+import { rebindInvoicesToStudent } from "@/services/payments/invoice-service";
 import { ensurePaymentsSeeded } from "@/services/payments/seed";
 import {
   getOrderById,
@@ -1215,6 +1216,11 @@ function bindPaidOrderToStudent(
   order.metadata = { ...order.metadata, reboundFromStudentId: from };
   order.updatedAt = nowIso();
   upsertOrder(order);
+  rebindInvoicesToStudent(order.id, {
+    studentId: live.studentId,
+    email: live.email,
+    name: live.name,
+  });
   if (from && from !== "guest") {
     rebindEnrollmentsStudent(from, live.studentId);
   }
@@ -1251,6 +1257,11 @@ export function rebindPaidPackageOrdersToLiveUsers(): number {
     order.metadata = { ...order.metadata, reboundFromStudentId: row.from };
     order.updatedAt = stamp;
     upsertOrder(order);
+    rebindInvoicesToStudent(order.id, {
+      studentId: row.to,
+      email: row.email,
+      name: row.name,
+    });
   }
   for (const { from, to } of pending) {
     rebindEnrollmentsStudent(from, to);
