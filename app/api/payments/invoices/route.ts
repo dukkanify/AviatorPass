@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 
 import { requireAuth } from "@/services/auth/guards";
-import { getInvoice, listInvoices, renderInvoiceHtml } from "@/services/payments/invoice-service";
+import {
+  getInvoice,
+  listInvoices,
+  listInvoicesVisibleToStudent,
+  renderInvoiceHtml,
+} from "@/services/payments/invoice-service";
 import { canManageFinance } from "@/services/payments/access";
 import { paymentErrorResponse } from "@/app/api/payments/_utils";
 
@@ -48,7 +53,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: true, data: invoice, error: null });
     }
 
-    const rows = canManageFinance(user) ? listInvoices() : listInvoices({ studentId: user.id });
+    const rows = canManageFinance(user) ? listInvoices() : await listInvoicesVisibleToStudent(user);
     return NextResponse.json({ success: true, data: rows, error: null });
   } catch (error) {
     return paymentErrorResponse(error);

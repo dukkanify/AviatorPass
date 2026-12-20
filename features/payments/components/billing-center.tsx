@@ -142,7 +142,7 @@ function BillingCenter() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
@@ -183,6 +183,9 @@ function BillingCenter() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
+            {invoices.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No invoices yet.</p>
+            ) : null}
             {invoices.map((inv) => (
               <div
                 key={inv.id}
