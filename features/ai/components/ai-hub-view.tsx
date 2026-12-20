@@ -148,7 +148,7 @@ function AiHubView({ roleLabel, mode }: AiHubViewProps) {
             <p className="text-sm text-muted-foreground">
               {mode === "student"
                 ? "Answers use your enrollments, progress, and ATPL schedule records. Open the sparkles button to chat."
-                : "Use the sparkles button on any dashboard page for chat, suggestions, and history."}
+                : "Answers use platform records. If a record is missing, the assistant says it is not on record."}
             </p>
           </div>
           <Badge variant="secondary" className="capitalize">
@@ -157,7 +157,7 @@ function AiHubView({ roleLabel, mode }: AiHubViewProps) {
         </CardContent>
       </Card>
 
-      {mode === "student" ? <FloatingAiAssistant defaultOpen /> : null}
+      <FloatingAiAssistant defaultOpen />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

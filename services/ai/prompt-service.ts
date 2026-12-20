@@ -88,6 +88,22 @@ const DEFAULT_PROMPTS: Array<Omit<AiPromptTemplate, "id">> = [
     active: true,
   },
   {
+    key: "admin_tickets",
+    persona: "admin",
+    title: "Open support tickets",
+    prompt: "How many open support tickets are on record?",
+    intent: "search",
+    active: true,
+  },
+  {
+    key: "admin_invoices",
+    persona: "admin",
+    title: "Unpaid invoices",
+    prompt: "Show unpaid invoices.",
+    intent: "search",
+    active: true,
+  },
+  {
     key: "admin_insights",
     persona: "admin",
     title: "Platform insights",

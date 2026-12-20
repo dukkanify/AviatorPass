@@ -180,4 +180,6 @@ export interface AiUserContext {
   scheduleNotice?: string | null;
   countryCode?: string | null;
   timeZone?: string | null;
+  /** Plain record answer for admin questions, including a not-on-record line. */
+  recordAnswer?: string | null;
 }

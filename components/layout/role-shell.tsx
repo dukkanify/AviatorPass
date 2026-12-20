@@ -289,6 +289,7 @@ function roleMatchesShell(userRole: Role, shellRole: Role): boolean {
 }
 
 function RoleShell({ role, navItems, children }: RoleShellProps) {
+  const pathname = usePathname();
   const items = navItems ?? DASHBOARD_NAV[role];
   const [collapsed, setCollapsed] = React.useState(false);
   const [search, setSearch] = React.useState("");
@@ -392,7 +393,7 @@ function RoleShell({ role, navItems, children }: RoleShellProps) {
           </div>
         </main>
       </div>
-      {role === ROLES.INSTRUCTOR ? null : <FloatingAiAssistant />}
+      {role === ROLES.INSTRUCTOR || pathname.endsWith("/ai") ? null : <FloatingAiAssistant />}
     </div>
   );
 }
