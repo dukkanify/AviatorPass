@@ -10,7 +10,7 @@ import { hasPermission } from "@/services/auth/permissions";
 import { toUserProfile } from "@/services/auth/store";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
 import { listTickets } from "@/services/communication/support-service";
-import { listCourses } from "@/services/courses/course-service";
+import { lookupCourseQuestion } from "@/services/ai/course-record";
 import { formatMinor } from "@/services/payments/money";
 import { listInvoices } from "@/services/payments/invoice-service";
 import { listOrders } from "@/services/payments/checkout-service";
@@ -307,36 +307,8 @@ export function lookupAdminQuestion(user: UserProfile, query: string): AdminLook
     );
   }
 
-  if (/course|كورس|دورة|دورات|مادة/.test(query) || /course/.test(q)) {
-    const tokens = courseTokens(query);
-    const courses = listCourses({ pageSize: 100 }).data.filter((course) => {
-      if (!tokens.length) return true;
-      const blob = `${course.code} ${course.title} ${course.shortDescription}`.toLowerCase();
-      return tokens.every((token) => blob.includes(token.toLowerCase()));
-    });
-    const href = home(user, "courses");
-    if (!courses.length) {
-      const answer = `No course on record for “${tokens.join(" ") || query.trim()}”.`;
-      return pack("courses", answer, [row("courses-empty", answer, href, answer)]);
-    }
-    const answer = tokens.length
-      ? `Courses on record: ${courses.length}.`
-      : `Courses on record: ${courses.length}.`;
-    return pack(
-      "courses",
-      answer,
-      courses
-        .slice(0, 8)
-        .map((course) =>
-          row(
-            course.id,
-            `${course.code}, ${course.title}`,
-            href,
-            course.shortDescription.slice(0, 120),
-          ),
-        ),
-    );
-  }
+  const courses = lookupCourseQuestion(user, query);
+  if (courses) return pack("courses", courses.answer, courses.results);
 
   if (
     /insight|engagement|executive|overview|summary|ملخص|إحصاء|احصاء/.test(query) ||

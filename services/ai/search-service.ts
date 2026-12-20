@@ -16,6 +16,7 @@ import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
+import { lookupCourseQuestion } from "@/services/ai/course-record";
 import { platformGuide } from "@/services/ai/platform-guide";
 import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import type { AiSearchResult } from "@/types/ai";
@@ -136,21 +137,14 @@ export function aiSearch(
     }
   }
 
-  if (/atpl|navigation|lesson|course/.test(q)) {
-    interpretation = "Course / lesson catalog search";
-    const courses = listCourses({
-      pageSize: 50,
-      q: query.replace(/find|show|all/gi, "").trim(),
-    }).data;
-    for (const c of courses.slice(0, 8)) {
-      results.push({
-        type: "course",
-        id: c.id,
-        title: `${c.code}, ${c.title}`,
-        href: `/${rolePath(user)}/courses/${c.id}`,
-        snippet: c.shortDescription.slice(0, 120),
-      });
-    }
+  const courses = lookupCourseQuestion(user, query);
+  const specificCourse =
+    courses?.results.length === 1 && courses.results[0]?.id !== "courses-empty";
+  if (courses && (!results.length || specificCourse)) {
+    return {
+      interpretation: courses.answer.split("\n")[0] ?? courses.answer,
+      results: courses.results,
+    };
   }
 
   if (/low attendance|inactive student|at risk/.test(q) && canUseAdminInsights(user)) {

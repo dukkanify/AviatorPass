@@ -279,6 +279,186 @@ const SYLLABUS_BY_CODE: Record<
       ],
     },
   ],
+  "ATPL-022": [
+    {
+      title: "Flight instruments",
+      description: "Pitot-static, gyroscopic, and magnetic instruments used in flight.",
+      lessons: [
+        {
+          title: "Pitot-static systems",
+          description: "Airspeed, altimeter, and vertical speed.",
+        },
+        {
+          title: "Gyroscopic and magnetic instruments",
+          description: "Attitude, heading, and turn indications.",
+        },
+      ],
+    },
+    {
+      title: "Automatic flight and warnings",
+      description: "Automatic flight control and cockpit warning systems.",
+      lessons: [
+        {
+          title: "Automatic flight control",
+          description: "Autopilot, flight director, and autothrust.",
+        },
+        {
+          title: "Warning and recording systems",
+          description: "Stall warning, ground-proximity warning, and flight recorders.",
+        },
+      ],
+    },
+  ],
+  "ATPL-021": [
+    {
+      title: "Airframe and aircraft systems",
+      description: "Airframe, electrics, and hydraulics on a transport aeroplane.",
+      lessons: [
+        {
+          title: "Airframe and flight controls",
+          description: "Structure, control surfaces, and landing gear.",
+        },
+        {
+          title: "Electrics and hydraulics",
+          description: "Power generation, distribution, and hydraulic services.",
+        },
+      ],
+    },
+    {
+      title: "Powerplant",
+      description: "Gas turbine engines and their aircraft systems.",
+      lessons: [
+        {
+          title: "Gas turbine basics",
+          description: "Thrust, engine sections, and operating limits.",
+        },
+        {
+          title: "Fuel and engine systems",
+          description: "Fuel supply, ignition, and engine indications.",
+        },
+      ],
+    },
+  ],
+  "ATPL-032": [
+    {
+      title: "Take-off and climb performance",
+      description: "Field limits, climb segments, and obstacle clearance.",
+      lessons: [
+        {
+          title: "Take-off performance",
+          description: "Field length, speeds, and limiting factors.",
+        },
+        {
+          title: "Climb performance",
+          description: "Climb gradients and obstacle clearance.",
+        },
+      ],
+    },
+    {
+      title: "Cruise and landing performance",
+      description: "Cruise altitude choice and landing distance limits.",
+      lessons: [
+        {
+          title: "Cruise performance",
+          description: "Range, endurance, and altitude selection.",
+        },
+        {
+          title: "Landing performance",
+          description: "Landing distance, approach climb, and limiting weight.",
+        },
+      ],
+    },
+  ],
+  "ATPL-033": [
+    {
+      title: "Fuel and route planning",
+      description: "Fuel policy, route selection, and alternate planning.",
+      lessons: [
+        {
+          title: "Fuel planning",
+          description: "Trip fuel, contingency, alternate, and final reserve.",
+        },
+        {
+          title: "Route and alternate selection",
+          description: "Airways, weather, and suitable alternates.",
+        },
+      ],
+    },
+    {
+      title: "Flight plan and monitoring",
+      description: "ATC flight plans and in-flight progress checks.",
+      lessons: [
+        {
+          title: "ATC flight plan",
+          description: "The items filed before departure.",
+        },
+        {
+          title: "In-flight monitoring",
+          description: "Fuel checks, waypoint estimates, and diversion decisions.",
+        },
+      ],
+    },
+  ],
+  "ATPL-040": [
+    {
+      title: "Physiology",
+      description: "The body limits that affect a pilot in flight.",
+      lessons: [
+        {
+          title: "Respiration and hypoxia",
+          description: "Oxygen, cabin altitude, and hypoxia types.",
+        },
+        {
+          title: "Vision, hearing, and spatial orientation",
+          description: "Sensory limits and illusions in flight.",
+        },
+      ],
+    },
+    {
+      title: "Psychology and crew coordination",
+      description: "Decision making, CRM, and threat-and-error management.",
+      lessons: [
+        {
+          title: "Human error and decision making",
+          description: "Workload, stress, and how errors develop.",
+        },
+        {
+          title: "Crew resource management",
+          description: "Communication, leadership, and threat-and-error management.",
+        },
+      ],
+    },
+  ],
+  "ATPL-090": [
+    {
+      title: "VFR communications",
+      description: "VFR phraseology, clearances, and radio procedures.",
+      lessons: [
+        {
+          title: "VFR phraseology",
+          description: "Standard words and the structure of a radio call.",
+        },
+        {
+          title: "VFR clearances and procedures",
+          description: "Departure, circuit, and arrival calls.",
+        },
+      ],
+    },
+    {
+      title: "IFR communications",
+      description: "IFR phraseology, clearances, and lost-communication procedure.",
+      lessons: [
+        {
+          title: "IFR clearances",
+          description: "Reading back a clearance and the route elements.",
+        },
+        {
+          title: "IFR procedures and failures",
+          description: "Position reports and communication-failure actions.",
+        },
+      ],
+    },
+  ],
   "PPL-GS-01": [
     {
       title: "Flying fundamentals",
@@ -310,6 +490,76 @@ const SYLLABUS_BY_CODE: Record<
     },
   ],
 };
+
+function lessonOutlineIsPlaceholder(
+  lesson: Pick<Lesson, "title" | "description" | "contentHtml">,
+  course: Pick<Course, "title" | "shortDescription">,
+) {
+  const description = lesson.description.trim();
+  return (
+    isGenericLessonTitle(lesson.title) ||
+    lesson.title.trim() === course.title.trim() ||
+    /^lesson \d+ in module \d+$/i.test(description) ||
+    description === course.shortDescription.trim() ||
+    /understand key concepts|learning objectives for/i.test(lesson.contentHtml)
+  );
+}
+
+function moduleOutlineIsPlaceholder(title: string) {
+  return isGenericModuleTitle(title) || title.trim() === "First lecture";
+}
+
+function applyStoredSyllabus(db: ReturnType<typeof readCoursesDb>, ts: string) {
+  for (const course of db.courses) {
+    const syllabus = SYLLABUS_BY_CODE[course.code];
+    if (!syllabus) continue;
+    const modules = db.modules
+      .filter((mod) => mod.courseId === course.id)
+      .sort((a, b) => a.order - b.order);
+    modules.forEach((mod, index) => {
+      const def = syllabus[index];
+      if (!def) return;
+      if (moduleOutlineIsPlaceholder(mod.title)) {
+        mod.title = def.title;
+        mod.description = def.description;
+        mod.updatedAt = ts;
+      }
+      const lessons = db.lessons
+        .filter((lesson) => lesson.moduleId === mod.id)
+        .sort((a, b) => a.order - b.order);
+      lessons.forEach((lesson, lessonIndex) => {
+        const lessonDef = def.lessons[lessonIndex];
+        if (!lessonDef || !lessonOutlineIsPlaceholder(lesson, course)) return;
+        lesson.title = lessonDef.title;
+        lesson.description = lessonDef.description;
+        lesson.contentHtml = `<p>${lessonDef.description}</p>`;
+        lesson.updatedAt = ts;
+      });
+    });
+  }
+  db.resources = db.resources.filter((resource) => !/example\.com/i.test(resource.url));
+}
+
+function outlinesNeedRepair(db: ReturnType<typeof readCoursesDb>) {
+  if (db.resources.some((resource) => /example\.com/i.test(resource.url))) return true;
+  return db.courses.some((course) => {
+    if (!SYLLABUS_BY_CODE[course.code]) return false;
+    const modules = db.modules.filter((mod) => mod.courseId === course.id);
+    if (modules.some((mod) => moduleOutlineIsPlaceholder(mod.title))) return true;
+    return db.lessons
+      .filter((lesson) => lesson.courseId === course.id)
+      .some((lesson) => lessonOutlineIsPlaceholder(lesson, course));
+  });
+}
+
+/** Replace seed placeholders on an already-seeded store. No-op when the outline is real. */
+function repairPlaceholderOutlines(): void {
+  if (!outlinesNeedRepair(readCoursesDb())) return;
+  const ts = nowIso();
+  writeCoursesDb((db) => {
+    applyStoredSyllabus(db, ts);
+  });
+}
 
 function catalogNeedsEnrichment(
   db: ReturnType<typeof readCoursesDb>,
@@ -424,35 +674,7 @@ function ensurePublishedCatalogEnrichment(): void {
       if (touched) course.updatedAt = ts;
     }
 
-    // Upgrade generic Module/Lesson titles on catalog courses.
-    for (const course of d.courses) {
-      const syllabus = SYLLABUS_BY_CODE[course.code];
-      if (!syllabus) continue;
-      const modules = d.modules
-        .filter((m) => m.courseId === course.id)
-        .sort((a, b) => a.order - b.order);
-      modules.forEach((mod, index) => {
-        const def = syllabus[index];
-        if (!def) return;
-        if (isGenericModuleTitle(mod.title) || !mod.description) {
-          mod.title = def.title;
-          mod.description = def.description;
-          mod.updatedAt = ts;
-        }
-        const lessons = d.lessons
-          .filter((l) => l.moduleId === mod.id)
-          .sort((a, b) => a.order - b.order);
-        lessons.forEach((lesson, lessonIndex) => {
-          const lessonDef = def.lessons[lessonIndex];
-          if (!lessonDef) return;
-          if (isGenericLessonTitle(lesson.title) || !lesson.description) {
-            lesson.title = lessonDef.title;
-            lesson.description = lessonDef.description;
-            lesson.updatedAt = ts;
-          }
-        });
-      });
-    }
+    applyStoredSyllabus(d, ts);
 
     // Package subjects without a written syllabus still used "Lesson 1.1".
     for (const course of d.courses) {
@@ -668,8 +890,8 @@ export function ensureCoursesSeeded(): void {
   ensureDemoUsersSeeded();
   const db = readCoursesDb();
   if (db.seeded && db.courses.length > 0) {
-    // Do not rewrite the catalog on student/dashboard reads. Official titles
-    // are applied at present-time; enrichment is an admin/seed concern.
+    // Placeholder lesson titles are repaired once. A clean store is not rewritten.
+    repairPlaceholderOutlines();
     return;
   }
 
