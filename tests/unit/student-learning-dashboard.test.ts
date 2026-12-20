@@ -31,13 +31,9 @@ describe("student learning navigation", () => {
   it("shows only the approved ATPL student journey", () => {
     expect(studentNavCoversAllRoutes()).toBe(true);
     const grouped = new Set(STUDENT_LEARNING_NAV_ITEMS.map((item) => item.href));
-    for (const href of [
-      "/student/bookings",
-      "/student/checkout",
-      "/student/mock-exams",
-      "/student/ai",
-      "/student/community",
-    ]) {
+    expect(grouped.has("/student/mock-exams")).toBe(true);
+    expect(grouped.has("/student/ai")).toBe(true);
+    for (const href of ["/student/bookings", "/student/checkout", "/student/community"]) {
       expect(grouped.has(href)).toBe(false);
       expect(STUDENT_NAV.some((item) => item.href === href)).toBe(true);
     }
@@ -51,6 +47,8 @@ describe("student learning navigation", () => {
       "/student/courses",
       "/online-courses",
       "/student/schedule",
+      "/student/mock-exams",
+      "/student/ai",
     ]);
     expect(learning?.items.find((item) => item.href === "/online-courses")?.label).toBe(
       "Browse all courses",

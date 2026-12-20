@@ -6,7 +6,7 @@ function pad(n: number) {
   return String(n).padStart(2, "0");
 }
 
-function partsInZone(date: Date, timeZone: string) {
+export function partsInZone(date: Date, timeZone: string) {
   const fmt = new Intl.DateTimeFormat("en-GB", {
     timeZone,
     year: "numeric",

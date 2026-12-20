@@ -48,6 +48,14 @@ const DEFAULT_PROMPTS: Array<Omit<AiPromptTemplate, "id">> = [
     active: true,
   },
   {
+    key: "student_schedule",
+    persona: "student",
+    title: "When is my next lecture?",
+    prompt: "When is my next lecture, and what subject is next on my ATPL package schedule?",
+    intent: "search",
+    active: true,
+  },
+  {
     key: "instr_objectives",
     persona: "instructor",
     title: "Lesson objectives",
@@ -106,10 +114,16 @@ const DEFAULT_PROMPTS: Array<Omit<AiPromptTemplate, "id">> = [
 ];
 
 export function ensurePromptTemplates() {
-  const db = readAiDb();
-  if (db.prompts.length) return;
   writeAiDb((d) => {
-    d.prompts = DEFAULT_PROMPTS.map((p) => ({ ...p, id: generateId() }));
+    if (!d.prompts.length) {
+      d.prompts = DEFAULT_PROMPTS.map((p) => ({ ...p, id: generateId() }));
+      return;
+    }
+    const existing = new Set(d.prompts.map((p) => p.key));
+    for (const prompt of DEFAULT_PROMPTS) {
+      if (existing.has(prompt.key)) continue;
+      d.prompts.push({ ...prompt, id: generateId() });
+    }
   });
 }
 
@@ -125,7 +139,9 @@ export function getPromptByKey(key: string): AiPromptTemplate | null {
   return readAiDb().prompts.find((p) => p.key === key) ?? null;
 }
 
-export function suggestedPromptsFor(persona: AiAssistantPersona): Array<{ title: string; prompt: string; intent: AiIntent }> {
+export function suggestedPromptsFor(
+  persona: AiAssistantPersona,
+): Array<{ title: string; prompt: string; intent: AiIntent }> {
   return listPromptTemplates(persona).map((p) => ({
     title: p.title,
     prompt: p.prompt,

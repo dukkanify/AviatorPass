@@ -9,6 +9,8 @@ import { readLearningDb } from "@/services/learning/store";
 import { getLearningDashboard } from "@/services/learning/learning-service";
 import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
+import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
+import { timeZoneForCountry } from "@/features/learning/components/student-dashboard/student-dashboard-utils";
 import { resolvePersona } from "@/services/ai/access";
 import type { AiUserContext } from "@/types/ai";
 import type { UserProfile } from "@/types";
@@ -24,9 +26,16 @@ export function buildUserContext(user: UserProfile): AiUserContext {
   let goals: string[] = [];
   let recentLessons: AiUserContext["recentLessons"] = [];
   let liveUpcoming = 0;
+  let packageOwned = false;
+  let nextSubjectTitle: string | null = null;
+  let nextLectureLabel: string | null = null;
+  let firstLectureLabel: string | null = null;
+  let upcomingLiveClassLabel: string | null = null;
+  let scheduleNotice: string | null = null;
 
   if (persona === "student") {
     const dash = getLearningDashboard(user);
+    upcomingLiveClassLabel = dash.upcomingLiveClass ?? null;
     const snap = getStudentProgressSnapshot(user.id);
     quizAvg = Math.round(snap.averageQuizScore ?? 0);
     goals = (learning.goals ?? [])
@@ -55,6 +64,18 @@ export function buildUserContext(user: UserProfile): AiUserContext {
         };
       });
     liveUpcoming = dash.upcomingLiveClass ? 1 : getClassStats().upcoming;
+
+    try {
+      const schedule = getStudentAtplPackageSchedule(user.id, user.email);
+      packageOwned = Boolean(schedule.packageOwned);
+      nextSubjectTitle = schedule.nextSubjectTitle ?? null;
+      nextLectureLabel = schedule.nextLectureLabel ?? null;
+      firstLectureLabel =
+        schedule.confirmedFirstLectureLabel ?? schedule.requestedFirstLectureLabel ?? null;
+      scheduleNotice = schedule.scheduleNotice ?? null;
+    } catch {
+      /* schedule optional — keep enrollments grounding */
+    }
   } else if (persona === "instructor") {
     const mine = courses.filter((c) => c.primaryInstructorId === user.id);
     enrolledCourses = mine.map((c) => ({
@@ -74,6 +95,13 @@ export function buildUserContext(user: UserProfile): AiUserContext {
     liveUpcoming = getClassStats().upcoming;
   }
 
+  const countryCode = user.countryCode ?? null;
+  const timeZone = countryCode
+    ? timeZoneForCountry(countryCode)
+    : user.timezone?.includes("/")
+      ? user.timezone
+      : null;
+
   return {
     persona,
     enrolledCourses,
@@ -89,5 +117,13 @@ export function buildUserContext(user: UserProfile): AiUserContext {
           : user.role === ROLES.INSTRUCTOR
             ? "Instructor"
             : "Student",
+    packageOwned,
+    nextSubjectTitle,
+    nextLectureLabel,
+    firstLectureLabel,
+    upcomingLiveClassLabel,
+    scheduleNotice,
+    countryCode,
+    timeZone,
   };
 }

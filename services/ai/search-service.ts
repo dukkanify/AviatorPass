@@ -5,6 +5,7 @@
 import { assertAiAccess, assertRateLimit, canUseAdminInsights } from "@/services/ai/access";
 import { ensureAiSeeded } from "@/services/ai/seed";
 import { listCourses } from "@/services/courses/course-service";
+import { listEnrollmentsForStudent } from "@/services/courses/store";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
 import { listUsersByRole } from "@/lib/data/auth-identity-store";
 import { toUserProfile } from "@/services/auth/store";
@@ -13,6 +14,7 @@ import { ACCOUNT_STATUS } from "@/constants/account-status";
 import { listOrders } from "@/services/payments/checkout-service";
 import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
+import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
 
@@ -30,6 +32,69 @@ export function aiSearch(
   const results: AiSearchResult[] = [];
   let interpretation = "General platform search";
 
+  if (
+    user.role === ROLES.STUDENT &&
+    /schedule|next lecture|first lecture|timetable|my package|when is my/.test(q)
+  ) {
+    interpretation = "Your ATPL package schedule";
+    try {
+      const schedule = getStudentAtplPackageSchedule(user.id, user.email);
+      if (schedule.packageOwned) {
+        results.push({
+          type: "schedule",
+          id: schedule.orderId ?? "package-schedule",
+          title: schedule.nextSubjectTitle
+            ? `Next: ${schedule.nextSubjectTitle}`
+            : "ATPL package schedule",
+          href: "/student/schedule",
+          snippet: [
+            schedule.nextLectureLabel ?? schedule.confirmedFirstLectureLabel ?? "Lecture time TBD",
+            schedule.scheduleNotice,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        });
+      }
+    } catch {
+      /* ignore */
+    }
+    results.push({
+      type: "link",
+      id: "student-schedule",
+      title: "Open Schedule",
+      href: "/student/schedule",
+      snippet: "Confirmed lectures and subject plan",
+    });
+  }
+
+  if (user.role === ROLES.STUDENT && /mock exam|elp|language proficiency/.test(q)) {
+    interpretation = "Mock exam booking";
+    results.push({
+      type: "link",
+      id: "mock-exams",
+      title: "Book a mock exam",
+      href: "/student/mock-exams",
+      snippet: "Live examiner slots shown in your local timezone",
+    });
+  }
+
+  if (user.role === ROLES.STUDENT && /my course|enrolled|progress/.test(q)) {
+    interpretation = "Your enrollments";
+    const courses = listCourses({ pageSize: 50 }).data;
+    const snap = getStudentProgressSnapshot(user.id);
+    for (const e of listEnrollmentsForStudent(user.id).slice(0, 8)) {
+      const c = courses.find((x) => x.id === e.courseId);
+      const progress = snap.courseProgress.find((p) => p.courseId === e.courseId);
+      results.push({
+        type: "course",
+        id: e.courseId,
+        title: c ? `${c.code}, ${c.title}` : e.courseId,
+        href: `/student/courses/${e.courseId}`,
+        snippet: `${Math.round(progress?.percent ?? 0)}% complete`,
+      });
+    }
+  }
+
   if (/upcoming class|live class|my classes/.test(q)) {
     interpretation = "Upcoming live classes";
     const events = getCalendarEventsForUser(user).slice(0, 8);
@@ -38,7 +103,7 @@ export function aiSearch(
         type: "class",
         id: e.id,
         title: e.title,
-        href: user.role === ROLES.STUDENT ? "/student/calendar" : `/${rolePath(user)}/classes`,
+        href: user.role === ROLES.STUDENT ? "/student/schedule" : `/${rolePath(user)}/classes`,
         snippet: `${e.date} ${e.time ?? ""}`.trim(),
       });
     }
