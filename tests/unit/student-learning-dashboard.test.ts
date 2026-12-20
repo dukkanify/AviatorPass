@@ -49,8 +49,12 @@ describe("student learning navigation", () => {
     expect(main?.items.map((item) => item.href)).toEqual(["/student/dashboard"]);
     expect(learning?.items.map((item) => item.href)).toEqual([
       "/student/courses",
+      "/online-courses",
       "/student/schedule",
     ]);
+    expect(learning?.items.find((item) => item.href === "/online-courses")?.label).toBe(
+      "Browse all courses",
+    );
   });
 });
 
@@ -124,7 +128,8 @@ describe("student dashboard isolation", () => {
     expect(view).toContain("Need Help?");
     expect(view).toContain("Recent Activity");
     expect(view).toContain("Achievements");
-    expect(view).toContain("Explore Courses");
+    expect(view).toContain("ACTION_LABELS.browseCourses");
+    expect(view).toContain('href="/online-courses"');
     expect(view).toContain("Join Live Session");
     expect(view).toContain('href="/student/schedule"');
     expect(view).not.toContain('href="/student/calendar"');

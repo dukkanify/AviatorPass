@@ -101,6 +101,8 @@ describe("my courses empty state", () => {
     );
     expect(view).toContain("MyCoursesEmptyState");
     expect(view).toContain("PaidPackageSteps");
+    expect(view).toContain("routes.onlineCourses");
+    expect(view).toContain("ACTION_LABELS.browseCourses");
     expect(view).toContain("ACTION_LABELS.instructorAssignmentStep");
     expect(view).toContain("ACTION_LABELS.stepIncomplete");
     expect(view).toContain("ATPL_PENDING_INSTRUCTOR_ASSIGNMENT");
