@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { findUserByEmail, toUserProfile } from "@/services/auth/store";
 import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
+import { lookupCourseQuestion } from "@/services/ai/course-record";
 import { platformGuide } from "@/services/ai/platform-guide";
 import { aiSearch } from "@/services/ai/search-service";
 import { generateAssistantReply } from "@/services/ai/provider";
@@ -55,6 +56,66 @@ describe("admin AI records", () => {
 
   it("leaves a course lookup on the record path", () => {
     expect(platformGuide(admin(), "Where is the helicopter course?")).toBeNull();
+  });
+
+  it("answers a course from the stored outline, not placeholder lesson text", () => {
+    const lookup = lookupAdminQuestion(admin(), "Where is the instrumentation course?");
+    expect(lookup.topic).toBe("courses");
+    expect(lookup.answer).toMatch(/ATPL-022 Instrumentation/);
+    expect(lookup.answer).toMatch(
+      /Flight instruments, automatic flight, and cockpit warning systems/,
+    );
+    expect(lookup.answer).toMatch(/Pitot-static systems — Airspeed, altimeter, and vertical speed/);
+    expect(lookup.answer).toMatch(/Outline:/);
+    expect(lookup.answer).toMatch(/Status: Published/);
+    expect(lookup.answer).not.toMatch(/No lesson text is stored/);
+    expect(lookup.answer).not.toMatch(/Understand key concepts/);
+    expect(lookup.answer).not.toMatch(/example\.com/);
+    expect(lookup.results[0]?.href).toBe(`/admin/courses/${lookup.results[0]?.id}`);
+  });
+
+  it("lists every stored course when no name is given", () => {
+    const lookup = lookupAdminQuestion(admin(), "List courses");
+    expect(lookup.answer).toMatch(/Courses on record:/);
+    expect(lookup.answer).toMatch(/ATPL-022 Instrumentation/);
+    expect(lookup.answer).toMatch(/ATPL-010/);
+    expect(lookup.answer.split("\n").length).toBeGreaterThan(8);
+  });
+
+  it("gives a student the same stored course text", () => {
+    const lookup = lookupCourseQuestion(student(), "What is in the instrumentation course?");
+    expect(lookup?.answer).toMatch(/ATPL-022 Instrumentation/);
+    expect(lookup?.answer).toMatch(
+      /Flight instruments, automatic flight, and cockpit warning systems/,
+    );
+    expect(lookup?.answer).toMatch(
+      /Pitot-static systems — Airspeed, altimeter, and vertical speed/,
+    );
+    expect(lookup?.answer).toMatch(/No video is stored/);
+    expect(lookup?.answer).not.toMatch(/No lesson text is stored/);
+    expect(lookup?.answer).not.toMatch(/Understand key concepts/);
+    const reply = generateAssistantReply({
+      message: "What is in the instrumentation course?",
+      persona: "student",
+      intent: "explain",
+      context: {
+        persona: "student",
+        enrolledCourses: [],
+        recentLessons: [],
+        quizAvg: 0,
+        goals: [],
+        liveUpcoming: 0,
+        roleLabel: "Student",
+        recordAnswer: lookup?.answer,
+      },
+    });
+    expect(reply).toBe(lookup?.answer);
+  });
+
+  it("does not replace a missing student course with class stats", () => {
+    const search = aiSearch(student(), "Where is the helicopter course?");
+    expect(search.interpretation).toMatch(/No course on record/i);
+    expect(search.interpretation).not.toMatch(/live class/i);
   });
 
   it("uses the record answer in admin chat", () => {

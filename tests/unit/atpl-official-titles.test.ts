@@ -64,7 +64,8 @@ describe("official ATPL titles in the LMS", () => {
     );
     expect(storedLessons.length).toBeGreaterThan(0);
     expect(storedLessons.some((lesson) => isGenericLessonTitle(lesson.title))).toBe(false);
-    expect(storedLessons.some((lesson) => lesson.title === "Instrumentation")).toBe(true);
+    expect(storedLessons.some((lesson) => lesson.title === "Instrumentation")).toBe(false);
+    expect(storedLessons.some((lesson) => lesson.title === "Pitot-static systems")).toBe(true);
   });
 
   it("shows the course name instead of Lesson 1.1 on the student player", () => {

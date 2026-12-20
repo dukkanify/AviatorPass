@@ -66,7 +66,12 @@ export function generateAssistantReply(input: {
   const { message, persona, intent, context } = input;
   if (
     context.recordAnswer &&
-    (intent === "chat" || intent === "search" || intent === "insights" || intent === "report")
+    (intent === "chat" ||
+      intent === "search" ||
+      intent === "insights" ||
+      intent === "report" ||
+      intent === "explain" ||
+      intent === "summarize")
   ) {
     return context.recordAnswer;
   }
