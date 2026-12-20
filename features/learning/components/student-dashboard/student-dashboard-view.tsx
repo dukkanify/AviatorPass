@@ -30,6 +30,7 @@ import {
 import { learningFetch } from "@/features/learning/lib/api";
 import { safePath } from "@/lib/links/safe-href";
 import { useAuth } from "@/providers/auth-provider";
+import type { UserProfile } from "@/types";
 import type { Certificate } from "@/types/certificates";
 import type { CourseListItem } from "@/types/courses";
 import type {
@@ -103,15 +104,27 @@ function StatCard({
   );
 }
 
-function LearningDashboardView() {
-  const { user } = useAuth();
-  const [overview, setOverview] = React.useState<LearningDashboardOverview | null>(null);
+function LearningDashboardView({
+  initialOverview = null,
+  initialSchedule = null,
+  initialViewer = null,
+}: {
+  initialOverview?: LearningDashboardOverview | null;
+  initialSchedule?: AtplPackageScheduleSnapshot | null;
+  initialViewer?: UserProfile | null;
+}) {
+  const auth = useAuth();
+  const user = auth.user ?? initialViewer;
+  const startedWithOverview = React.useRef(initialOverview != null);
+  const [overview, setOverview] = React.useState<LearningDashboardOverview | null>(initialOverview);
   const [courses, setCourses] = React.useState<CourseRow[]>([]);
   const [sessions, setSessions] = React.useState<StudySession[]>([]);
   const [certificates, setCertificates] = React.useState<Certificate[]>([]);
-  const [atplSchedule, setAtplSchedule] = React.useState<AtplPackageScheduleSnapshot | null>(null);
-  const [coursesLoaded, setCoursesLoaded] = React.useState(false);
-  const [loading, setLoading] = React.useState(true);
+  const [atplSchedule, setAtplSchedule] = React.useState<AtplPackageScheduleSnapshot | null>(
+    initialSchedule,
+  );
+  const [coursesLoaded, setCoursesLoaded] = React.useState(initialSchedule != null);
+  const [loading, setLoading] = React.useState(!initialOverview);
   const [error, setError] = React.useState<string | null>(null);
   const [now, setNow] = React.useState(() => Date.now());
   const [joining, setJoining] = React.useState(false);
@@ -124,25 +137,29 @@ function LearningDashboardView() {
   React.useEffect(() => {
     let cancelled = false;
     async function load() {
-      setLoading(true);
-      const dashPromise = learningFetch<LearningDashboardOverview>("/api/learning/dashboard");
       const widgetsPromise = Promise.all([
         learningFetch<CourseRow[]>("/api/learning/courses?sort=recent"),
         learningFetch<StudySession[]>("/api/learning/planner/sessions"),
         learningFetch<Certificate[]>("/api/certificates"),
         learningFetch<AtplPackageScheduleSnapshot>("/api/learning/atpl-schedule"),
       ]);
-      const dash = await dashPromise;
-      if (cancelled) return;
-      if (!dash.success || !dash.data) {
-        setError(dash.error ?? "Unable to load dashboard");
-        setOverview(null);
+      const dashPromise = startedWithOverview.current
+        ? null
+        : learningFetch<LearningDashboardOverview>("/api/learning/dashboard");
+      if (dashPromise) {
+        setLoading(true);
+        const dash = await dashPromise;
+        if (cancelled) return;
+        if (!dash.success || !dash.data) {
+          setError(dash.error ?? "Unable to load dashboard");
+          setOverview(null);
+          setLoading(false);
+          return;
+        }
+        setOverview(dash.data);
+        setError(null);
         setLoading(false);
-        return;
       }
-      setOverview(dash.data);
-      setError(null);
-      setLoading(false);
       const [courseRes, sessionRes, certRes, scheduleRes] = await widgetsPromise;
       if (cancelled) return;
       setCourses(courseRes.data ?? []);

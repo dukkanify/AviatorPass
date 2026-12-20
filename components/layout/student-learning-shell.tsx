@@ -57,6 +57,7 @@ import { routes } from "@/constants/routes";
 import type { DashboardIcon } from "@/constants/dashboard-nav";
 import { siteStatic } from "@/config/site-static";
 import { useAuth } from "@/providers/auth-provider";
+import type { UserProfile } from "@/types";
 
 import "@/styles/student-learning.css";
 import "@/styles/notification-bell.css";
@@ -121,10 +122,19 @@ function initialsFor(name?: string | null, email?: string | null): string {
   return (email?.[0] ?? "S").toUpperCase();
 }
 
-function StudentLearningShell({ children }: { children: React.ReactNode }) {
+function StudentLearningShell({
+  children,
+  serverUser = null,
+}: {
+  children: React.ReactNode;
+  serverUser?: UserProfile | null;
+}) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, signOut } = useAuth();
+  const auth = useAuth();
+  const user = auth.user ?? serverUser;
+  const isLoading = auth.isLoading && !user;
+  const signOut = auth.signOut;
   const [navOpen, setNavOpen] = React.useState(false);
   const [commandOpen, setCommandOpen] = React.useState(false);
   const [collapsed, setCollapsed] = React.useState(false);
