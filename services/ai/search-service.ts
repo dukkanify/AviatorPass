@@ -14,6 +14,7 @@ import { ACCOUNT_STATUS } from "@/constants/account-status";
 import { listOrders } from "@/services/payments/checkout-service";
 import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
+import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
@@ -33,22 +34,30 @@ export function aiSearch(
   let interpretation = "General platform search";
 
   if (
-    user.role === ROLES.STUDENT &&
-    /schedule|next lecture|first lecture|timetable|my package|when is my/.test(q)
+    (user.role === ROLES.STUDENT &&
+      /schedule|next lecture|first lecture|timetable|my package|when is my/.test(q)) ||
+    /محاضر|امتى|إمتى|متى|الجدول/.test(query)
   ) {
     interpretation = "Your ATPL package schedule";
     try {
       const schedule = getStudentAtplPackageSchedule(user.id, user.email);
       if (schedule.packageOwned) {
+        const active = describeActiveAtplLecture(schedule);
+        const bookedNext =
+          !active && schedule.nextLectureLabel
+            ? [schedule.nextSubjectTitle, schedule.nextLectureLabel].filter(Boolean).join(" · ")
+            : null;
         results.push({
           type: "schedule",
           id: schedule.orderId ?? "package-schedule",
-          title: schedule.nextSubjectTitle
-            ? `Next: ${schedule.nextSubjectTitle}`
-            : "ATPL package schedule",
+          title: active
+            ? `Next lecture: ${active}`
+            : bookedNext
+              ? `Next lecture: ${bookedNext}`
+              : "ATPL package schedule",
           href: "/student/schedule",
           snippet: [
-            schedule.nextLectureLabel ?? schedule.confirmedFirstLectureLabel ?? "Lecture time TBD",
+            active ?? bookedNext ?? schedule.confirmedFirstLectureLabel ?? "Lecture time TBD",
             schedule.scheduleNotice,
           ]
             .filter(Boolean)

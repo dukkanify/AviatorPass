@@ -14,7 +14,8 @@ import type {
 export function detectIntent(message: string, persona: AiAssistantPersona): AiIntent {
   const m = message.toLowerCase();
   if (
-    /\b(next lecture|my schedule|first lecture|when is my|timetable|package schedule)\b/.test(m)
+    /\b(next lecture|my schedule|first lecture|when is my|timetable|package schedule)\b/.test(m) ||
+    /محاضر|امتى|إمتى|متى|الجدول/.test(message)
   ) {
     return "search";
   }
@@ -71,15 +72,29 @@ export function generateAssistantReply(input: {
           .join("\n")
       : "• No enrolled courses on record yet.";
 
+  const nextLectureLine = context.activeLectureLabel
+    ? context.activeLectureLabel
+    : context.nextLectureLabel
+      ? [context.nextSubjectTitle, context.nextLectureLabel].filter(Boolean).join(" · ")
+      : null;
+  const followingSubject =
+    context.nextSubjectTitle &&
+    nextLectureLine &&
+    !nextLectureLine.includes(context.nextSubjectTitle)
+      ? context.nextSubjectTitle
+      : !nextLectureLine && context.nextSubjectTitle
+        ? context.nextSubjectTitle
+        : null;
   const scheduleBits = [
     context.packageOwned ? "• ATPL package: on record" : null,
-    context.upcomingLiveClassLabel
+    context.upcomingLiveClassLabel && !nextLectureLine
       ? `• Upcoming live class: ${context.upcomingLiveClassLabel}`
       : null,
-    context.firstLectureLabel ? `• First lecture: ${context.firstLectureLabel}` : null,
-    context.nextSubjectTitle
-      ? `• Next subject: ${context.nextSubjectTitle}${context.nextLectureLabel ? ` · ${context.nextLectureLabel}` : ""}`
+    nextLectureLine ? `• Next lecture: ${nextLectureLine}` : null,
+    !nextLectureLine && context.firstLectureLabel
+      ? `• First lecture: ${context.firstLectureLabel}`
       : null,
+    followingSubject ? `• Following subject: ${followingSubject}` : null,
     context.scheduleNotice ? `• Schedule note: ${context.scheduleNotice}` : null,
     context.timeZone ? `• Your timezone: ${context.timeZone}` : null,
   ]
@@ -228,24 +243,27 @@ export function generateAssistantReply(input: {
         `• Use Analytics BI dashboards for live KPIs. I never invent platform metrics.`,
         `Ask “students at risk” or open Analytics for detailed figures.`,
       ].join("\n");
-    case "search":
+    case "search": {
+      const scheduleAnswer = context.activeLectureLabel
+        ? `Next lecture: ${context.activeLectureLabel}.`
+        : context.upcomingLiveClassLabel
+          ? `Next up: ${context.upcomingLiveClassLabel}.`
+          : context.nextLectureLabel
+            ? `Next lecture is ${context.nextLectureLabel}${context.nextSubjectTitle ? ` (${context.nextSubjectTitle})` : ""}.`
+            : context.firstLectureLabel
+              ? `First lecture on record: ${context.firstLectureLabel}.`
+              : null;
       return [
-        `**From your records**`,
-        grounded,
+        scheduleAnswer
+          ? `**Schedule answer:** ${scheduleAnswer}`
+          : `**Schedule answer:** No confirmed lecture time is stored yet. Open **Schedule** in your student menu for the latest timetable.`,
         ``,
-        context.upcomingLiveClassLabel || context.nextLectureLabel || context.firstLectureLabel
-          ? `Schedule answer: ${
-              context.upcomingLiveClassLabel
-                ? `Next up: ${context.upcomingLiveClassLabel}.`
-                : context.nextLectureLabel
-                  ? `Next lecture is ${context.nextLectureLabel}${context.nextSubjectTitle ? ` (${context.nextSubjectTitle})` : ""}.`
-                  : `First lecture on record: ${context.firstLectureLabel}.`
-            }`
-          : `No confirmed lecture time is stored yet. Open **Schedule** in your student menu for the latest timetable.`,
+        grounded,
         ``,
         `I only report platform data I can see. For syllabus detail ask your instructor, or open My Courses.`,
         `You asked: “${trimAsk(message)}”.`,
       ].join("\n");
+    }
     case "notification":
       return [
         `**Suggested notification**`,

@@ -9,6 +9,7 @@ import { readLearningDb } from "@/services/learning/store";
 import { getLearningDashboard } from "@/services/learning/learning-service";
 import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
+import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import { timeZoneForCountry } from "@/features/learning/components/student-dashboard/student-dashboard-utils";
 import { resolvePersona } from "@/services/ai/access";
@@ -29,6 +30,7 @@ export function buildUserContext(user: UserProfile): AiUserContext {
   let packageOwned = false;
   let nextSubjectTitle: string | null = null;
   let nextLectureLabel: string | null = null;
+  let activeLectureLabel: string | null = null;
   let firstLectureLabel: string | null = null;
   let upcomingLiveClassLabel: string | null = null;
   let scheduleNotice: string | null = null;
@@ -70,6 +72,7 @@ export function buildUserContext(user: UserProfile): AiUserContext {
       packageOwned = Boolean(schedule.packageOwned);
       nextSubjectTitle = schedule.nextSubjectTitle ?? null;
       nextLectureLabel = schedule.nextLectureLabel ?? null;
+      activeLectureLabel = describeActiveAtplLecture(schedule);
       firstLectureLabel =
         schedule.confirmedFirstLectureLabel ?? schedule.requestedFirstLectureLabel ?? null;
       scheduleNotice = schedule.scheduleNotice ?? null;
@@ -120,6 +123,7 @@ export function buildUserContext(user: UserProfile): AiUserContext {
     packageOwned,
     nextSubjectTitle,
     nextLectureLabel,
+    activeLectureLabel,
     firstLectureLabel,
     upcomingLiveClassLabel,
     scheduleNotice,
