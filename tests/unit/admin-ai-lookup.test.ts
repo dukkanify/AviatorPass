@@ -54,6 +54,34 @@ describe("admin AI records", () => {
     expect(guide?.answer).toMatch(/Chief Ground Instructor/);
   });
 
+  it("answers how to schedule a class instead of the class count", () => {
+    const lookup = lookupAdminQuestion(admin(), "how to create class");
+    expect(lookup.answer).toMatch(/Schedule class/);
+    expect(lookup.answer).toMatch(/Create session/);
+    expect(lookup.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("answers how to add a user or instructor", () => {
+    const lookup = lookupAdminQuestion(admin(), "how to add user or instrutor");
+    expect(lookup.answer).toMatch(/Invite user/);
+    expect(lookup.answer).toMatch(/Create instructor/);
+    expect(lookup.answer).not.toMatch(/Not on record/);
+  });
+
+  it("answers how to add a recorded video for a named course", () => {
+    const lookup = lookupAdminQuestion(
+      admin(),
+      "hi , how to add the recorded video for my basics of aviation recorded course",
+    );
+    expect(lookup.answer).toMatch(/BASICS-REC-01/);
+    expect(lookup.answer).toMatch(/Open curriculum/);
+    expect(lookup.answer).toMatch(/Save video/);
+    expect(lookup.answer).not.toMatch(/No course on record for “hi/i);
+    const upload = lookupAdminQuestion(admin(), "how can i upload the video");
+    expect(upload.answer).toMatch(/Save video/);
+    expect(upload.answer).not.toMatch(/Not on record/);
+  });
+
   it("leaves a course lookup on the record path", () => {
     expect(platformGuide(admin(), "Where is the helicopter course?")).toBeNull();
   });

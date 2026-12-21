@@ -3,6 +3,7 @@
  * Returns null when the question is a record lookup instead.
  */
 
+import { howToGuide } from "@/services/ai/how-to";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { ROLES } from "@/constants/roles";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
@@ -95,6 +96,8 @@ function isGuideQuestion(query: string) {
 }
 
 export function platformGuide(user: UserProfile, query: string): PlatformGuide | null {
+  const steps = howToGuide(user, query);
+  if (steps) return steps;
   if (!isGuideQuestion(query)) return null;
   const aboutRoles = /role|اختصاص|الأدوار|الادوار|five roles|each role/i.test(query);
   const aboutReschedule =

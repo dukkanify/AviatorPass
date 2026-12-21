@@ -54,6 +54,7 @@ function CourseDetailView({
   const [enrollStudentId, setEnrollStudentId] = React.useState<string>("");
   const [resourceUrl, setResourceUrl] = React.useState("");
   const [resourceLessonId, setResourceLessonId] = React.useState("");
+  const [videoDrafts, setVideoDrafts] = React.useState<Record<string, string>>({});
 
   const load = React.useCallback(async () => {
     setLoading(true);
@@ -70,6 +71,11 @@ function CourseDetailView({
       const firstLesson = detail.data.modules[0].lessons[0];
       if (firstLesson) setResourceLessonId(firstLesson.id);
     }
+    const drafts: Record<string, string> = {};
+    for (const mod of detail.data?.modules ?? []) {
+      for (const lesson of mod.lessons) drafts[lesson.id] = lesson.videoUrl ?? "";
+    }
+    setVideoDrafts(drafts);
     setLoading(false);
   }, [courseId]);
 
@@ -111,6 +117,20 @@ function CourseDetailView({
     }
     toast.success("Lesson added");
     setLessonTitle("");
+    void load();
+  }
+
+  async function saveVideo(lessonId: string) {
+    const videoUrl = (videoDrafts[lessonId] ?? "").trim();
+    const result = await courseFetch<Lesson>(`/api/courses/${courseId}/lessons/${lessonId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ videoUrl: videoUrl || null }),
+    });
+    if (!result.success) {
+      toast.error(result.error ?? "Failed to save the video URL");
+      return;
+    }
+    toast.success(videoUrl ? "Video URL saved" : "Video URL cleared");
     void load();
   }
 
@@ -410,6 +430,34 @@ function CourseDetailView({
                             {lesson.estimatedStudyMinutes} min study · {lesson.resources.length}{" "}
                             resources
                           </p>
+                          <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                            <label
+                              className="text-xs text-muted-foreground"
+                              htmlFor={`video-${lesson.id}`}
+                            >
+                              Video URL
+                            </label>
+                            <Input
+                              id={`video-${lesson.id}`}
+                              aria-label={`Video URL for ${lesson.title}`}
+                              placeholder="https://… or /videos/…"
+                              value={videoDrafts[lesson.id] ?? ""}
+                              onChange={(event) =>
+                                setVideoDrafts((current) => ({
+                                  ...current,
+                                  [lesson.id]: event.target.value,
+                                }))
+                              }
+                            />
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => void saveVideo(lesson.id)}
+                            >
+                              Save video
+                            </Button>
+                          </div>
                         </div>
                         <Button
                           variant="ghost"
