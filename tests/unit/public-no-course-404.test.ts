@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { publicCourseHref } from "@/lib/courses/public-course-path";
+import { publicCourseRef } from "@/lib/courses/public-course-path";
 import {
   getCourseById,
+  getPublicListedCourseByRef,
   listPublishedCoursesGroupedByInstructor,
 } from "@/services/courses/course-service";
 import { ensureCoursesSeeded } from "@/services/courses/seed";
@@ -20,7 +21,7 @@ describe("public surface never soft-404s published courses", () => {
       const byCode = getCourseById(course.code);
       expect(byCode?.id).toBe(course.id);
       expect(isCoursePubliclyListed(byCode!)).toBe(true);
-      expect(publicCourseHref(course)).toBe(`/courses/${encodeURIComponent(course.code)}`);
+      expect(getPublicListedCourseByRef(publicCourseRef(course))?.id).toBe(course.id);
     }
   });
 });
