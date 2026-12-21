@@ -64,17 +64,7 @@ export function generateAssistantReply(input: {
   context: AiUserContext;
 }): string {
   const { message, persona, intent, context } = input;
-  if (
-    context.recordAnswer &&
-    (intent === "chat" ||
-      intent === "search" ||
-      intent === "insights" ||
-      intent === "report" ||
-      intent === "explain" ||
-      intent === "summarize")
-  ) {
-    return context.recordAnswer;
-  }
+  if (context.recordAnswer) return context.recordAnswer;
   const courseLine =
     context.enrolledCourses.length > 0
       ? context.enrolledCourses

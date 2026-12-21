@@ -205,12 +205,15 @@ export function lookupCourseQuestion(user: UserProfile, query: string): CourseLo
     COURSE_WORD.test(query) ||
     atplOnly ||
     queryTokens.some((token) =>
-      courses.some(
-        (course) =>
-          codeHit(course, token) ||
-          (token.length >= 4 &&
-            `${course.code} ${course.title}`.toLowerCase().includes(token.toLowerCase())),
-      ),
+      courses.some((course) => {
+        if (codeHit(course, token)) return true;
+        if (token.length < 4) return false;
+        if (`${course.code} ${course.title}`.toLowerCase().includes(token.toLowerCase())) {
+          return true;
+        }
+        if (token.length < 5) return false;
+        return blobOf(course, getCourseDetail(course.id)).includes(token.toLowerCase());
+      }),
     );
   if (!asked) return null;
 

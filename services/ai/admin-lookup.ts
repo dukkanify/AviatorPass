@@ -31,8 +31,14 @@ export type AdminLookup = {
 };
 
 const OPEN_TICKET = new Set(["open", "in_progress", "waiting_customer", "escalated"]);
-const NOT_ON_RECORD =
-  "Not on record. I can check courses, classes, students, instructors, invoices, refunds, and support tickets.";
+function notAvailable(query: string) {
+  const asked = query.trim().replace(/\s+/g, " ").slice(0, 180);
+  return [
+    "Not available.",
+    `Nothing on record for “${asked}”.`,
+    "I can answer from courses, classes, students, instructors, invoices, refunds, and support tickets.",
+  ].join("\n");
+}
 
 function home(user: UserProfile, leaf: string) {
   const root =
@@ -73,7 +79,7 @@ export function lookupAdminQuestion(user: UserProfile, query: string): AdminLook
   const guide = platformGuide(user, query);
   if (guide) return { topic: "overview", answer: guide.answer, results: guide.results };
   if (!canUseAdminInsights(user)) {
-    return pack(null, NOT_ON_RECORD, []);
+    return pack(null, notAvailable(query), []);
   }
   const q = query.toLowerCase();
 
@@ -344,5 +350,5 @@ export function lookupAdminQuestion(user: UserProfile, query: string): AdminLook
     ]);
   }
 
-  return pack(null, NOT_ON_RECORD, []);
+  return pack(null, notAvailable(query), []);
 }

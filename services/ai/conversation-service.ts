@@ -9,14 +9,11 @@ import {
   AiError,
   assertAiAccess,
   assertRateLimit,
-  canUseAdminInsights,
   redactSensitive,
   resolvePersona,
   safetyCheck,
 } from "@/services/ai/access";
-import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
-import { lookupCourseQuestion } from "@/services/ai/course-record";
-import { platformGuide } from "@/services/ai/platform-guide";
+import { answerInquiry } from "@/services/ai/inquiry";
 import { buildUserContext } from "@/services/ai/context-service";
 import {
   detectIntent,
@@ -141,15 +138,8 @@ export async function sendMessage(input: {
 
   const intent = detectIntent(input.message, persona);
   const context = buildUserContext(input.user);
-  const guide = platformGuide(input.user, input.message);
-  if (guide) {
-    context.recordAnswer = guide.answer;
-  } else if (persona !== "student" && canUseAdminInsights(input.user)) {
-    context.recordAnswer = lookupAdminQuestion(input.user, input.message).answer;
-  } else {
-    const courses = lookupCourseQuestion(input.user, input.message);
-    if (courses) context.recordAnswer = courses.answer;
-  }
+  const inquiry = answerInquiry(input.user, input.message);
+  if (inquiry) context.recordAnswer = inquiry;
   const reply = generateAssistantReply({
     message: input.message,
     persona,
