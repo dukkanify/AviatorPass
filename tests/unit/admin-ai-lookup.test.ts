@@ -82,6 +82,26 @@ describe("admin AI records", () => {
     expect(upload.answer).not.toMatch(/Not on record/);
   });
 
+  it("says a question with no record is not available", () => {
+    const lookup = lookupAdminQuestion(admin(), "where is the helicopter parking spot?");
+    expect(lookup.answer).toMatch(/Not available/);
+    expect(lookup.answer).toMatch(/helicopter parking spot/);
+    expect(lookup.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("answers a stored lesson phrase when the course name is not used", () => {
+    const lookup = lookupCourseQuestion(student(), "what is an altimeter?");
+    expect(lookup?.answer).toMatch(/ATPL-022/);
+    expect(lookup?.answer).toMatch(/altimeter/i);
+  });
+
+  it("says an unknown how-to step is not available", () => {
+    const guide = platformGuide(admin(), "how do I bake a cake?");
+    expect(guide?.answer).toMatch(/Not available/);
+    expect(guide?.answer).toMatch(/bake a cake/);
+    expect(guide?.answer).not.toMatch(/Upcoming classes/);
+  });
+
   it("leaves a course lookup on the record path", () => {
     expect(platformGuide(admin(), "Where is the helicopter course?")).toBeNull();
   });

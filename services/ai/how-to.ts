@@ -180,9 +180,14 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
   if (VIDEO.test(query)) return videoSteps(user, query);
   if (CLASS.test(query)) return classSteps(user);
   if (ACCOUNT.test(query)) return accountSteps(user);
+  const asked = query.trim().replace(/\s+/g, " ").slice(0, 180);
   return pack(
-    "How-to",
+    "Not available",
     `/${root(user)}/dashboard`,
-    "Ask how to schedule a class, add a user or instructor, or add a lesson video URL.",
+    [
+      "Not available.",
+      `There is no step for “${asked}”.`,
+      "Steps on record: schedule a class, add a user or instructor, and save a lesson video URL.",
+    ].join("\n"),
   );
 }

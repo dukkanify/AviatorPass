@@ -12,7 +12,6 @@ import { toUserProfile } from "@/services/auth/store";
 import { ROLES } from "@/constants/roles";
 import { ACCOUNT_STATUS } from "@/constants/account-status";
 import { listOrders } from "@/services/payments/checkout-service";
-import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
@@ -42,9 +41,7 @@ export function aiSearch(
   if (canUseAdminInsights(user) && user.role !== ROLES.STUDENT) {
     const lookup = lookupAdminQuestion(user, query);
     return {
-      interpretation: lookup.topic
-        ? (lookup.answer.split("\n")[0] ?? lookup.answer)
-        : "Not on record",
+      interpretation: lookup.answer.split("\n")[0] ?? lookup.answer,
       results: lookup.results,
     };
   }
@@ -181,14 +178,14 @@ export function aiSearch(
   }
 
   if (!results.length) {
-    interpretation = "No specialized intent matched, showing live class stats";
-    const stats = getClassStats(user.role === ROLES.INSTRUCTOR ? user.id : undefined);
+    const asked = query.trim().replace(/\s+/g, " ").slice(0, 180);
+    interpretation = "Not available";
     results.push({
-      type: "stats",
-      id: "live-stats",
-      title: "Live class overview",
-      href: `/${rolePath(user)}/classes`,
-      snippet: `Upcoming ${stats.upcoming} · Today ${stats.today} · Attendance ${Math.round(stats.attendanceRate)}%`,
+      type: "record",
+      id: "not-available",
+      title: "Not available",
+      href: `/${rolePath(user)}/ai`,
+      snippet: `Nothing on record for “${asked}”.`,
     });
   }
 
