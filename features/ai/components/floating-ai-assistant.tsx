@@ -12,6 +12,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/providers/auth-provider";
 import { aiFetch, aiJson } from "@/features/ai/lib/api";
+import { assistantHubHref } from "@/services/ai/assistant-identity";
 import type { AiAssistantPersona, AiConversation, AiMessage, AiUserContext } from "@/types/ai";
 
 type Bootstrap = {
@@ -46,14 +47,7 @@ function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } 
   const [tab, setTab] = React.useState<"chat" | "history" | "context">("chat");
   const bottomRef = React.useRef<HTMLDivElement>(null);
 
-  const hubHref =
-    user?.role === "super_admin"
-      ? "/super-admin/ai"
-      : user?.role === "admin"
-        ? "/admin/ai"
-        : user?.role === "instructor"
-          ? "/instructor/ai"
-          : "/student/ai";
+  const hubHref = user ? assistantHubHref(user) : "/student/ai";
 
   React.useEffect(() => {
     if (!user) return;
@@ -228,8 +222,9 @@ function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } 
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-sm font-semibold">AI Learning Assistant</p>
-                <p className="truncate text-xs text-muted-foreground capitalize">
-                  {boot?.persona ?? "assistant"} · grounded in your permissions
+                <p className="text-xs leading-snug text-muted-foreground">
+                  <span className="block">{boot?.context.roleLabel ?? "Assistant"}</span>
+                  <span className="block">Grounded in your permissions</span>
                 </p>
               </div>
               <Button size="icon" variant="ghost" asChild>

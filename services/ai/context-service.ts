@@ -2,7 +2,6 @@
  * Build grounded platform context for prompts (never invent enrollments).
  */
 
-import { ROLES } from "@/constants/roles";
 import { listEnrollmentsForStudent, readCoursesDb } from "@/services/courses/store";
 import { listCourses } from "@/services/courses/course-service";
 import { readLearningDb } from "@/services/learning/store";
@@ -13,6 +12,7 @@ import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import { timeZoneForCountry } from "@/features/learning/components/student-dashboard/student-dashboard-utils";
 import { resolvePersona } from "@/services/ai/access";
+import { assistantRoleLabel } from "@/services/ai/assistant-identity";
 import type { AiUserContext } from "@/types/ai";
 import type { UserProfile } from "@/types";
 
@@ -112,14 +112,7 @@ export function buildUserContext(user: UserProfile): AiUserContext {
     quizAvg,
     goals,
     liveUpcoming,
-    roleLabel:
-      user.role === ROLES.SUPER_ADMIN
-        ? "Super Admin"
-        : user.role === ROLES.ADMIN
-          ? "Admin"
-          : user.role === ROLES.INSTRUCTOR
-            ? "Instructor"
-            : "Student",
+    roleLabel: assistantRoleLabel(user),
     packageOwned,
     nextSubjectTitle,
     nextLectureLabel,
