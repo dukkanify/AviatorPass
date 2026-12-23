@@ -68,6 +68,28 @@ describe("admin AI records", () => {
     expect(lookup.answer).not.toMatch(/Not on record/);
   });
 
+  it("answers how to add a new course from the admin Courses page", () => {
+    const lookup = lookupAdminQuestion(admin(), "how to add new course");
+    expect(lookup.answer).toMatch(/Open Courses/);
+    expect(lookup.answer).toMatch(/Add course/);
+    expect(lookup.answer).toMatch(/saved as a draft/);
+    expect(lookup.answer).toMatch(/Primary Instructor/);
+    expect(lookup.answer).not.toMatch(/There is no step/);
+    expect(lookup.answer).not.toMatch(/Invite user/);
+  });
+
+  it("answers how to assign a course to a specific instructor", () => {
+    const lookup = lookupAdminQuestion(
+      admin(),
+      "how to assign a course to specific instructor .. ??",
+    );
+    expect(lookup.answer).toMatch(/Primary Instructor/);
+    expect(lookup.answer).toMatch(/Save Course/);
+    expect(lookup.answer).not.toMatch(/Invite user/);
+    expect(lookup.answer).not.toMatch(/Create instructor/);
+    expect(lookup.answer).not.toMatch(/There is no step/);
+  });
+
   it("answers how to add a recorded video for a named course", () => {
     const lookup = lookupAdminQuestion(
       admin(),

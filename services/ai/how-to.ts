@@ -17,8 +17,12 @@ const HOW = /\bhow (?:do|can|to|i)\b|كيف|ازاي|إزاي|ازاى|طريق�
 
 const VIDEO = /video|فيديو|upload|رفع|recorded video/iu;
 const CLASS = /class|classes|حصة|حصص|محاضرة/iu;
+const ASSIGN_COURSE = /assign|asign|تعيين|خصص/iu;
+const COURSE = /course|courses|كورس|دورة/iu;
+const ADD_COURSE =
+  /\b(add|create|new)\b[\s\S]{0,40}\bcourses?\b|\bcourses?\b[\s\S]{0,20}\b(add|create)\b|كورس جديد|اضافة كورس|إضافة كورس/iu;
 const ACCOUNT =
-  /user|users|account|instructor|instrutor|instructer|student|مدرب|مدرس|طالب|حساب|مستخدم/iu;
+  /\b(add|create|invite|register)\b[\s\S]{0,40}\b(users?|accounts?|instructors?|instrutors?|instructers?|students?|admins?)\b|\b(users?|accounts?|instructors?|students?)\b[\s\S]{0,20}\b(add|create|invite)\b|اضافة مستخدم|إضافة مدرب|حساب جديد/iu;
 
 const NAME_STOP =
   /^(hi|hello|hey|please|the|a|an|my|for|to|of|or|and|how|do|can|i|you|add|create|creat|upload|uploaded|recorded|record|video|course|courses|class|classes|user|users|instructor|instrutor|lesson|lessons|on|in|this|that|with|into|from)$/i;
@@ -100,8 +104,8 @@ function accountSteps(user: UserProfile): HowToGuide {
   const href = user.role === ROLES.SUPER_ADMIN ? "/super-admin/users" : "/admin/users";
   const scope =
     user.role === ROLES.SUPER_ADMIN
-      ? "A Super Admin can create a student, instructor, Chief Ground Instructor, admin, or another Super Admin from Users."
-      : "An admin can create a student or an instructor. Admin and Super Admin accounts are created from Super Admin → Users.";
+      ? "A Super Admin manages every account from Users, including instructors, and can create a student, instructor, Chief Ground Instructor, admin, or another Super Admin. Open an account to change its status."
+      : "An admin can create and manage students and instructors. Admin and Super Admin accounts are managed by a Super Admin from Users.";
   return pack(
     "Add a user or instructor",
     href,
@@ -175,9 +179,97 @@ function videoSteps(user: UserProfile, query: string): HowToGuide {
   return pack("Add a lesson video", target ? `${href}/${target.id}` : href, lines.join("\n"));
 }
 
+function courseHref(user: UserProfile) {
+  if (user.role === ROLES.SUPER_ADMIN) return "/super-admin/courses";
+  if (user.role === ROLES.ADMIN) return "/admin/courses";
+  if (user.role === ROLES.INSTRUCTOR) return "/instructor/courses";
+  return `/${root(user)}/dashboard`;
+}
+
+function addCourseSteps(user: UserProfile): HowToGuide {
+  const href = courseHref(user);
+  if (user.role === ROLES.STUDENT || user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) {
+    return pack(
+      "Courses are added by an admin",
+      href,
+      "Students and Chief Ground Instructors cannot add a course. An admin opens Courses, presses Add course, and saves the draft. A Super Admin publishes it.",
+    );
+  }
+  if (user.role === ROLES.INSTRUCTOR) {
+    return pack(
+      "Add a course",
+      href,
+      [
+        "Add your own course from Courses.",
+        "1. Open Courses.",
+        "2. Press Add course.",
+        "3. Enter the course name, code, short description, price, and photo.",
+        "4. Press Add course. The course is saved as a draft on your instructor account.",
+        "A Super Admin publishes the course so students can see it.",
+      ].join("\n"),
+    );
+  }
+  const publish =
+    user.role === ROLES.SUPER_ADMIN
+      ? "Open the course menu and press Publish when students should see it."
+      : "A Super Admin publishes the course from the course menu.";
+  return pack(
+    "Add a course",
+    href,
+    [
+      "Add a course from Courses.",
+      "1. Open Courses.",
+      "2. Press Add course.",
+      "3. Enter the course name, code, short description, price, and photo.",
+      "4. Press Add course. The course is saved as a draft.",
+      "5. Open the course title, choose the Primary Instructor, and press Save Course.",
+      publish,
+    ].join("\n"),
+  );
+}
+
+function assignCourseSteps(user: UserProfile, query: string): HowToGuide {
+  const href = courseHref(user);
+  if (user.role === ROLES.STUDENT || user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) {
+    return pack(
+      "Course instructor is set by an admin",
+      user.role === ROLES.CHIEF_GROUND_INSTRUCTOR ? "/cgi/assignment" : "/student/courses",
+      user.role === ROLES.CHIEF_GROUND_INSTRUCTOR
+        ? "A Chief Ground Instructor assigns the ATPL instructor for a student in Assignment Engine. The course Primary Instructor is set by an admin on the course."
+        : "Students cannot assign a course to an instructor. An admin opens the course, chooses Primary Instructor, and presses Save Course.",
+    );
+  }
+  if (user.role === ROLES.INSTRUCTOR) {
+    return pack(
+      "Course instructor is set by an admin",
+      href,
+      "An instructor cannot assign a course to another instructor. An admin opens the course title, chooses Primary Instructor, and presses Save Course.",
+    );
+  }
+  const matches = namedCourses(query);
+  const target = matches[0] ?? null;
+  const lines = [
+    "Assign the course to an instructor from the course editor.",
+    "1. Open Courses.",
+    target ? `2. Open ${target.code} ${target.title}.` : "2. Open the course title.",
+    "3. Under Primary Instructor, search and choose the instructor.",
+    "4. Press Save Course.",
+    "A published course needs a primary instructor.",
+  ];
+  return pack(
+    "Assign a course instructor",
+    target ? `${href}/${target.id}/edit` : href,
+    lines.join("\n"),
+  );
+}
+
 export function howToGuide(user: UserProfile, query: string): HowToGuide | null {
   if (!HOW.test(query)) return null;
   if (VIDEO.test(query)) return videoSteps(user, query);
+  if (ASSIGN_COURSE.test(query) && (COURSE.test(query) || /instructor|مدرب/iu.test(query))) {
+    return assignCourseSteps(user, query);
+  }
+  if (ADD_COURSE.test(query)) return addCourseSteps(user);
   if (CLASS.test(query)) return classSteps(user);
   if (ACCOUNT.test(query)) return accountSteps(user);
   const asked = query.trim().replace(/\s+/g, " ").slice(0, 180);
@@ -187,7 +279,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
     [
       "Not available.",
       `There is no step for “${asked}”.`,
-      "Steps on record: schedule a class, add a user or instructor, and save a lesson video URL.",
+      "Steps on record: add a course, assign a course instructor, schedule a class, add a user or instructor, and save a lesson video URL.",
     ].join("\n"),
   );
 }
