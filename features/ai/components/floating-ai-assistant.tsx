@@ -222,8 +222,9 @@ function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } 
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-display text-sm font-semibold">AI Learning Assistant</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {boot?.context.roleLabel ?? "Assistant"} · grounded in your permissions
+                <p className="text-xs leading-snug text-muted-foreground">
+                  <span className="block">{boot?.context.roleLabel ?? "Assistant"}</span>
+                  <span className="block">Grounded in your permissions</span>
                 </p>
               </div>
               <Button size="icon" variant="ghost" asChild>
