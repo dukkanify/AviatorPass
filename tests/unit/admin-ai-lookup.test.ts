@@ -19,6 +19,12 @@ function student() {
   return toUserProfile(user);
 }
 
+function superAdmin() {
+  const user = findUserByEmail("superadmin@aviatorpass.com");
+  if (!user) throw new Error("super admin demo user missing");
+  return toUserProfile(user);
+}
+
 describe("admin AI records", () => {
   it("says a missing course is not on record", () => {
     const lookup = lookupAdminQuestion(admin(), "Where is the helicopter course?");
@@ -135,6 +141,42 @@ describe("admin AI records", () => {
 
   it("leaves a course lookup on the record path", () => {
     expect(platformGuide(admin(), "Where is the helicopter course?")).toBeNull();
+  });
+
+  it("explains Course publishing from the left menu", () => {
+    const lookup = lookupAdminQuestion(
+      superAdmin(),
+      'what is " Course Publishing " ? which is in the left tab ?',
+    );
+    expect(lookup.answer).toMatch(/Course publishing/);
+    expect(lookup.answer).toMatch(/Save publishing/);
+    expect(lookup.answer).toMatch(/Published/);
+    expect(lookup.answer).not.toMatch(/No course on record/);
+    expect(lookup.results[0]?.href).toBe("/super-admin/courses/publishing");
+  });
+
+  it("explains the difference between a class and a course", () => {
+    const lookup = lookupAdminQuestion(admin(), "what is the different between Class and Course");
+    expect(lookup.answer).toMatch(/A course is the programme/);
+    expect(lookup.answer).toMatch(/A class is one live session/);
+    expect(lookup.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("explains the Super Admin role", () => {
+    const lookup = lookupAdminQuestion(superAdmin(), "what is Super admin role ?");
+    expect(lookup.answer).toMatch(/Super Admin role/);
+    expect(lookup.answer).toMatch(/Course publishing/);
+    expect(lookup.answer).not.toMatch(/Not available/);
+    expect(lookup.answer).not.toMatch(/Nothing on record/);
+    const arabic = lookupAdminQuestion(superAdmin(), "ما هو دور السوبر ادمن؟");
+    expect(arabic.answer).toMatch(/Super Admin role/);
+    expect(arabic.answer).not.toMatch(/Not available/);
+  });
+
+  it("still answers a stored lesson after the glossary", () => {
+    const lookup = lookupCourseQuestion(student(), "what is an altimeter?");
+    expect(lookup?.answer).toMatch(/altimeter/i);
+    expect(platformGuide(student(), "what is an altimeter?")).toBeNull();
   });
 
   it("answers a course from the stored outline, not placeholder lesson text", () => {
