@@ -11,8 +11,10 @@ import {
 
 describe("dashboard nav slim", () => {
   it("keeps role sidebars under target sizes", () => {
-    expect(SUPER_ADMIN_NAV.length).toBeLessThanOrEqual(32);
+    expect(SUPER_ADMIN_NAV.length).toBeLessThanOrEqual(33);
     expect(ADMIN_NAV.length).toBeLessThanOrEqual(24);
+    expect(ADMIN_NAV.some((item) => item.href === "/admin/assignment")).toBe(true);
+    expect(SUPER_ADMIN_NAV.some((item) => item.href === "/super-admin/assignment")).toBe(true);
     expect(INSTRUCTOR_NAV.length).toBeLessThanOrEqual(12);
     expect(CGI_NAV.length).toBeLessThanOrEqual(10);
     expect(CGI_NAV.some((item) => item.href === "/cgi/assignment")).toBe(true);

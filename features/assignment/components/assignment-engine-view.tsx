@@ -589,7 +589,13 @@ function InstructorCalendarBoard({ calendar }: { calendar: CalendarPayload }) {
   );
 }
 
-export function AssignmentEngineView({ initial }: { initial: Snapshot }) {
+export function AssignmentEngineView({
+  initial,
+  breadcrumbRoot = "CGI",
+}: {
+  initial: Snapshot;
+  breadcrumbRoot?: string;
+}) {
   const [data, setData] = React.useState(initial);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -660,7 +666,7 @@ export function AssignmentEngineView({ initial }: { initial: Snapshot }) {
           className="mb-0"
           title="Instructor Assignment Engine"
           description={`Next: ${nextStep.label}. ${nextStep.detail}`}
-          breadcrumbs={[{ label: "CGI" }, { label: "Assignment Engine" }]}
+          breadcrumbs={[{ label: breadcrumbRoot }, { label: "Assignment Engine" }]}
           actions={
             <Button asChild>
               <a href={nextStep.href}>{nextStep.label}</a>

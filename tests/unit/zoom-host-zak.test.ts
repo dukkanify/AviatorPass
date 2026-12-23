@@ -18,6 +18,13 @@ describe("Zoom host ZAK for in-app Meeting SDK", () => {
   const originalFetch = globalThis.fetch;
   const originalEnv = { ...process.env };
 
+  const parkedClasses: Array<{
+    id: string;
+    status: LiveClass["status"];
+    cancelledAt: string | null;
+    cancelReason: string | null;
+  }> = [];
+
   afterEach(() => {
     process.env = { ...originalEnv };
     globalThis.fetch = originalFetch;
@@ -27,7 +34,15 @@ describe("Zoom host ZAK for in-app Meeting SDK", () => {
       db.zoomMeetings = db.zoomMeetings.filter(
         (item) => item.zoomMeetingId !== "82122854800" && item.zoomMeetingId !== "89991112233",
       );
+      for (const saved of parkedClasses) {
+        const row = db.classes.find((item) => item.id === saved.id);
+        if (!row) continue;
+        row.status = saved.status;
+        row.cancelledAt = saved.cancelledAt;
+        row.cancelReason = saved.cancelReason;
+      }
     });
+    parkedClasses.length = 0;
   });
 
   function s2sEnv() {
@@ -156,7 +171,26 @@ describe("Zoom host ZAK for in-app Meeting SDK", () => {
       }),
     ).toString("base64url")}.sig`;
     storedMeeting(`https://us02web.zoom.us/s/82122854800?zak=${expiredZak}`);
+    const windowStart = Date.now() - 5 * 60_000;
+    const windowEnd = Date.now() + 55 * 60_000;
     writeClassesDb((db) => {
+      // Earlier journey tests can leave a shared-host lecture 20 minutes out.
+      // Park those overlaps so this recreate check uses a free host window.
+      for (const row of db.classes) {
+        if (row.deletedAt || row.status !== "scheduled") continue;
+        const startsAt = Date.parse(row.startsAt);
+        const endsAt = Date.parse(row.endsAt);
+        if (!(startsAt < windowEnd && windowStart < endsAt)) continue;
+        parkedClasses.push({
+          id: row.id,
+          status: row.status,
+          cancelledAt: row.cancelledAt,
+          cancelReason: row.cancelReason,
+        });
+        row.status = "cancelled";
+        row.cancelledAt = new Date().toISOString();
+        row.cancelReason = "zoom-host-zak isolation";
+      }
       db.classes.push({
         id: "cls-host-1",
         title: "ATPL Air Law",

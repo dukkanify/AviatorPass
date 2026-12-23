@@ -18,6 +18,7 @@ const HOW = /\bhow (?:do|can|to|i)\b|كيف|ازاي|إزاي|ازاى|طريق�
 const VIDEO = /video|فيديو|upload|رفع|recorded video/iu;
 const CLASS = /class|classes|حصة|حصص|محاضرة/iu;
 const ASSIGN_COURSE = /assign|asign|تعيين|خصص/iu;
+const ASSIGNMENT_ENGINE = /assignment engine|محرك التعيين/iu;
 const COURSE = /course|courses|كورس|دورة/iu;
 const ADD_COURSE =
   /\b(add|create|new)\b[\s\S]{0,40}\bcourses?\b|\bcourses?\b[\s\S]{0,20}\b(add|create)\b|كورس جديد|اضافة كورس|إضافة كورس/iu;
@@ -228,6 +229,50 @@ function addCourseSteps(user: UserProfile): HowToGuide {
   );
 }
 
+function assignmentEngineSteps(user: UserProfile): HowToGuide {
+  if (user.role === ROLES.ADMIN) {
+    return pack(
+      "Assignment Engine",
+      "/admin/assignment",
+      [
+        "Open Assignment Engine from the admin menu.",
+        "1. Choose the ATPL subject.",
+        "2. Choose the instructor.",
+        "3. Press Assign, or Reassign to move future classes.",
+      ].join("\n"),
+    );
+  }
+  if (user.role === ROLES.SUPER_ADMIN) {
+    return pack(
+      "Assignment Engine",
+      "/super-admin/assignment",
+      [
+        "Open Assignment Engine from the Super Admin menu.",
+        "1. Choose the ATPL subject.",
+        "2. Choose the instructor.",
+        "3. Press Assign, or Reassign to move future classes.",
+      ].join("\n"),
+    );
+  }
+  if (user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) {
+    return pack(
+      "Assignment Engine",
+      "/cgi/assignment",
+      [
+        "Open Assignment Engine.",
+        "1. Choose the ATPL subject.",
+        "2. Choose the instructor.",
+        "3. Press Assign, or Reassign to move future classes.",
+      ].join("\n"),
+    );
+  }
+  return pack(
+    "Assignment Engine",
+    `/${root(user)}/dashboard`,
+    "Assignment Engine is on the admin, Super Admin, and Chief Ground Instructor accounts.",
+  );
+}
+
 function assignCourseSteps(user: UserProfile, query: string): HowToGuide {
   const href = courseHref(user);
   if (user.role === ROLES.STUDENT || user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) {
@@ -266,6 +311,7 @@ function assignCourseSteps(user: UserProfile, query: string): HowToGuide {
 export function howToGuide(user: UserProfile, query: string): HowToGuide | null {
   if (!HOW.test(query)) return null;
   if (VIDEO.test(query)) return videoSteps(user, query);
+  if (ASSIGNMENT_ENGINE.test(query)) return assignmentEngineSteps(user);
   if (ASSIGN_COURSE.test(query) && (COURSE.test(query) || /instructor|مدرب/iu.test(query))) {
     return assignCourseSteps(user, query);
   }
@@ -279,7 +325,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
     [
       "Not available.",
       `There is no step for “${asked}”.`,
-      "Steps on record: add a course, assign a course instructor, schedule a class, add a user or instructor, and save a lesson video URL.",
+      "Steps on record: add a course, assign a course instructor, use Assignment Engine, schedule a class, add a user or instructor, and save a lesson video URL.",
     ].join("\n"),
   );
 }

@@ -23,8 +23,8 @@ const ROLE_DUTIES = [
   "Student: own courses, schedule, mock exams, billing, and support. Cannot reschedule a class or assign an instructor.",
   "Instructor: own classes, attendance, quizzes, certificates, and wallet. Can reschedule only classes they teach or assist.",
   "Chief Ground Instructor: assigns the ATPL instructor, confirms the first lecture, opens the next subject, and can reschedule any class. Page: Assignment Engine.",
-  "Admin: runs students, instructors, courses, classes, payments, and support. Can create a class with a chosen instructor and move an existing class one day forward. The ATPL assignment screen is on the Chief Ground Instructor account.",
-  "Super Admin: every account from Users, platform settings, and the admin tools.",
+  "Admin: runs students, instructors, courses, classes, payments, and support. Opens Assignment Engine to assign the ATPL instructor. Can create a class with a chosen instructor and move an existing class one day forward.",
+  "Super Admin: every account from Users, platform settings, Assignment Engine, and the admin tools.",
 ].join("\n");
 
 function hrefFor(user: UserProfile) {
@@ -35,7 +35,19 @@ function hrefFor(user: UserProfile) {
   return "/admin/schedule";
 }
 
-function pack(user: UserProfile, title: string, answer: string): PlatformGuide {
+function assignmentHref(user: UserProfile) {
+  if (user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) return "/cgi/assignment";
+  if (user.role === ROLES.SUPER_ADMIN) return "/super-admin/assignment";
+  if (user.role === ROLES.ADMIN) return "/admin/assignment";
+  return hrefFor(user);
+}
+
+function pack(
+  user: UserProfile,
+  title: string,
+  answer: string,
+  href = hrefFor(user),
+): PlatformGuide {
   return {
     answer,
     results: [
@@ -43,7 +55,7 @@ function pack(user: UserProfile, title: string, answer: string): PlatformGuide {
         type: "guide",
         id: "platform-guide",
         title,
-        href: hrefFor(user),
+        href,
         snippet: answer,
       },
     ],
@@ -103,7 +115,7 @@ export function platformGuide(user: UserProfile, query: string): PlatformGuide |
   const aboutReschedule =
     /reschedul|اعاد\p{L}*\s*جدول|إعادة\s*جدول|who (can|controls|reschedules)/iu.test(query);
   const aboutAssign =
-    /assign\w*\s+instructor|instructor assignment|assignment engine|تعيين\s*المدرب|تعيين\s*مدرب|اختيار\s*المدرب|who assigns/i.test(
+    /assign\w*(?:\s+\w+){0,3}\s+instructor|instructor assignment|assignment engine|تعيين\s*المدرب|تعيين\s*مدرب|اختيار\s*المدرب|who assigns/i.test(
       query,
     );
 
@@ -129,7 +141,7 @@ export function platformGuide(user: UserProfile, query: string): PlatformGuide |
       "Your classes only",
       [
         "You can reschedule only classes where you are the instructor or the assistant, from Schedule.",
-        "You do not assign ATPL instructors. The Chief Ground Instructor does that in Assignment Engine.",
+        "You do not assign ATPL instructors. An admin or the Chief Ground Instructor does that in Assignment Engine.",
         upcomingLine(user),
       ].join("\n"),
     );
@@ -153,8 +165,10 @@ export function platformGuide(user: UserProfile, query: string): PlatformGuide |
     [
       "You can reschedule any live class from Schedule or Classes. Reschedule +1 day moves it one day forward.",
       "A new class on Classes lets you pick the date and the instructor from the name list.",
-      "ATPL instructor assignment and first-lecture confirmation stay on the Chief Ground Instructor Assignment Engine.",
+      "Open Assignment Engine to assign or reassign the ATPL instructor.",
+      "First-lecture confirmation and opening the next subject stay on the Chief Ground Instructor account.",
       upcomingLine(user),
     ].join("\n"),
+    aboutAssign ? assignmentHref(user) : hrefFor(user),
   );
 }
