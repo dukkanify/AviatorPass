@@ -23,7 +23,10 @@ describe("marketing revalidation helpers", () => {
   });
 
   it("maps site-copy pages to public paths", () => {
-    expect(siteCopyRevalidatePaths("home")).toEqual(expect.arrayContaining(["/", "/atpl"]));
+    expect(siteCopyRevalidatePaths("home")).toEqual(
+      expect.arrayContaining(["/", "/about", "/atpl"]),
+    );
+    expect(siteCopyRevalidatePaths("qa")).toEqual(["/qa"]);
     expect(siteCopyRevalidatePaths("atpl")).toEqual(expect.arrayContaining(["/", "/atpl"]));
     expect(siteCopyRevalidatePaths("contact")).toEqual(["/contact"]);
   });

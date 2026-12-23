@@ -9,6 +9,7 @@ export const SITE_COPY_PAGE_IDS = [
   "online-courses-basics",
   "online-courses-ppl",
   "online-courses-elp",
+  "qa",
   "flightpath",
   "live",
   "contact",
@@ -20,6 +21,8 @@ export type SiteCopyFieldDef = {
   key: string;
   label: string;
   multiline?: boolean;
+  /** Super Admin Site Copy section heading. */
+  group?: string;
 };
 
 export type SiteCopyPageDef = {

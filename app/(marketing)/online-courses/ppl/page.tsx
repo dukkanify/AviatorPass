@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { routes } from "@/constants/routes";
 import { ProgrammeCoursePage } from "@/features/marketing/components/programme-course-page";
-import { PPL_PAGE } from "@/features/marketing/content/online-courses";
+import { mergeProgrammeDescription, PPL_PAGE } from "@/features/marketing/content/online-courses";
 import { resolveRequestCheckoutCountry } from "@/lib/marketing/checkout-country";
 import {
   getProgrammePackageMarketing,
@@ -35,6 +35,18 @@ export default async function PrivatePilotLicensePage({ searchParams }: PageProp
     intro: copy.intro || PPL_PAGE.intro || defaults.intro,
   };
   const packages = getProgrammePackageMarketing("ppl", country);
+  const description = {
+    ...mergeProgrammeDescription(copy, PPL_PAGE),
+    detailsKicker: copy.detailsKicker,
+    detailsTitle: copy.detailsTitle,
+  };
 
-  return <ProgrammeCoursePage page={page} packages={packages} highlight={highlight} />;
+  return (
+    <ProgrammeCoursePage
+      page={page}
+      packages={packages}
+      highlight={highlight}
+      description={description}
+    />
+  );
 }

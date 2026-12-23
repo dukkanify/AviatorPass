@@ -9,27 +9,28 @@ function money(n) {
 }
 
 const lang = document.documentElement.lang === "en" ? "en" : "ar";
-const L = lang === "en"
-  ? {
-      from: "From",
-      stores: "stores",
-      compare: "Compare",
-      empty: "No products in this local snapshot match the filters.",
-      showing: (a, b, n) => `Showing ${a}–${b} of ${n} results`,
-      sent: "Saved on this device only. This clone does not send anything to Rakhys.",
-      rashid: "This is a local preview. Rashed is not connected.",
-      login: "Sign in",
-    }
-  : {
-      from: "من",
-      stores: "متجر",
-      compare: "قارن",
-      empty: "لا توجد منتجات مطابقة في هذه النسخة المحلية.",
-      showing: (a, b, n) => `عرض ${a} إلى ${b} من ${n} نتيجة`,
-      sent: "حُفظ محليًا فقط. هذه النسخة لا ترسل البيانات إلى راخص.",
-      rashid: "هذه معاينة محلية. راشد غير متصل بالخدمة.",
-      login: "تسجيل الدخول",
-    };
+const L =
+  lang === "en"
+    ? {
+        from: "From",
+        stores: "stores",
+        compare: "Compare",
+        empty: "No products in this local snapshot match the filters.",
+        showing: (a, b, n) => `Showing ${a}–${b} of ${n} results`,
+        sent: "Saved on this device only. This clone does not send anything to Rakhys.",
+        rashid: "This is a local preview. Rashed is not connected.",
+        login: "Sign in",
+      }
+    : {
+        from: "من",
+        stores: "متجر",
+        compare: "قارن",
+        empty: "لا توجد منتجات مطابقة في هذه النسخة المحلية.",
+        showing: (a, b, n) => `عرض ${a} إلى ${b} من ${n} نتيجة`,
+        sent: "حُفظ محليًا فقط. هذه النسخة لا ترسل البيانات إلى راخص.",
+        rashid: "هذه معاينة محلية. راشد غير متصل بالخدمة.",
+        login: "تسجيل الدخول",
+      };
 
 function initSlides() {
   const root = $(".slides");
@@ -79,7 +80,9 @@ function initForms() {
 function initLogin() {
   const modal = $("#login-modal");
   if (!modal) return;
-  $$("[data-login]").forEach((el) => el.addEventListener("click", () => modal.classList.add("open")));
+  $$("[data-login]").forEach((el) =>
+    el.addEventListener("click", () => modal.classList.add("open")),
+  );
   modal.addEventListener("click", (e) => {
     if (e.target === modal || e.target.closest("[data-close]")) modal.classList.remove("open");
   });
@@ -111,25 +114,28 @@ function initRashid() {
     const log = $(".rashid-log", box);
     const text = input.value.trim();
     if (!text) return;
-    log.insertAdjacentHTML("beforeend", `<p><b>${lang === "en" ? "You" : "أنت"}:</b> ${escapeHtml(text)}</p><p><b>${lang === "en" ? "Rashed" : "راشد"}:</b> ${L.rashid}</p>`);
+    log.insertAdjacentHTML(
+      "beforeend",
+      `<p><b>${lang === "en" ? "You" : "أنت"}:</b> ${escapeHtml(text)}</p><p><b>${lang === "en" ? "Rashed" : "راشد"}:</b> ${L.rashid}</p>`,
+    );
     input.value = "";
     log.scrollTop = log.scrollHeight;
   });
 }
 
 function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return s.replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
 }
 
 function cardHTML(p) {
   const name = lang === "en" ? p.en : p.ar;
   const href = `/${lang}/products/${p.slug}/`;
-  const price = p.price != null
-    ? `<div class="price">${riyal()}<span>${money(p.price)}</span></div>`
-    : "";
-  const was = p.was != null
-    ? `<div class="was">${riyal()}<span>${money(p.was)}</span></div>`
-    : "";
+  const price =
+    p.price != null ? `<div class="price">${riyal()}<span>${money(p.price)}</span></div>` : "";
+  const was = p.was != null ? `<div class="was">${riyal()}<span>${money(p.was)}</span></div>` : "";
   const badge = p.discount ? `<span class="badge">${p.discount}%</span>` : "";
   const store = lang === "en" ? p.storeEn : p.storeAr;
   return `<a class="pcard" href="${href}">
@@ -212,8 +218,10 @@ async function initProducts() {
     const next = new URLSearchParams(location.search);
     const lo = $("#min").value;
     const hi = $("#max").value;
-    if (lo) next.set("min", lo); else next.delete("min");
-    if (hi) next.set("max", hi); else next.delete("max");
+    if (lo) next.set("min", lo);
+    else next.delete("min");
+    if (hi) next.set("max", hi);
+    else next.delete("max");
     next.delete("page");
     location.search = next.toString();
   });
@@ -229,7 +237,11 @@ async function initProducts() {
   $$("[data-filter]").forEach((input) => {
     const key = input.dataset.filter;
     const val = input.value;
-    if ((key === "category" && val === category) || (key === "subcategory" && val === sub) || (key === "store" && val === store)) {
+    if (
+      (key === "category" && val === category) ||
+      (key === "subcategory" && val === sub) ||
+      (key === "store" && val === store)
+    ) {
       input.checked = true;
     }
     input.addEventListener("change", () => {
@@ -246,7 +258,9 @@ function initGallery() {
   const hero = $("#heroimg");
   if (!hero) return;
   $$(".thumbs img").forEach((img) => {
-    img.addEventListener("click", () => { hero.src = img.src; });
+    img.addEventListener("click", () => {
+      hero.src = img.src;
+    });
   });
 }
 

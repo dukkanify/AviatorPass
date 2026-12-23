@@ -27,7 +27,6 @@ import {
 } from "@/constants/atpl-complete-package";
 import { ACTION_LABELS } from "@/constants/programme-terms";
 import { ROLES } from "@/constants/roles";
-import { HERO } from "@/features/marketing/content/atpl-pass-home";
 import { listAtplPackageReviewSubjects } from "@/services/marketing/atpl-package-review";
 import {
   listPublicAtplSubjects,
@@ -252,7 +251,13 @@ describe("ATPL Complete Package journey", () => {
     expect(program).toContain("ACTION_LABELS.chooseThisPackage");
     expect(ACTION_LABELS.chooseThisPackage).toBe("Choose this package");
     expect(ACTION_LABELS.chooseAtplPackage).toBe("Choose ATPL Complete Package");
-    expect(HERO.secondaryCta).toBe("Choose ATPL Complete Package");
+
+    const homepage = readFileSync(
+      path.join(process.cwd(), "features/marketing/components/atpl-pass-homepage.tsx"),
+      "utf8",
+    );
+    expect(homepage).not.toContain("hero-cta-secondary");
+    expect(homepage).not.toContain("hero.secondaryCta");
 
     const atplPage = readFileSync(
       path.join(process.cwd(), "app/(marketing)/atpl/page.tsx"),

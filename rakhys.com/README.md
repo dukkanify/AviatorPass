@@ -25,13 +25,13 @@ python3 scripts/build.py
 
 ## Pages
 
-| Path | Page |
-| --- | --- |
-| `/ar/` and `/en/` | Home |
-| `/ar/products/` and `/en/products/` | Product listing (local snapshot, filters in the browser) |
-| `/ar/products/<slug>/` | Product detail for each snapshot item |
-| `/ar/stores/` and `/en/stores/` | Stores |
-| `/ar/about/`, `/faq/`, `/contact/`, `/download/`, `/privacy/`, `/terms/` | Content pages, also in English |
+| Path                                                                     | Page                                                     |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- |
+| `/ar/` and `/en/`                                                        | Home                                                     |
+| `/ar/products/` and `/en/products/`                                      | Product listing (local snapshot, filters in the browser) |
+| `/ar/products/<slug>/`                                                   | Product detail for each snapshot item                    |
+| `/ar/stores/` and `/en/stores/`                                          | Stores                                                   |
+| `/ar/about/`, `/faq/`, `/contact/`, `/download/`, `/privacy/`, `/terms/` | Content pages, also in English                           |
 
 Search, category chips, and the departments menu stay inside this clone. The contact form and sign-in dialog do not submit anywhere. The Rashed chat replies locally and does not call the live assistant.
 
