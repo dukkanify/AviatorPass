@@ -4,6 +4,7 @@
  */
 
 import { howToGuide } from "@/services/ai/how-to";
+import { platformGlossary } from "@/services/ai/platform-glossary";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { ROLES } from "@/constants/roles";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
@@ -110,6 +111,8 @@ function isGuideQuestion(query: string) {
 export function platformGuide(user: UserProfile, query: string): PlatformGuide | null {
   const steps = howToGuide(user, query);
   if (steps) return steps;
+  const glossary = platformGlossary(user, query);
+  if (glossary) return glossary;
   if (!isGuideQuestion(query)) return null;
   const aboutRoles = /role|اختصاص|الأدوار|الادوار|five roles|each role/i.test(query);
   const aboutReschedule =
