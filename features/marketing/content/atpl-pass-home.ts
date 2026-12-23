@@ -91,8 +91,8 @@ export const WHY_CHOOSE = {
   title: "Training engineered for aviation careers",
   features: [
     {
-      title: "EASA Certified Instructors",
-      body: "Learn from EASA Certified Instructors with professional aviation backgrounds and proven teaching experience, our strongest academic differentiator.",
+      title: "EASA and FAA Certified Instructors",
+      body: "Learn from EASA and FAA certified instructors and pilots with professional aviation backgrounds and proven teaching experience.",
     },
     {
       title: "Complete Education Platform",
@@ -111,8 +111,8 @@ export const WHY_CHOOSE = {
       body: "Competency-based modules sequenced for logical progression across each programme.",
     },
     {
-      title: "Industry Standards",
-      body: "Curriculum aligned with international theory requirements and examination standards.",
+      title: "EASA Approved Syllabus",
+      body: "Curriculum aligned with EASA theory requirements.",
     },
     {
       title: "Student Progress Tracking",
