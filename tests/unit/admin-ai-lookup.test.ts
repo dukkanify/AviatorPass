@@ -210,6 +210,23 @@ describe("admin AI records", () => {
     expect(lookup.answer).not.toMatch(/Not available/);
   });
 
+  it("explains each left-menu tab for the signed-in account", () => {
+    const lookup = lookupAdminQuestion(
+      superAdmin(),
+      "Please explain for me each menu tab and for what to be used ?",
+    );
+    expect(lookup.answer).toMatch(/left-menu tabs/);
+    expect(lookup.answer).toMatch(/Course publishing:/);
+    expect(lookup.answer).toMatch(/Bookings:/);
+    expect(lookup.answer).toMatch(/Instructor Wallets:/);
+    expect(lookup.answer).not.toMatch(/Not available/);
+    expect(lookup.answer).not.toMatch(/Nothing on record/);
+    const studentMenu = lookupAdminQuestion(student(), "explain each menu tab");
+    expect(studentMenu.answer).toMatch(/My Courses:|Courses:/);
+    expect(studentMenu.answer).not.toMatch(/Course publishing:/);
+    expect(studentMenu.answer).not.toMatch(/Not available/);
+  });
+
   it("answers student menu pages that are not course records", () => {
     const courses = lookupAdminQuestion(student(), "what is My Courses?");
     expect(courses.answer).toMatch(/Courses holds/);
