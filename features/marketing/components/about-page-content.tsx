@@ -25,7 +25,6 @@ import { getHomeSiteCopy } from "@/services/marketing/site-copy-service";
 
 const VALUE_ICONS = [Shield, GraduationCap, Route, Scale] as const;
 
-
 const WHY_AVIATOR_PASS_ICONS = [
   Lightbulb,
   Users,

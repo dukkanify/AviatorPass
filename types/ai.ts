@@ -32,14 +32,7 @@ export type AiDifficulty = "easy" | "medium" | "hard";
 export type AiPlanHorizon = "daily" | "weekly" | "monthly" | "revision" | "exam";
 
 export type AiContentKind =
-  | "lesson"
-  | "module"
-  | "course"
-  | "pdf"
-  | "announcement"
-  | "blog"
-  | "notes"
-  | "generic";
+  "lesson" | "module" | "course" | "pdf" | "announcement" | "blog" | "notes" | "generic";
 
 export interface AiMessage {
   id: string;
@@ -176,4 +169,17 @@ export interface AiUserContext {
   goals: string[];
   liveUpcoming: number;
   roleLabel: string;
+  /** ATPL package / schedule grounding (students). */
+  packageOwned?: boolean;
+  nextSubjectTitle?: string | null;
+  nextLectureLabel?: string | null;
+  /** Joinable lecture, same line the student dashboard shows. */
+  activeLectureLabel?: string | null;
+  firstLectureLabel?: string | null;
+  upcomingLiveClassLabel?: string | null;
+  scheduleNotice?: string | null;
+  countryCode?: string | null;
+  timeZone?: string | null;
+  /** Plain record answer for admin questions, including a not-on-record line. */
+  recordAnswer?: string | null;
 }

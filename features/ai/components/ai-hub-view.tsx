@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { aiFetch, aiJson } from "@/features/ai/lib/api";
+import { FloatingAiAssistant } from "@/features/ai/components/floating-ai-assistant";
 import type {
   AiInsight,
   AiPlanHorizon,
@@ -28,7 +29,9 @@ function AiHubView({ roleLabel, mode }: AiHubViewProps) {
   const [plans, setPlans] = React.useState<AiStudyPlan[]>([]);
   const [insights, setInsights] = React.useState<AiInsight[]>([]);
   const [questions, setQuestions] = React.useState<AiGeneratedQuestion[]>([]);
-  const [searchQ, setSearchQ] = React.useState("Show my upcoming classes");
+  const [searchQ, setSearchQ] = React.useState(
+    mode === "student" ? "When is my next lecture?" : "Show my upcoming classes",
+  );
   const [searchResults, setSearchResults] = React.useState<AiSearchResult[]>([]);
   const [searchInterp, setSearchInterp] = React.useState("");
   const [writeTopic, setWriteTopic] = React.useState("upcoming navigation live class");
@@ -137,9 +140,15 @@ function AiHubView({ roleLabel, mode }: AiHubViewProps) {
         <CardContent className="flex flex-wrap items-center gap-3 p-5">
           <Sparkles className="size-6 text-primary" />
           <div className="min-w-0 flex-1">
-            <p className="font-display text-lg font-semibold">Floating assistant is live</p>
+            <p className="font-display text-lg font-semibold">
+              {mode === "student"
+                ? "Chat with your learning assistant"
+                : "Floating assistant is live"}
+            </p>
             <p className="text-sm text-muted-foreground">
-              Use the sparkles button on any dashboard page for chat, suggestions, and history.
+              {mode === "student"
+                ? "Answers use your enrollments, progress, and ATPL schedule records. Open the sparkles button to chat."
+                : "Answers use platform records. If a record is missing, the assistant says it is not on record."}
             </p>
           </div>
           <Badge variant="secondary" className="capitalize">
@@ -147,6 +156,8 @@ function AiHubView({ roleLabel, mode }: AiHubViewProps) {
           </Badge>
         </CardContent>
       </Card>
+
+      <FloatingAiAssistant defaultOpen />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>

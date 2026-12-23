@@ -13,14 +13,23 @@ import type {
 
 export function detectIntent(message: string, persona: AiAssistantPersona): AiIntent {
   const m = message.toLowerCase();
+  if (
+    /\b(next lecture|my schedule|first lecture|when is my|timetable|package schedule)\b/.test(m) ||
+    /محاضر|امتى|إمتى|متى|الجدول/.test(message)
+  ) {
+    return "search";
+  }
   if (/\b(search|find|show|list|upcoming classes|unpaid|invoice|attendance)\b/.test(m)) {
     return "search";
   }
   if (/\b(recommend|suggestion|what should i (study|take)|next course)\b/.test(m)) {
     return "recommend";
   }
-  if (/\b(study plan|planner|schedule|daily plan|weekly plan|exam prep)\b/.test(m)) {
+  if (/\b(study plan|planner|daily plan|weekly plan|exam prep)\b/.test(m)) {
     return "study_plan";
+  }
+  if (/\b(my schedule|class schedule)\b/.test(m)) {
+    return "search";
   }
   if (/\b(summarize|summary|tldr|overview of)\b/.test(m)) return "summarize";
   if (/\b(explain|what is|concept|help me understand)\b/.test(m)) return "explain";
@@ -55,6 +64,7 @@ export function generateAssistantReply(input: {
   context: AiUserContext;
 }): string {
   const { message, persona, intent, context } = input;
+  if (context.recordAnswer) return context.recordAnswer;
   const courseLine =
     context.enrolledCourses.length > 0
       ? context.enrolledCourses
@@ -63,9 +73,45 @@ export function generateAssistantReply(input: {
           .join("\n")
       : "• No enrolled courses on record yet.";
 
+  const nextLectureLine = context.activeLectureLabel
+    ? context.activeLectureLabel
+    : context.nextLectureLabel
+      ? [context.nextSubjectTitle, context.nextLectureLabel].filter(Boolean).join(" · ")
+      : null;
+  const followingSubject =
+    context.nextSubjectTitle &&
+    nextLectureLine &&
+    !nextLectureLine.includes(context.nextSubjectTitle)
+      ? context.nextSubjectTitle
+      : !nextLectureLine && context.nextSubjectTitle
+        ? context.nextSubjectTitle
+        : null;
+  const scheduleBits = [
+    context.packageOwned ? "• ATPL package: on record" : null,
+    context.upcomingLiveClassLabel && !nextLectureLine
+      ? `• Upcoming live class: ${context.upcomingLiveClassLabel}`
+      : null,
+    nextLectureLine ? `• Next lecture: ${nextLectureLine}` : null,
+    !nextLectureLine && context.firstLectureLabel
+      ? `• First lecture: ${context.firstLectureLabel}`
+      : null,
+    followingSubject ? `• Following subject: ${followingSubject}` : null,
+    context.scheduleNotice ? `• Schedule note: ${context.scheduleNotice}` : null,
+    context.timeZone ? `• Your timezone: ${context.timeZone}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
   const grounded =
     persona === "student"
-      ? `I’m grounding this in your enrolled courses:\n${courseLine}\nQuiz average on record: ${context.quizAvg}%.`
+      ? [
+          `I’m grounding this in your live platform records (not invented syllabus text):`,
+          courseLine,
+          `Quiz average on record: ${context.quizAvg}%.`,
+          scheduleBits || null,
+        ]
+          .filter(Boolean)
+          .join("\n")
       : persona === "instructor"
         ? `I’m grounding this in your assigned courses:\n${courseLine}`
         : `Platform context: ${context.enrolledCourses.length} courses visible, ${context.liveUpcoming} upcoming live sessions.`;
@@ -198,13 +244,27 @@ export function generateAssistantReply(input: {
         `• Use Analytics BI dashboards for live KPIs. I never invent platform metrics.`,
         `Ask “students at risk” or open Analytics for detailed figures.`,
       ].join("\n");
-    case "search":
+    case "search": {
+      const scheduleAnswer = context.activeLectureLabel
+        ? `Next lecture: ${context.activeLectureLabel}.`
+        : context.upcomingLiveClassLabel
+          ? `Next up: ${context.upcomingLiveClassLabel}.`
+          : context.nextLectureLabel
+            ? `Next lecture is ${context.nextLectureLabel}${context.nextSubjectTitle ? ` (${context.nextSubjectTitle})` : ""}.`
+            : context.firstLectureLabel
+              ? `First lecture on record: ${context.firstLectureLabel}.`
+              : null;
       return [
-        `**Search interpretation**`,
-        `I understood: “${trimAsk(message)}”.`,
-        `Use the AI Search panel / API for actionable links. Common intents: upcoming classes, ATPL lessons, low attendance, unpaid invoices.`,
+        scheduleAnswer
+          ? `**Schedule answer:** ${scheduleAnswer}`
+          : `**Schedule answer:** No confirmed lecture time is stored yet. Open **Schedule** in your student menu for the latest timetable.`,
+        ``,
         grounded,
+        ``,
+        `I only report platform data I can see. For syllabus detail ask your instructor, or open My Courses.`,
+        `You asked: “${trimAsk(message)}”.`,
       ].join("\n");
+    }
     case "notification":
       return [
         `**Suggested notification**`,
@@ -217,8 +277,8 @@ export function generateAssistantReply(input: {
         `I’m your ${persona} AI learning assistant for AviatorPass.`,
         grounded,
         ``,
-        `I can explain lessons, summarize content, generate practice questions, build study plans, draft instructor/admin writing, and search the platform, without replacing your instructor.`,
-        `Ask something specific, or pick a suggested prompt.`,
+        `I answer from your enrollments, progress, and schedule records. I do not invent official exam rules or lesson text that is not on the platform.`,
+        `Ask about your next lecture, progress, study plan, or practice questions — or open the AI hub tools.`,
       ].join("\n");
   }
 }

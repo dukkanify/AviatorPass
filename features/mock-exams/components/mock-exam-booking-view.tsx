@@ -9,14 +9,33 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { csrfHeaders } from "@/lib/security/browser-csrf";
-import { formatZonedDateTime, todayInZone } from "@/lib/datetime/zoned";
+import { todayInZone } from "@/lib/datetime/zoned";
 import { formatMinor } from "@/lib/money";
+import { useAuth } from "@/providers/auth-provider";
 import { InAppZoomRoom } from "@/features/zoom/components/in-app-zoom-room";
 import { MockExamWrittenView } from "@/features/mock-exams/components/mock-exam-written-view";
-import type { MockExamSessionWithNames, MockExamSlot, MockExamType } from "@/types/mock-exams";
+import {
+  browserTimeZone,
+  formatDateTimeInViewer,
+  formatSlotInViewer,
+  resolveViewerTimeZone,
+  workingHoursLocalSummary,
+} from "@/features/mock-exams/lib/local-hours";
+import type {
+  MockExamSessionWithNames,
+  MockExamSlot,
+  MockExamType,
+  MockExamWorkingHours,
+} from "@/types/mock-exams";
 
 type Catalog = {
-  settings: { enabled: boolean; currency: string; timezone: string; pricingMode: string };
+  settings: {
+    enabled: boolean;
+    currency: string;
+    timezone: string;
+    pricingMode: string;
+    workingHours: MockExamWorkingHours[];
+  };
   examTypes: MockExamType[];
   examiners: Array<{ id: string; name: string; email: string }>;
 };
@@ -45,10 +64,12 @@ function readQueryParam(name: string) {
 }
 
 export function MockExamBookingView() {
+  const { user } = useAuth();
   const [catalog, setCatalog] = React.useState<Catalog | null>(null);
   const [sessions, setSessions] = React.useState<MockExamSessionWithNames[]>([]);
   const [examTypeId, setExamTypeId] = React.useState("");
   const [examinerId, setExaminerId] = React.useState("");
+  const academyTz = catalog?.settings.timezone ?? "Asia/Kuwait";
   const [date, setDate] = React.useState(
     () => readQueryParam("date") || todayInZone("Asia/Kuwait"),
   );
@@ -58,6 +79,22 @@ export function MockExamBookingView() {
   const [error, setError] = React.useState<string | null>(null);
   const [studentName, setStudentName] = React.useState("");
   const [tab, setTab] = React.useState<"written" | "live">("written");
+
+  const viewerTz = React.useMemo(
+    () =>
+      resolveViewerTimeZone({
+        countryCode: user?.countryCode,
+        profileTimeZone: user?.timezone,
+        browserTimeZone: browserTimeZone(),
+        academyTimeZone: academyTz,
+      }),
+    [user?.countryCode, user?.timezone, academyTz],
+  );
+
+  const hoursSummary = React.useMemo(() => {
+    if (!catalog?.settings.workingHours?.length) return null;
+    return workingHoursLocalSummary(catalog.settings.workingHours, academyTz, viewerTz);
+  }, [catalog, academyTz, viewerTz]);
 
   const load = React.useCallback(async () => {
     const [c, s, me] = await Promise.all([
@@ -158,8 +195,25 @@ export function MockExamBookingView() {
       ) : tab === "live" && catalog ? (
         <section className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Working hours ({catalog.settings.timezone}): Monday. Friday 17:00, 20:00 · Saturday.
-            Sunday 09:00, 18:00. Slots outside these hours are hidden.
+            {hoursSummary ? (
+              hoursSummary.sameZone ? (
+                <>
+                  Working hours ({hoursSummary.viewerLabel}): Monday–Friday {hoursSummary.weekday} ·
+                  Saturday–Sunday {hoursSummary.weekend}. Slots outside these hours are hidden.
+                </>
+              ) : (
+                <>
+                  Your local time ({hoursSummary.viewerLabel}): Monday–Friday {hoursSummary.weekday}{" "}
+                  · Saturday–Sunday {hoursSummary.weekend}. Academy hours (
+                  {hoursSummary.academyLabel}): Mon–Fri {hoursSummary.academyWeekday} · Sat–Sun{" "}
+                  {hoursSummary.academyWeekend}. Dates use the academy calendar.
+                </>
+              )
+            ) : (
+              <>
+                Working hours shown in your local timezone. Slots outside working hours are hidden.
+              </>
+            )}
           </p>
           <div className="space-y-1.5 max-w-xs">
             <Label>Date</Label>
@@ -167,7 +221,7 @@ export function MockExamBookingView() {
           </div>
 
           <div className="space-y-2">
-            <Label>Available slots</Label>
+            <Label>Available slots ({hoursSummary?.viewerLabel ?? "local"} time)</Label>
             {slots.length === 0 ? (
               <p className="text-sm text-muted-foreground">No open slots for this day.</p>
             ) : (
@@ -180,11 +234,7 @@ export function MockExamBookingView() {
                     data-testid="elp-slot"
                     onClick={() => setSelectedStart(s.startsAt)}
                   >
-                    {new Date(s.startsAt).toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      timeZone: catalog.settings.timezone,
-                    })}
+                    {formatSlotInViewer(s.startsAt, viewerTz)}
                     {s.quote ? ` · ${formatMinor(s.quote.total, s.quote.currency)}` : ""}
                   </Button>
                 ))}
@@ -198,10 +248,8 @@ export function MockExamBookingView() {
               <p>Name: {studentName}</p>
               <p>Service: {exam?.name ?? "ELP Mock Exam"}</p>
               <p>
-                Date and time:{" "}
-                {new Date(selectedSlot.startsAt).toLocaleString([], {
-                  timeZone: catalog.settings.timezone,
-                })}
+                Date and time: {formatDateTimeInViewer(selectedSlot.startsAt, viewerTz)} (
+                {hoursSummary?.viewerLabel ?? "local"})
               </p>
               <p>Base: {formatMinor(selectedSlot.quote.baseAmount, selectedSlot.quote.currency)}</p>
               {selectedSlot.quote.extraFees.map((f) => (
@@ -238,7 +286,7 @@ export function MockExamBookingView() {
                     {s.examTypeName} · <Badge variant="secondary">{s.status}</Badge>
                   </p>
                   <p className="text-muted-foreground">
-                    {formatZonedDateTime(new Date(s.startsAt), s.timezone)} · Examiner:{" "}
+                    {formatDateTimeInViewer(s.startsAt, viewerTz)} · Examiner:{" "}
                     {s.examinerName ?? "-"} · {formatMinor(s.quote.total, s.currency)}
                   </p>
                   {s.zoom ? (

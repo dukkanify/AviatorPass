@@ -11,10 +11,7 @@ import {
   SITE_COPY_PAGES,
 } from "@/services/marketing/site-copy-catalog";
 import { QA_ITEMS, QA_PAGE } from "@/features/marketing/content/qa";
-import {
-  WHY_AVIATOR_PASS,
-  WHY_CHOOSE,
-} from "@/features/marketing/content/atpl-pass-home";
+import { WHY_AVIATOR_PASS, WHY_CHOOSE } from "@/features/marketing/content/atpl-pass-home";
 import { readSiteCopyDb, writeSiteCopyDb } from "@/services/marketing/site-copy-store";
 import type {
   SiteCopyPageId,
@@ -147,6 +144,7 @@ export function getHomeSiteCopy() {
       kicker: c["hero.kicker"],
       headline: c["hero.headline"],
       subheadline: c["hero.subheadline"],
+      audience: c["hero.audience"],
       primaryCta: c["hero.primaryCta"],
       secondaryCta: c["hero.secondaryCta"],
     },

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products | Rakhys</title>
+  <meta name="description" content="Compare electronics prices in Saudi Arabia. Rakhys gathers the best offers from stores such as Amazon, Noon, Extra and Jarir, and helps you choose with artificial intelligence.">
+  <meta property="og:title" content="Products | Rakhys">
+  <meta property="og:site_name" content="Rakhys">
+  <meta property="og:image" content="/image/rakhys-og.png">
+  <link rel="icon" href="/image/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<header class="site">
+  <div class="topbar wrap">
+    <a class="logo" href="/en/" aria-label="Rakhys"><img src="/image/logo.svg" alt="Logo"></a>
+    <form class="search" action="/en/products/" method="get">
+      <input name="q" type="search" placeholder="Search products" aria-label="Search products">
+      <button type="submit" aria-label="Search products"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    </form>
+    <div class="tools">
+      <div class="lang">
+        <span class="globe" aria-hidden="true">🌐</span>
+        <a class="" href="#" data-switch="ar">العربية</a>
+        <a class="active" href="#" data-switch="en">English</a>
+      </div>
+      <button class="account" type="button" data-login>
+        <span class="avatar-ico" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8"><circle cx="12" cy="8" r="3.2"/><path d="M5 19c1.4-3 3.8-4.5 7-4.5S17.6 16 19 19"/></svg>
+        </span>
+        <span><small>Sign In</small><b>Account</b></span>
+      </button>
+    </div>
+  </div>
+  <nav class="navrow wrap" aria-label="Primary">
+    <button class="catbtn" type="button">Categories ▾</button>
+    <a href="/en/stores/">Stores</a>
+    
+    <a href="/en/products/?sort=updated_at%3Adesc&subcategory=Smartphones&category=Mobiles%20%26%20Tablets">Smartphones</a><a href="/en/products/?sort=updated_at%3Adesc&subcategory=Tablets&category=Mobiles%20%26%20Tablets">Tablets</a><a href="/en/products/?sort=updated_at%3Adesc&subcategory=Laptops&category=Computers">Laptops</a><a href="/en/products/?sort=updated_at%3Adesc&subcategory=Televisions&category=TVs%20%26%20Projectors">Televisions</a><a href="/en/products/?sort=updated_at%3Adesc&subcategory=Refrigerators&category=Large%20Appliances">Refrigerators</a><a href="/en/products/?sort=updated_at%3Adesc&subcategory=Washers%20and%20Dryers&category=Large%20Appliances">Washers and Dryers</a>
+    <span class="sep"></span>
+    <a href="https://intelligence.rakhys.com/" target="_blank" rel="noopener noreferrer">Rakhys Intelligence</a>
+  </nav>
+  <div class="cat-menu" id="cat-menu"><a href="/en/products/?category=Mobiles%20%26%20Tablets">Mobiles &amp; Tablets</a><a href="/en/products/?category=Computers">Computers</a><a href="/en/products/?category=Kitchen%20Appliances">Kitchen Appliances</a><a href="/en/products/?category=Small%20Appliances">Small Appliances</a><a href="/en/products/?category=Cameras%20%26%20Photography">Cameras &amp; Photography</a><a href="/en/products/?category=Audio%20%26%20Headphones">Audio &amp; Headphones</a><a href="/en/products/?category=Personal%20Care%20Devices">Personal Care Devices</a><a href="/en/products/?category=Large%20Appliances">Large Appliances</a><a href="/en/products/?category=Wearable%20Technology">Wearable Technology</a><a href="/en/products/?category=Printers%20%26%20Scanners">Printers &amp; Scanners</a><a href="/en/products/?category=Networking%20Devices">Networking Devices</a><a href="/en/products/?category=Smart%20Devices">Smart Devices</a><a href="/en/products/?category=Car%20Electronics">Car Electronics</a><a href="/en/products/?category=Electric%20Mobility">Electric Mobility</a><a href="/en/products/?category=Tools%20%26%20Power">Tools &amp; Power</a><a href="/en/products/?category=TVs%20%26%20Projectors">TVs &amp; Projectors</a></div>
+</header>
+<main>
+    <div class="wrap">
+      <div class="filter-bar">
+        <div><strong>Active Filters</strong><div id="active-label">No active filters</div></div>
+        <button class="btn ghost" id="clear-filters" type="button">Clear Filters</button>
+      </div>
+      <div class="plist">
+        <aside class="filters">
+          <h3>Price</h3>
+          <div class="pricebox">
+            <input id="min" inputmode="numeric" placeholder="Min" aria-label="Min">
+            <input id="max" inputmode="numeric" placeholder="Max" aria-label="Max">
+            <button class="btn" id="apply-price" type="button">Go</button>
+          </div>
+          <h3>Main Category</h3>
+          <div class="checks"><label><span><input type="checkbox" data-filter="category" value="Mobiles &amp; Tablets"> Mobiles &amp; Tablets</span><span class="count">44734</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Computers"> Computers</span><span class="count">25139</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Kitchen Appliances"> Kitchen Appliances</span><span class="count">23050</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Small Appliances"> Small Appliances</span><span class="count">14527</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Cameras &amp; Photography"> Cameras &amp; Photography</span><span class="count">13663</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Audio &amp; Headphones"> Audio &amp; Headphones</span><span class="count">13371</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Personal Care Devices"> Personal Care Devices</span><span class="count">12616</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Large Appliances"> Large Appliances</span><span class="count">12305</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Wearable Technology"> Wearable Technology</span><span class="count">7856</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Printers &amp; Scanners"> Printers &amp; Scanners</span><span class="count">5964</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Networking Devices"> Networking Devices</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Smart Devices"> Smart Devices</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Car Electronics"> Car Electronics</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Electric Mobility"> Electric Mobility</span></label>
+<label><span><input type="checkbox" data-filter="category" value="Tools &amp; Power"> Tools &amp; Power</span></label>
+<label><span><input type="checkbox" data-filter="category" value="TVs &amp; Projectors"> TVs &amp; Projectors</span></label></div>
+          <h3>Sub Category</h3>
+          <div class="checks"><label><span><input type="checkbox" data-filter="subcategory" value="Smartphones"> Smartphones</span><span class="count">12959</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Tablets"> Tablets</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Laptops"> Laptops</span><span class="count">4075</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Televisions"> Televisions</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Cases &amp; Covers"> Cases &amp; Covers</span><span class="count">9055</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Earbuds &amp; Headphones"> Earbuds &amp; Headphones</span><span class="count">7846</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Keyboards &amp; Mouses"> Keyboards &amp; Mouses</span><span class="count">6741</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Chargers &amp; Cables"> Chargers &amp; Cables</span><span class="count">6273</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Shaving &amp; Trimming Devices"> Shaving &amp; Trimming Devices</span><span class="count">6181</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Screen Protectors"> Screen Protectors</span><span class="count">5488</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Air Conditioners"> Air Conditioners</span><span class="count">5250</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Smartwatches"> Smartwatches</span><span class="count">4171</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Refrigerators"> Refrigerators</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Washers and Dryers"> Washers and Dryers</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Ovens &amp; Hobs"> Ovens &amp; Hobs</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Dishwashers"> Dishwashers</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Vacuums"> Vacuums</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Coffee Makers"> Coffee Makers</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Irons &amp; Steamers"> Irons &amp; Steamers</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Surveillance Cameras"> Surveillance Cameras</span></label>
+<label><span><input type="checkbox" data-filter="subcategory" value="Cameras"> Cameras</span></label></div>
+          <h3>Brand</h3>
+          <div class="checks"><label><span><input type="checkbox" data-filter="brand" value="Apple"> Apple</span><span class="count">7206</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="HP"> HP</span><span class="count">5567</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Samsung"> Samsung</span><span class="count">4530</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Philips"> Philips</span><span class="count">3553</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Lenovo"> Lenovo</span><span class="count">3238</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Xiaomi"> Xiaomi</span><span class="count">2810</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Sony"> Sony</span><span class="count">2384</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Canon"> Canon</span><span class="count">2140</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Logitech"> Logitech</span><span class="count">2055</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Phone Planet"> Phone Planet</span><span class="count">1921</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Realme"> Realme</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Oukitel"> Oukitel</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Huawei"> Huawei</span></label>
+<label><span><input type="checkbox" data-filter="brand" value="Honor"> Honor</span></label></div>
+          <h3>Store</h3>
+          <div class="checks"><label><span><input type="checkbox" data-filter="store" value="Noon"> Noon</span><span class="count">55373</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Amazon"> Amazon</span><span class="count">41784</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Ebay"> Ebay</span><span class="count">39260</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Extra"> Extra</span><span class="count">16386</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Jarir"> Jarir</span><span class="count">11486</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Carrefour"> Carrefour</span><span class="count">8129</span></label>
+<label><span><input type="checkbox" data-filter="store" value="AliExpress"> AliExpress</span><span class="count">7957</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Mahally"> Mahally</span><span class="count">6845</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Mazeed"> Mazeed</span><span class="count">6032</span></label>
+<label><span><input type="checkbox" data-filter="store" value="OnOff"> OnOff</span><span class="count">4240</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Almanea"> Almanea</span><span class="count">3977</span></label>
+<label><span><input type="checkbox" data-filter="store" value="Sheta &amp; Saif"> Sheta &amp; Saif</span><span class="count">3594</span></label></div>
+        </aside>
+        <div>
+          <div class="toolbar">
+            <div id="result-info"></div>
+            <label>Sort By <select id="sort"><option value="relevance">Most Relevant</option><option value="price-asc">Lowest Price</option><option value="price-desc">Highest Price</option><option value="discount:desc">Biggest Saving</option><option value="updated_at:desc">Newly Added</option></select></label>
+          </div>
+          <div class="grid" id="product-grid"></div>
+          <div class="pager" id="pager"></div>
+        </div>
+      </div>
+    </div></main>
+<footer class="site">
+  <div class="wrap fgrid">
+    <div>
+      <a class="logo" href="/en/"><img src="/image/logo-light.svg" alt="Rakhys"></a>
+      <p class="blurb">Rakhys | The smartest app for comparing electronics prices in Saudi Arabia in one place. Track price changes and find the best real deals across the top stores: Amazon, Noon, Jarir and Extra, and save on every purchase.</p>
+    </div>
+    <div>
+      <h3>Get to Know Us</h3>
+      <a href="/en/about/">About Us</a>
+      <a href="/en/faq/">FAQ</a>
+    </div>
+    <div>
+      <h3>Customer Support</h3>
+      <a href="/en/contact/">Contact Us</a>
+      <a class="ltr" href="tel:+966537733764">+966 537733764</a>
+    </div>
+    <div>
+      <h3>Shop with Us</h3>
+      <a href="/en/products/?sort=discount:desc">Deals &amp; Offers</a>
+      <a href="/en/stores/">Stores</a>
+    </div>
+    <div>
+      <h3>Download Our App</h3>
+      <div class="badges" style="justify-content:flex-start">
+        <a class="badge-store" href="https://apps.apple.com/sa/app/rakhys/id6587583728" target="_blank" rel="noopener noreferrer"><span></span><span><small>Download on the</small><b>App Store</b></span></a>
+        <a class="badge-store" href="https://play.google.com/store/apps/details?id=com.nexumind.arkhass" target="_blank" rel="noopener noreferrer"><span>▶</span><span><small>GET IT ON</small><b>Google Play</b></span></a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap fbottom">
+    <div class="links">
+      <a href="/en/terms/">Terms &amp; Conditions</a>
+      <a href="/en/privacy/">Privacy Policy</a>
+    </div>
+    <div class="socials">
+      <a href="https://facebook.com/rakhyssa" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+      <a href="https://x.com/rakhyssa" target="_blank" rel="noopener noreferrer" aria-label="X">𝕏</a>
+      <a href="https://www.instagram.com/rakhyssa" target="_blank" rel="noopener noreferrer" aria-label="Instagram">ig</a>
+      <a href="https://www.linkedin.com/showcase/rakhyssa" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+      <a href="https://www.youtube.com/@Rakhyssa" target="_blank" rel="noopener noreferrer" aria-label="YouTube">▶</a>
+      <a href="https://www.tiktok.com/@rakhyssa" target="_blank" rel="noopener noreferrer" aria-label="TikTok">♪</a>
+      <a href="https://www.snapchat.com/@rakhys25" target="_blank" rel="noopener noreferrer" aria-label="Snapchat">👻</a>
+    </div>
+  </div>
+  <p class="legal">© 2026 NexuMind . All Rights Reserved.<br>Alaql Almutarabit Company For Information Technology.<br>C. R. No. 1009120875 | VAT ID 312608456100003</p>
+</footer>
+<div class="rashid" id="rashid">
+  <div class="rashid-pop">
+    <header><span>Rashed</span><button type="button" data-rashid-close aria-label="Close">×</button></header>
+    <p>Hi, how can I help?</p>
+    <div class="rashid-panel" >
+      <div class="rashid-log"></div>
+      <form><input type="text" maxlength="240" aria-label="Ask Rashed"><button class="send" type="submit">Ask Rashed</button></form>
+    </div>
+  </div>
+  <button class="rashid-avatar" type="button" aria-label="Ask Rashed">
+    <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#f4efe6"/><path d="M10 30c6-14 38-14 44 0v6H10z" fill="#1b1b1b"/><circle cx="32" cy="36" r="12" fill="#f1c7a6"/><circle cx="27" cy="35" r="1.4" fill="#222"/><circle cx="37" cy="35" r="1.4" fill="#222"/><path d="M28 40c2 2 6 2 8 0" stroke="#222" fill="none"/></svg>
+  </button>
+  <button class="fab" type="button">Ask Rashed</button>
+</div>
+<div class="modal" id="login-modal">
+  <form class="dialog" id="login-form" data-local>
+    <h2>Sign in</h2>
+    <label>Email<input type="email" required autocomplete="username"></label>
+    <label>Password<input type="password" required autocomplete="current-password"></label>
+    <button class="btn" type="submit">Sign In</button>
+    <button class="btn ghost" type="button" data-close>Close</button>
+    <p class="note" id="login-note"></p>
+  </form>
+</div>
+<script>
+document.querySelectorAll("[data-switch]").forEach((a) => a.addEventListener("click", (e) => {
+  e.preventDefault();
+  const next = a.getAttribute("data-switch");
+  const path = location.pathname.replace(/^\/(ar|en)(\/|$)/, "/" + next + "/");
+  location.href = path + location.search;
+}));
+</script>
+<script src="/js/app.js"></script>
+</body>
+</html>

@@ -426,3 +426,23 @@ export function activeAtplLecture(schedule: AtplPackageScheduleSnapshot): {
     liveClassId: null,
   };
 }
+
+/** The same lecture the student dashboard names, as one line. */
+export function describeActiveAtplLecture(schedule: AtplPackageScheduleSnapshot): string | null {
+  const lecture = activeAtplLecture(schedule);
+  const name = [lecture.code, lecture.title].filter(Boolean).join(" ");
+  if (lecture.when) return name ? `${name} · ${lecture.when}` : lecture.when;
+  // A later subject can have a time without a classroom id. Leave that to the caller
+  // so the opening lecture time is not attached to the wrong subject.
+  if (schedule.nextLectureLabel) return null;
+  const openingDone = schedule.subjects.some(
+    (row) =>
+      (row.opening || row.code === schedule.firstLectureSubjectCode) && row.status === "completed",
+  );
+  if (openingDone) return null;
+  const openingWhen = schedule.scheduleProvisional
+    ? schedule.requestedFirstLectureLabel
+    : schedule.confirmedFirstLectureLabel;
+  if (!openingWhen) return null;
+  return name ? `${name} · ${openingWhen}` : openingWhen;
+}

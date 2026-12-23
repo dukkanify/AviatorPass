@@ -8,6 +8,7 @@ import {
   ATPL_PACKAGE_LMS_COURSE_CODES,
   atplPackageLmsCourseCode,
   easaCodeFromAtplCourseCode,
+  formatAtplPackageInstant,
 } from "@/constants/atpl-complete-package";
 import { officialCourseDisplayTitle } from "@/lib/courses/display-title";
 import { stableCourseId } from "@/lib/courses/public-course-path";
@@ -318,7 +319,7 @@ export function getLearningDashboard(user: UserProfile): LearningDashboardOvervi
     activeCourses: Math.max(0, enrollments.length - completedCourses),
     completedCourses,
     upcomingLiveClass: upcoming
-      ? `${upcoming.title} · ${new Date(upcoming.startsAt).toLocaleString()}`
+      ? `${upcoming.title} · ${formatAtplPackageInstant(upcoming.startsAt)}`
       : null,
     upcomingLiveClassId: upcoming?.id ?? null,
     learningHours: 0,
@@ -437,7 +438,7 @@ export function getLearningDashboardDetailed(user: UserProfile): LearningDashboa
     activeCourses: overall.activeCourses,
     completedCourses: overall.completedCourses,
     upcomingLiveClass: upcoming
-      ? `${upcoming.title} · ${new Date(upcoming.startsAt).toLocaleString()}`
+      ? `${upcoming.title} · ${formatAtplPackageInstant(upcoming.startsAt)}`
       : null,
     upcomingLiveClassId: upcoming?.id ?? null,
     learningHours: overall.learningHours,

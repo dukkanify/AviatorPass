@@ -21,9 +21,20 @@ type Bootstrap = {
   context: AiUserContext;
 };
 
-function FloatingAiAssistant() {
+function AssistantText({ content }: { content: string }) {
+  const parts = content.split(/(\*\*[^*]+?\*\*)/g);
+  return parts.map((part, index) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={index}>{part.slice(2, -2)}</strong>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
+function FloatingAiAssistant({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const { user } = useAuth();
-  const [open, setOpen] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   const [boot, setBoot] = React.useState<Bootstrap | null>(null);
   const [conversations, setConversations] = React.useState<AiConversation[]>([]);
   const [conversationId, setConversationId] = React.useState<string | null>(null);
@@ -50,6 +61,11 @@ function FloatingAiAssistant() {
       if (r.success && r.data) setBoot(r.data);
     });
   }, [user]);
+
+  React.useEffect(() => {
+    if (defaultOpen && user) void loadHistory();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- open once on mount when requested
+  }, [defaultOpen, user?.id]);
 
   React.useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -326,7 +342,7 @@ function FloatingAiAssistant() {
                             : "me-6 border bg-muted/40",
                         )}
                       >
-                        {m.content}
+                        <AssistantText content={m.content} />
                         {m.role === "assistant" && !m.id.startsWith("tmp-") ? (
                           <div className="mt-2 flex gap-1">
                             <Button
@@ -358,7 +374,7 @@ function FloatingAiAssistant() {
                     ))}
                     {streaming ? (
                       <div className="me-6 rounded-2xl border bg-muted/40 px-3 py-2 text-sm whitespace-pre-wrap">
-                        {streaming}
+                        <AssistantText content={streaming} />
                         <span className="animate-pulse">▍</span>
                       </div>
                     ) : null}

@@ -5,6 +5,7 @@ import Link from "@/components/ui/app-link";
 import { PlayCircle, Search } from "lucide-react";
 
 import { ACTION_LABELS } from "@/constants/programme-terms";
+import { routes } from "@/constants/routes";
 import {
   ATPL_COMPLETE_PACKAGE_NAME,
   ATPL_PENDING_INSTRUCTOR_ASSIGNMENT,
@@ -244,6 +245,11 @@ function MyCoursesView() {
             : "Search, filter, and continue enrolled programs."
         }
         breadcrumbs={[{ label: "Student" }, { label: "My Courses" }]}
+        actions={
+          <Button asChild variant="outline">
+            <Link href={routes.onlineCourses}>{ACTION_LABELS.browseCourses}</Link>
+          </Button>
+        }
       />
 
       {!showPackage && (loading || error || courses.length > 0) ? (

@@ -5,14 +5,19 @@
 import { assertAiAccess, assertRateLimit, canUseAdminInsights } from "@/services/ai/access";
 import { ensureAiSeeded } from "@/services/ai/seed";
 import { listCourses } from "@/services/courses/course-service";
+import { listEnrollmentsForStudent } from "@/services/courses/store";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
 import { listUsersByRole } from "@/lib/data/auth-identity-store";
 import { toUserProfile } from "@/services/auth/store";
 import { ROLES } from "@/constants/roles";
 import { ACCOUNT_STATUS } from "@/constants/account-status";
 import { listOrders } from "@/services/payments/checkout-service";
-import { getClassStats } from "@/services/classes/class-service";
 import { getStudentProgressSnapshot } from "@/services/certificates/progress-service";
+import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
+import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
+import { lookupCourseQuestion } from "@/services/ai/course-record";
+import { platformGuide } from "@/services/ai/platform-guide";
+import { getStudentAtplPackageSchedule } from "@/services/cgi/journey-service";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
 
@@ -26,9 +31,94 @@ export function aiSearch(
   ensureAiSeeded();
   assertAiAccess(user);
   assertRateLimit(user.id);
+  const guide = platformGuide(user, query);
+  if (guide) {
+    return {
+      interpretation: guide.answer.split("\n")[0] ?? guide.answer,
+      results: guide.results,
+    };
+  }
+  if (canUseAdminInsights(user) && user.role !== ROLES.STUDENT) {
+    const lookup = lookupAdminQuestion(user, query);
+    return {
+      interpretation: lookup.answer.split("\n")[0] ?? lookup.answer,
+      results: lookup.results,
+    };
+  }
   const q = query.toLowerCase();
   const results: AiSearchResult[] = [];
   let interpretation = "General platform search";
+
+  if (
+    (user.role === ROLES.STUDENT &&
+      /schedule|next lecture|first lecture|timetable|my package|when is my/.test(q)) ||
+    /محاضر|امتى|إمتى|متى|الجدول/.test(query)
+  ) {
+    interpretation = "Your ATPL package schedule";
+    try {
+      const schedule = getStudentAtplPackageSchedule(user.id, user.email);
+      if (schedule.packageOwned) {
+        const active = describeActiveAtplLecture(schedule);
+        const bookedNext =
+          !active && schedule.nextLectureLabel
+            ? [schedule.nextSubjectTitle, schedule.nextLectureLabel].filter(Boolean).join(" · ")
+            : null;
+        results.push({
+          type: "schedule",
+          id: schedule.orderId ?? "package-schedule",
+          title: active
+            ? `Next lecture: ${active}`
+            : bookedNext
+              ? `Next lecture: ${bookedNext}`
+              : "ATPL package schedule",
+          href: "/student/schedule",
+          snippet: [
+            active ?? bookedNext ?? schedule.confirmedFirstLectureLabel ?? "Lecture time TBD",
+            schedule.scheduleNotice,
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        });
+      }
+    } catch {
+      /* ignore */
+    }
+    results.push({
+      type: "link",
+      id: "student-schedule",
+      title: "Open Schedule",
+      href: "/student/schedule",
+      snippet: "Confirmed lectures and subject plan",
+    });
+  }
+
+  if (user.role === ROLES.STUDENT && /mock exam|elp|language proficiency/.test(q)) {
+    interpretation = "Mock exam booking";
+    results.push({
+      type: "link",
+      id: "mock-exams",
+      title: "Book a mock exam",
+      href: "/student/mock-exams",
+      snippet: "Live examiner slots shown in your local timezone",
+    });
+  }
+
+  if (user.role === ROLES.STUDENT && /my course|enrolled|progress/.test(q)) {
+    interpretation = "Your enrollments";
+    const courses = listCourses({ pageSize: 50 }).data;
+    const snap = getStudentProgressSnapshot(user.id);
+    for (const e of listEnrollmentsForStudent(user.id).slice(0, 8)) {
+      const c = courses.find((x) => x.id === e.courseId);
+      const progress = snap.courseProgress.find((p) => p.courseId === e.courseId);
+      results.push({
+        type: "course",
+        id: e.courseId,
+        title: c ? `${c.code}, ${c.title}` : e.courseId,
+        href: `/student/courses/${e.courseId}`,
+        snippet: `${Math.round(progress?.percent ?? 0)}% complete`,
+      });
+    }
+  }
 
   if (/upcoming class|live class|my classes/.test(q)) {
     interpretation = "Upcoming live classes";
@@ -38,27 +128,20 @@ export function aiSearch(
         type: "class",
         id: e.id,
         title: e.title,
-        href: user.role === ROLES.STUDENT ? "/student/calendar" : `/${rolePath(user)}/classes`,
+        href: user.role === ROLES.STUDENT ? "/student/schedule" : `/${rolePath(user)}/classes`,
         snippet: `${e.date} ${e.time ?? ""}`.trim(),
       });
     }
   }
 
-  if (/atpl|navigation|lesson|course/.test(q)) {
-    interpretation = "Course / lesson catalog search";
-    const courses = listCourses({
-      pageSize: 50,
-      q: query.replace(/find|show|all/gi, "").trim(),
-    }).data;
-    for (const c of courses.slice(0, 8)) {
-      results.push({
-        type: "course",
-        id: c.id,
-        title: `${c.code}, ${c.title}`,
-        href: `/${rolePath(user)}/courses/${c.id}`,
-        snippet: c.shortDescription.slice(0, 120),
-      });
-    }
+  const courses = lookupCourseQuestion(user, query);
+  const specificCourse =
+    courses?.results.length === 1 && courses.results[0]?.id !== "courses-empty";
+  if (courses && (!results.length || specificCourse)) {
+    return {
+      interpretation: courses.answer.split("\n")[0] ?? courses.answer,
+      results: courses.results,
+    };
   }
 
   if (/low attendance|inactive student|at risk/.test(q) && canUseAdminInsights(user)) {
@@ -95,14 +178,14 @@ export function aiSearch(
   }
 
   if (!results.length) {
-    interpretation = "No specialized intent matched, showing live class stats";
-    const stats = getClassStats(user.role === ROLES.INSTRUCTOR ? user.id : undefined);
+    const asked = query.trim().replace(/\s+/g, " ").slice(0, 180);
+    interpretation = "Not available";
     results.push({
-      type: "stats",
-      id: "live-stats",
-      title: "Live class overview",
-      href: `/${rolePath(user)}/classes`,
-      snippet: `Upcoming ${stats.upcoming} · Today ${stats.today} · Attendance ${Math.round(stats.attendanceRate)}%`,
+      type: "record",
+      id: "not-available",
+      title: "Not available",
+      href: `/${rolePath(user)}/ai`,
+      snippet: `Nothing on record for “${asked}”.`,
     });
   }
 

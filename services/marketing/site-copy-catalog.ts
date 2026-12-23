@@ -102,6 +102,7 @@ export const SITE_COPY_PAGES: SiteCopyPageDef[] = [
         { key: "hero.kicker", label: "Hero kicker" },
         { key: "hero.headline", label: "Hero headline", multiline: true },
         { key: "hero.subheadline", label: "Hero subheadline", multiline: true },
+        { key: "hero.audience", label: "Hero audience line", multiline: true },
         { key: "hero.primaryCta", label: "Hero primary CTA" },
         { key: "hero.secondaryCta", label: "Hero secondary CTA" },
       ]),
@@ -255,7 +256,10 @@ export const SITE_COPY_PAGES: SiteCopyPageDef[] = [
                 ? "Add a question"
                 : "Courses";
         return grouped(group, [
-          { key: `items.${i}.topic`, label: `Q${i + 1} topic (courses, certificates, or enrolment)` },
+          {
+            key: `items.${i}.topic`,
+            label: `Q${i + 1} topic (courses, certificates, or enrolment)`,
+          },
           { key: `items.${i}.q`, label: `Q${i + 1} question`, multiline: true },
           { key: `items.${i}.a`, label: `Q${i + 1} answer`, multiline: true },
         ]);
@@ -301,6 +305,7 @@ const DEFAULTS: Record<SiteCopyPageId, Record<string, string>> = {
     "hero.kicker": HERO.kicker,
     "hero.headline": HERO.headline,
     "hero.subheadline": HERO.subheadline,
+    "hero.audience": HERO.audience,
     "hero.primaryCta": HERO.primaryCta,
     "hero.secondaryCta": HERO.secondaryCta,
     "about.kicker": ABOUT.kicker,

@@ -12,8 +12,13 @@ import {
   countInvoices,
   getInvoiceById,
   getInvoiceByPaymentId,
+  getOrderById,
   listAllInvoices,
   listInvoicesForStudent,
+  listOrdersForEmail,
+  listOrdersForStudent,
+  listPaymentsForOrder,
+  upsertInvoice,
 } from "@/lib/data/lms-payment-ledger-store";
 import { writePaymentsDb } from "@/services/payments/store";
 import type { Invoice, Order, PaymentRecord } from "@/types/payments";
@@ -38,6 +43,96 @@ export function listInvoices(filters?: { studentId?: string }) {
   return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
+function invoicesLinkedToOrder(orderId: string, invoiceId?: string | null): Invoice[] {
+  const found = new Map<string, Invoice>();
+  if (invoiceId) {
+    const linked = getInvoiceById(invoiceId);
+    if (linked) found.set(linked.id, linked);
+  }
+  for (const payment of listPaymentsForOrder(orderId)) {
+    const linked = getInvoiceByPaymentId(payment.id);
+    if (linked) found.set(linked.id, linked);
+  }
+  return [...found.values()];
+}
+
+/** Move invoices onto the live student after a guest/purchase-first order is rebound. */
+export function rebindInvoicesToStudent(
+  orderId: string,
+  live: { studentId: string; email?: string | null; name?: string | null },
+): number {
+  if (!orderId || !live.studentId) return 0;
+  let moved = 0;
+  for (const invoice of invoicesLinkedToOrder(orderId, getOrderById(orderId)?.invoiceId)) {
+    if (invoice.studentId === live.studentId) continue;
+    const next: Invoice = {
+      ...invoice,
+      studentId: live.studentId,
+      studentEmail: live.email?.trim() || invoice.studentEmail,
+      studentName: live.name?.trim() || invoice.studentName,
+      updatedAt: nowIso(),
+    };
+    upsertInvoice(next);
+    moved += 1;
+  }
+  return moved;
+}
+
+/**
+ * Invoices the signed-in student should see: own rows, rows on their orders
+ * (even if still tagged to a guest id), and a silent invoice for a paid order
+ * that never received one.
+ */
+export async function listInvoicesVisibleToStudent(user: {
+  id: string;
+  email: string;
+  fullName?: string | null;
+}): Promise<Invoice[]> {
+  const orders = new Map<string, Order>();
+  for (const order of [...listOrdersForStudent(user.id), ...listOrdersForEmail(user.email)]) {
+    orders.set(order.id, order);
+  }
+
+  const visible = new Map<string, Invoice>();
+  for (const invoice of listInvoicesForStudent(user.id)) visible.set(invoice.id, invoice);
+
+  for (const order of orders.values()) {
+    for (const invoice of invoicesLinkedToOrder(order.id, order.invoiceId)) {
+      if (invoice.studentId !== user.id) {
+        const rebound = {
+          ...invoice,
+          studentId: user.id,
+          studentEmail: user.email || invoice.studentEmail,
+          studentName: user.fullName?.trim() || invoice.studentName,
+          updatedAt: nowIso(),
+        };
+        upsertInvoice(rebound);
+        visible.set(rebound.id, rebound);
+      } else {
+        visible.set(invoice.id, invoice);
+      }
+    }
+
+    const covered = [...visible.values()].some((invoice) => invoice.orderId === order.id);
+    if (covered || order.status !== "paid") continue;
+    const payment = listPaymentsForOrder(order.id).find((row) => row.status === "succeeded");
+    if (!payment) continue;
+    const issued = await issueInvoiceForPayment(
+      {
+        ...order,
+        studentId: user.id,
+        studentEmail: user.email || order.studentEmail,
+        studentName: user.fullName?.trim() || order.studentName,
+      },
+      payment,
+      { notify: false },
+    );
+    visible.set(issued.id, issued);
+  }
+
+  return [...visible.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
 export function findInvoiceForPayment(paymentId: string): Invoice | null {
   return getInvoiceByPaymentId(paymentId);
 }
@@ -45,7 +140,7 @@ export function findInvoiceForPayment(paymentId: string): Invoice | null {
 export async function issueInvoiceForPayment(
   order: Order,
   payment: PaymentRecord,
-  options?: { installmentSequence?: number; installmentCount?: number },
+  options?: { installmentSequence?: number; installmentCount?: number; notify?: boolean },
 ): Promise<Invoice> {
   const existing = findInvoiceForPayment(payment.id);
   if (existing) return existing;
@@ -127,6 +222,8 @@ export async function issueInvoiceForPayment(
   });
 
   const amountLabel = formatMinor(invoice.totalAmount, invoice.currency);
+  if (options?.notify === false) return invoice;
+
   await notifyPayment(order.studentId, {
     title: "Invoice generated",
     body: `${invoice.invoiceNumber} for ${amountLabel} is ready.`,

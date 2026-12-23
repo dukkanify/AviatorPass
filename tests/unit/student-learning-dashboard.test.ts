@@ -31,13 +31,9 @@ describe("student learning navigation", () => {
   it("shows only the approved ATPL student journey", () => {
     expect(studentNavCoversAllRoutes()).toBe(true);
     const grouped = new Set(STUDENT_LEARNING_NAV_ITEMS.map((item) => item.href));
-    for (const href of [
-      "/student/bookings",
-      "/student/checkout",
-      "/student/mock-exams",
-      "/student/ai",
-      "/student/community",
-    ]) {
+    expect(grouped.has("/student/mock-exams")).toBe(true);
+    expect(grouped.has("/student/ai")).toBe(true);
+    for (const href of ["/student/bookings", "/student/checkout", "/student/community"]) {
       expect(grouped.has(href)).toBe(false);
       expect(STUDENT_NAV.some((item) => item.href === href)).toBe(true);
     }
@@ -49,8 +45,14 @@ describe("student learning navigation", () => {
     expect(main?.items.map((item) => item.href)).toEqual(["/student/dashboard"]);
     expect(learning?.items.map((item) => item.href)).toEqual([
       "/student/courses",
+      "/online-courses",
       "/student/schedule",
+      "/student/mock-exams",
+      "/student/ai",
     ]);
+    expect(learning?.items.find((item) => item.href === "/online-courses")?.label).toBe(
+      "Browse all courses",
+    );
   });
 });
 
@@ -124,7 +126,8 @@ describe("student dashboard isolation", () => {
     expect(view).toContain("Need Help?");
     expect(view).toContain("Recent Activity");
     expect(view).toContain("Achievements");
-    expect(view).toContain("Explore Courses");
+    expect(view).toContain("ACTION_LABELS.browseCourses");
+    expect(view).toContain('href="/online-courses"');
     expect(view).toContain("Join Live Session");
     expect(view).toContain('href="/student/schedule"');
     expect(view).not.toContain('href="/student/calendar"');

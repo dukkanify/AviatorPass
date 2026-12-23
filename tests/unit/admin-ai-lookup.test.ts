@@ -1,0 +1,187 @@
+import { describe, expect, it } from "vitest";
+
+import { findUserByEmail, toUserProfile } from "@/services/auth/store";
+import { lookupAdminQuestion } from "@/services/ai/admin-lookup";
+import { lookupCourseQuestion } from "@/services/ai/course-record";
+import { platformGuide } from "@/services/ai/platform-guide";
+import { aiSearch } from "@/services/ai/search-service";
+import { generateAssistantReply } from "@/services/ai/provider";
+
+function admin() {
+  const user = findUserByEmail("admin@aviatorpass.com");
+  if (!user) throw new Error("admin demo user missing");
+  return toUserProfile(user);
+}
+
+function student() {
+  const user = findUserByEmail("student@aviatorpass.com");
+  if (!user) throw new Error("student demo user missing");
+  return toUserProfile(user);
+}
+
+describe("admin AI records", () => {
+  it("says a missing course is not on record", () => {
+    const lookup = lookupAdminQuestion(admin(), "Where is the helicopter course?");
+    expect(lookup.topic).toBe("courses");
+    expect(lookup.answer).toMatch(/No course on record/i);
+    expect(lookup.answer).not.toMatch(/live class/i);
+    expect(lookup.results[0]?.title).toMatch(/No course on record/i);
+  });
+
+  it("answers open support tickets from records", () => {
+    const lookup = lookupAdminQuestion(admin(), "How many open support tickets?");
+    expect(lookup.topic).toBe("support");
+    expect(lookup.answer).toMatch(/support ticket/i);
+  });
+
+  it("does not replace an unknown admin search with class stats", () => {
+    const search = aiSearch(admin(), "helicopter course");
+    expect(search.interpretation).not.toMatch(/live class/i);
+    expect(search.results.map((row) => row.title).join(" ")).toMatch(/No course on record/i);
+  });
+
+  it("tells an admin who reschedules and who assigns the instructor", () => {
+    const guide = platformGuide(admin(), "Who can reschedule a class and assign the instructor?");
+    expect(guide?.answer).toMatch(/Reschedule \+1 day/);
+    expect(guide?.answer).toMatch(/Chief Ground Instructor/);
+    expect(guide?.answer).toMatch(/Assignment Engine/);
+    expect(guide?.answer).not.toMatch(/Students cannot/);
+  });
+
+  it("tells a student they cannot reschedule or assign", () => {
+    const guide = platformGuide(student(), "مين يقدر يعيد جدولة الكورس وتعيين المدرب؟");
+    expect(guide?.answer).toMatch(/Students cannot reschedule/);
+    expect(guide?.answer).toMatch(/Chief Ground Instructor/);
+  });
+
+  it("answers how to schedule a class instead of the class count", () => {
+    const lookup = lookupAdminQuestion(admin(), "how to create class");
+    expect(lookup.answer).toMatch(/Schedule class/);
+    expect(lookup.answer).toMatch(/Create session/);
+    expect(lookup.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("answers how to add a user or instructor", () => {
+    const lookup = lookupAdminQuestion(admin(), "how to add user or instrutor");
+    expect(lookup.answer).toMatch(/Invite user/);
+    expect(lookup.answer).toMatch(/Create instructor/);
+    expect(lookup.answer).not.toMatch(/Not on record/);
+  });
+
+  it("answers how to add a recorded video for a named course", () => {
+    const lookup = lookupAdminQuestion(
+      admin(),
+      "hi , how to add the recorded video for my basics of aviation recorded course",
+    );
+    expect(lookup.answer).toMatch(/BASICS-REC-01/);
+    expect(lookup.answer).toMatch(/Open curriculum/);
+    expect(lookup.answer).toMatch(/Save video/);
+    expect(lookup.answer).not.toMatch(/No course on record for “hi/i);
+    const upload = lookupAdminQuestion(admin(), "how can i upload the video");
+    expect(upload.answer).toMatch(/Save video/);
+    expect(upload.answer).not.toMatch(/Not on record/);
+  });
+
+  it("says a question with no record is not available", () => {
+    const lookup = lookupAdminQuestion(admin(), "where is the helicopter parking spot?");
+    expect(lookup.answer).toMatch(/Not available/);
+    expect(lookup.answer).toMatch(/helicopter parking spot/);
+    expect(lookup.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("answers a stored lesson phrase when the course name is not used", () => {
+    const lookup = lookupCourseQuestion(student(), "what is an altimeter?");
+    expect(lookup?.answer).toMatch(/ATPL-022/);
+    expect(lookup?.answer).toMatch(/altimeter/i);
+  });
+
+  it("says an unknown how-to step is not available", () => {
+    const guide = platformGuide(admin(), "how do I bake a cake?");
+    expect(guide?.answer).toMatch(/Not available/);
+    expect(guide?.answer).toMatch(/bake a cake/);
+    expect(guide?.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("leaves a course lookup on the record path", () => {
+    expect(platformGuide(admin(), "Where is the helicopter course?")).toBeNull();
+  });
+
+  it("answers a course from the stored outline, not placeholder lesson text", () => {
+    const lookup = lookupAdminQuestion(admin(), "Where is the instrumentation course?");
+    expect(lookup.topic).toBe("courses");
+    expect(lookup.answer).toMatch(/ATPL-022 Instrumentation/);
+    expect(lookup.answer).toMatch(
+      /Flight instruments, automatic flight, and cockpit warning systems/,
+    );
+    expect(lookup.answer).toMatch(/Pitot-static systems — Airspeed, altimeter, and vertical speed/);
+    expect(lookup.answer).toMatch(/Outline:/);
+    expect(lookup.answer).toMatch(/Status: Published/);
+    expect(lookup.answer).not.toMatch(/No lesson text is stored/);
+    expect(lookup.answer).not.toMatch(/Understand key concepts/);
+    expect(lookup.answer).not.toMatch(/example\.com/);
+    expect(lookup.results[0]?.href).toBe(`/admin/courses/${lookup.results[0]?.id}`);
+  });
+
+  it("lists every stored course when no name is given", () => {
+    const lookup = lookupAdminQuestion(admin(), "List courses");
+    expect(lookup.answer).toMatch(/Courses on record:/);
+    expect(lookup.answer).toMatch(/ATPL-022 Instrumentation/);
+    expect(lookup.answer).toMatch(/ATPL-010/);
+    expect(lookup.answer.split("\n").length).toBeGreaterThan(8);
+  });
+
+  it("gives a student the same stored course text", () => {
+    const lookup = lookupCourseQuestion(student(), "What is in the instrumentation course?");
+    expect(lookup?.answer).toMatch(/ATPL-022 Instrumentation/);
+    expect(lookup?.answer).toMatch(
+      /Flight instruments, automatic flight, and cockpit warning systems/,
+    );
+    expect(lookup?.answer).toMatch(
+      /Pitot-static systems — Airspeed, altimeter, and vertical speed/,
+    );
+    expect(lookup?.answer).toMatch(/No video is stored/);
+    expect(lookup?.answer).not.toMatch(/No lesson text is stored/);
+    expect(lookup?.answer).not.toMatch(/Understand key concepts/);
+    const reply = generateAssistantReply({
+      message: "What is in the instrumentation course?",
+      persona: "student",
+      intent: "explain",
+      context: {
+        persona: "student",
+        enrolledCourses: [],
+        recentLessons: [],
+        quizAvg: 0,
+        goals: [],
+        liveUpcoming: 0,
+        roleLabel: "Student",
+        recordAnswer: lookup?.answer,
+      },
+    });
+    expect(reply).toBe(lookup?.answer);
+  });
+
+  it("does not replace a missing student course with class stats", () => {
+    const search = aiSearch(student(), "Where is the helicopter course?");
+    expect(search.interpretation).toMatch(/No course on record/i);
+    expect(search.interpretation).not.toMatch(/live class/i);
+  });
+
+  it("uses the record answer in admin chat", () => {
+    const reply = generateAssistantReply({
+      message: "Show unpaid invoices",
+      persona: "admin",
+      intent: "search",
+      context: {
+        persona: "admin",
+        enrolledCourses: [],
+        recentLessons: [],
+        quizAvg: 0,
+        goals: [],
+        liveUpcoming: 3,
+        roleLabel: "Admin",
+        recordAnswer: "No unpaid invoices on record.",
+      },
+    });
+    expect(reply).toBe("No unpaid invoices on record.");
+  });
+});

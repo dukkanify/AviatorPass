@@ -100,6 +100,19 @@ describe("site copy CMS", () => {
     expect(vision.toLowerCase()).not.toContain("middle east");
   });
 
+  it("exposes the homepage hero audience line for Site copy", () => {
+    const home = listSiteCopySnapshots().find((p) => p.id === "home");
+    const audience = home?.fields.find((f) => f.key === "hero.audience");
+    expect(audience?.defaultValue).toBe(HERO.audience);
+    expect(audience?.overridden).toBe(false);
+
+    updatePageCopy("home", {
+      "hero.audience": "Serving students across the Gulf and worldwide.",
+    });
+    expect(getHomeSiteCopy().hero.audience).toBe("Serving students across the Gulf and worldwide.");
+    expect(getHomeSiteCopy().hero.headline).toBe(HERO.headline);
+  });
+
   it("exposes How It Works fields for Home site copy", () => {
     const home = listSiteCopySnapshots().find((p) => p.id === "home");
     const keys = home?.fields.map((f) => f.key) ?? [];
@@ -117,7 +130,9 @@ describe("site copy CMS", () => {
       "whyAviatorPass.items.5.body": "CMS pathways for every audience.",
       "whyChoose.features.5.body": "CMS EASA syllabus line.",
     });
-    expect(getHomeSiteCopy().whyAviatorPass.items[5]?.body).toBe("CMS pathways for every audience.");
+    expect(getHomeSiteCopy().whyAviatorPass.items[5]?.body).toBe(
+      "CMS pathways for every audience.",
+    );
     expect(getHomeSiteCopy().whyChoose.features[5]?.body).toBe("CMS EASA syllabus line.");
 
     const qa = listSiteCopySnapshots().find((page) => page.id === "qa");

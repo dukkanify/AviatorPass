@@ -9,13 +9,15 @@ describe("About Who We Are, Mission, and Vision segments", () => {
       path.join(process.cwd(), "features/marketing/components/about-page-content.tsx"),
       "utf8",
     );
-    expect(source).toContain("PROFILE_SEGMENTS");
+    expect(source).toContain("profileSegments");
     expect(source).toContain("atpl-about-segment");
     expect(source).toContain("atpl-about-values");
     expect(source).not.toContain("Built for every stage of the pilot journey");
     expect(source).not.toContain("atpl-about-intro");
-    expect(source).toMatch(/key:\s*"whoWeAre"[\s\S]*title:\s*"Who We Are"/);
+    expect(source).toMatch(/key:\s*"whoWeAre"[\s\S]*title:\s*about\.whoWeAreTitle/);
+    expect(source).toContain('whoWeAreTitle: copy.about.whoWeAreTitle || "Who We Are"');
     expect(source).toMatch(/key:\s*"mission"[\s\S]*Icon:\s*Goal/);
-    expect(source).toMatch(/key:\s*"vision"[\s\S]*title:\s*"Our Vision"/);
+    expect(source).toMatch(/key:\s*"vision"[\s\S]*title:\s*about\.visionTitle/);
+    expect(source).toContain('visionTitle: copy.about.visionTitle || "Our Vision"');
   });
 });
