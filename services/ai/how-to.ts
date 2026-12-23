@@ -22,6 +22,7 @@ const ASSIGNMENT_ENGINE = /assignment engine|محرك التعيين/iu;
 const COURSE = /course|courses|كورس|دورة/iu;
 const ADD_COURSE =
   /\b(add|create|new)\b[\s\S]{0,40}\bcourses?\b|\bcourses?\b[\s\S]{0,20}\b(add|create)\b|كورس جديد|اضافة كورس|إضافة كورس/iu;
+const PUBLISH = /publish|نشر/iu;
 const ACCOUNT =
   /\b(add|create|invite|register)\b[\s\S]{0,40}\b(users?|accounts?|instructors?|instrutors?|instructers?|students?|admins?)\b|\b(users?|accounts?|instructors?|students?)\b[\s\S]{0,20}\b(add|create|invite)\b|اضافة مستخدم|إضافة مدرب|حساب جديد/iu;
 
@@ -187,6 +188,40 @@ function courseHref(user: UserProfile) {
   return `/${root(user)}/dashboard`;
 }
 
+function publishCourseSteps(user: UserProfile): HowToGuide {
+  if (user.role === ROLES.SUPER_ADMIN) {
+    return pack(
+      "Publish a course",
+      "/super-admin/courses/publishing",
+      [
+        "Publish a course from Course publishing.",
+        "1. Open Course publishing.",
+        "2. Find the course.",
+        "3. Set Status to Published.",
+        "4. Press Save publishing.",
+        "Students see the course after it is published and not hidden.",
+      ].join("\n"),
+    );
+  }
+  if (user.role === ROLES.ADMIN) {
+    return pack(
+      "A Super Admin publishes the course",
+      "/admin/courses",
+      [
+        "An admin cannot publish a course.",
+        "1. Open Courses and finish the draft.",
+        "2. Ask a Super Admin to open Course publishing.",
+        "3. The Super Admin sets Status to Published and presses Save publishing.",
+      ].join("\n"),
+    );
+  }
+  return pack(
+    "A Super Admin publishes the course",
+    `/${root(user)}/dashboard`,
+    "This account cannot publish a course. A Super Admin publishes it from Course publishing.",
+  );
+}
+
 function addCourseSteps(user: UserProfile): HowToGuide {
   const href = courseHref(user);
   if (user.role === ROLES.STUDENT || user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) {
@@ -315,6 +350,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
   if (ASSIGN_COURSE.test(query) && (COURSE.test(query) || /instructor|مدرب/iu.test(query))) {
     return assignCourseSteps(user, query);
   }
+  if (PUBLISH.test(query) && COURSE.test(query)) return publishCourseSteps(user);
   if (ADD_COURSE.test(query)) return addCourseSteps(user);
   if (CLASS.test(query)) return classSteps(user);
   if (ACCOUNT.test(query)) return accountSteps(user);
@@ -325,7 +361,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
     [
       "Not available.",
       `There is no step for “${asked}”.`,
-      "Steps on record: add a course, assign a course instructor, use Assignment Engine, schedule a class, add a user or instructor, and save a lesson video URL.",
+      "Steps on record: add a course, publish a course, assign a course instructor, use Assignment Engine, schedule a class, add a user or instructor, and save a lesson video URL.",
     ].join("\n"),
   );
 }

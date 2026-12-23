@@ -5,6 +5,13 @@
 
 import { DASHBOARD_NAV } from "@/constants/dashboard-nav";
 import { ROLES } from "@/constants/roles";
+import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
+import { getCourseStats } from "@/services/courses/course-service";
+import {
+  getCgiDashboardSnapshot,
+  getStudentAtplPackageSchedule,
+} from "@/services/cgi/journey-service";
+import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import type { AiSearchResult } from "@/types/ai";
 import type { UserProfile } from "@/types";
 
@@ -23,7 +30,18 @@ type Topic = {
 const ASK =
   /\bwhat(?:'s| is| are)\b|\bexplain\b|\bmeaning of\b|\bleft (?:tab|menu|side)\b|ما هو|ما هي|ايه|إيه|اشرح|معنى/iu;
 
+const WHERE = /\bwhere(?:'s| is| are)\b|أين|اين|فين/iu;
+
+const NEXT =
+  /what should i do next|what do i do next|next step|الخطوة التالية|اعمل ايه|ماذا أفعل|ماذا افعل/iu;
+
+const WHO = /\bwho (?:can|publishes|publish)\b|من ينشر|مين ينشر/iu;
+
 const DIFF = /differen|فرق|الفرق بين/iu;
+
+function liveEmail(email: string | null | undefined) {
+  return Boolean(email) && !email!.trim().toLowerCase().endsWith(".test");
+}
 
 function pack(title: string, href: string, answer: string): GlossaryAnswer {
   return {
@@ -273,7 +291,329 @@ const TOPICS: Topic[] = [
     answer: () =>
       "Mock exams is where exam sessions are booked and managed. Next: open Mock exams from the left menu.",
   },
+  {
+    id: "bookings",
+    labels: ["bookings", "booking", "book a session"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/bookings" : `/${roleRoot(user)}/bookings`,
+    answer: () =>
+      "Bookings holds private session requests and their status. Next: open Bookings from the left menu.",
+  },
+  {
+    id: "certificates",
+    labels: ["certificates", "certificate"],
+    href: (user) =>
+      user.role === ROLES.STUDENT
+        ? "/student/certificates"
+        : user.role === ROLES.INSTRUCTOR
+          ? "/instructor/certificates"
+          : `/${roleRoot(user)}/certificates`,
+    answer: () =>
+      "Certificates lists issued course certificates. Next: open Certificates from the left menu.",
+  },
+  {
+    id: "email",
+    labels: ["email automation"],
+    href: (user) => `/${roleRoot(user)}/email`,
+    answer: () =>
+      "Email automation sends the platform emails for enrollment, lectures, and payments. Next: open Email automation.",
+  },
+  {
+    id: "wallets",
+    labels: ["instructor wallets", "wallets", "wallet"],
+    href: (user) => `/${roleRoot(user)}/wallets`,
+    answer: () =>
+      "Instructor Wallets shows instructor balances and payouts. Next: open Instructor Wallets or Wallets.",
+  },
+  {
+    id: "ops",
+    labels: ["ops center"],
+    href: () => "/super-admin/ops-center",
+    answer: () =>
+      "Ops Center is the Super Admin page for platform health, logs, and support operations. Next: open Ops Center.",
+  },
+  {
+    id: "assets",
+    labels: ["asset manager"],
+    href: () => "/super-admin/assets",
+    answer: () => "Asset Manager stores the site images and brand files. Next: open Asset Manager.",
+  },
+  {
+    id: "api",
+    labels: ["api platform"],
+    href: () => "/super-admin/api-platform",
+    answer: () =>
+      "API Platform is where a Super Admin manages API keys and webhooks. Next: open API Platform.",
+  },
+  {
+    id: "activity",
+    labels: ["activity logs", "activity log"],
+    href: () => "/super-admin/activity-logs",
+    answer: () => "Activity Logs records account and platform actions. Next: open Activity Logs.",
+  },
+  {
+    id: "admins",
+    labels: ["admins"],
+    href: () => "/super-admin/admins",
+    answer: () =>
+      "Admins lists the administrator accounts. Only a Super Admin manages this page. Next: open Admins.",
+  },
+  {
+    id: "messages",
+    labels: ["messages"],
+    href: (user) => `/${roleRoot(user)}/messages`,
+    answer: () => "Messages is the inbox for platform conversations. Next: open Messages.",
+  },
+  {
+    id: "support",
+    labels: ["support"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/support" : `/${roleRoot(user)}/support`,
+    answer: () => "Support holds the help tickets. Next: open Support from the left menu.",
+  },
+  {
+    id: "dashboard",
+    labels: ["dashboard"],
+    href: (user) => `/${roleRoot(user)}/dashboard`,
+    answer: () =>
+      "Dashboard is the home page for this account. It shows the queue and the next action. Next: open Dashboard.",
+  },
+  {
+    id: "communities",
+    labels: ["communities", "community"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/community" : `/${roleRoot(user)}/communities`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Community is the student discussion space. Next: open Community."
+        : "Communities lists the discussion groups. Next: open Communities from the left menu.",
+  },
+  {
+    id: "announcements",
+    labels: ["announcements", "announcement"],
+    href: (user) => `/${roleRoot(user)}/announcements`,
+    answer: () =>
+      "Announcements is where staff publish notices for students and instructors. Next: open Announcements.",
+  },
+  {
+    id: "blog",
+    labels: ["blog"],
+    href: (user) => `/${roleRoot(user)}/blog`,
+    answer: () => "Blog is where staff write and publish public articles. Next: open Blog.",
+  },
+  {
+    id: "moderation",
+    labels: ["moderation"],
+    href: (user) => `/${roleRoot(user)}/moderation`,
+    answer: () =>
+      "Moderation is where staff review reported posts and comments. Next: open Moderation.",
+  },
+  {
+    id: "analytics",
+    labels: ["analytics"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/dashboard" : `/${roleRoot(user)}/analytics`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "This student account does not have an Analytics page. Next: open Dashboard for progress."
+        : "Analytics shows enrolment, attendance, and activity figures. Next: open Analytics.",
+  },
+  {
+    id: "notifications",
+    labels: ["notifications", "notification"],
+    href: (user) => `/${roleRoot(user)}/notifications`,
+    answer: () => "Notifications lists the alerts for this account. Next: open Notifications.",
+  },
+  {
+    id: "profile",
+    labels: ["profile"],
+    href: (user) => `/${roleRoot(user)}/profile`,
+    answer: () =>
+      "Profile holds the name, photo, and contact details for this account. Next: open Profile.",
+  },
+  {
+    id: "account-settings",
+    labels: ["settings"],
+    href: (user) =>
+      user.role === ROLES.SUPER_ADMIN ? "/super-admin/account" : `/${roleRoot(user)}/settings`,
+    answer: () =>
+      "Settings holds the sign-in and account options for this user. Next: open Settings.",
+  },
+  {
+    id: "billing",
+    labels: ["billing & invoices", "billing", "invoices", "invoice"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/billing" : `/${roleRoot(user)}/payments`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Billing & invoices lists your payments and invoices. Next: open Billing & invoices."
+        : "Invoices are on Payments. Next: open Payments from the left menu.",
+  },
+  {
+    id: "resources",
+    labels: ["resources"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/resources" : `/${roleRoot(user)}/courses`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Resources holds the files and links for your courses. Next: open Resources."
+        : "Course files and links are stored on each course. Next: open Courses, then the course title.",
+  },
+  {
+    id: "planner",
+    labels: ["planner"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/planner" : `/${roleRoot(user)}/dashboard`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Planner is the student study plan. Next: open Planner."
+        : "Planner is a student page. Next: open Dashboard.",
+  },
+  {
+    id: "calendar",
+    labels: ["calendar"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/calendar" : `/${roleRoot(user)}/schedule`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Calendar shows the student lecture dates. Next: open Calendar."
+        : "Live lecture dates are on Schedule. Next: open Schedule.",
+  },
+  {
+    id: "performance-reports",
+    labels: ["performance reports", "performance report"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/performance-reports" : `/${roleRoot(user)}/dashboard`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Performance reports show the instructor notes after a lecture. Next: open Performance reports."
+        : "An instructor writes the performance report after the lecture. Next: open Dashboard.",
+  },
+  {
+    id: "ai-assistant",
+    labels: ["ai assistant", "ai learning assistant"],
+    href: (user) => (user.role === ROLES.STUDENT ? "/student/ai" : `/${roleRoot(user)}/dashboard`),
+    answer: () =>
+      "The AI Learning Assistant answers questions from this account and the platform records. Next: ask the question in the chat.",
+  },
+  {
+    id: "checkout",
+    labels: ["course checkout", "checkout"],
+    href: (user) =>
+      user.role === ROLES.STUDENT ? "/student/checkout" : `/${roleRoot(user)}/payments`,
+    answer: (user) =>
+      user.role === ROLES.STUDENT
+        ? "Course checkout is where a student pays for a course. Next: open Course checkout."
+        : "Student payments appear on Payments. Next: open Payments.",
+  },
 ];
+
+function nextStepAnswer(user: UserProfile) {
+  if (user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) {
+    const snap = getCgiDashboardSnapshot();
+    const pending = snap.pendingInstructorAssignments.filter((row) => liveEmail(row.email));
+    const first = snap.pendingFirstLectures.filter((row) => liveEmail(row.email));
+    const next = snap.readyForNextSubject.filter((row) => liveEmail(row.email));
+    if (pending.length) {
+      return [
+        `Next: assign an instructor for ${pending[0]!.name}.`,
+        "Open Assignment Engine, choose the ATPL subject and instructor, then press Assign.",
+      ].join("\n");
+    }
+    if (first.length) {
+      return [
+        `Next: confirm the first lecture for ${first[0]!.name}.`,
+        "Open the CGI Dashboard, then press Confirm requested time or Confirm a different time.",
+      ].join("\n");
+    }
+    if (next.length) {
+      return [
+        `Next: open the next subject for ${next[0]!.name}.`,
+        `The next subject is ${next[0]!.nextSubjectTitle ?? "the next official subject"}.`,
+        "Open the CGI Dashboard, choose the lecture date and time, then press Open next subject.",
+      ].join("\n");
+    }
+    return "No live ATPL queue is waiting. Next: open the CGI Dashboard to review the confirmed lectures.";
+  }
+
+  if (user.role === ROLES.SUPER_ADMIN || user.role === ROLES.ADMIN) {
+    const drafts = getCourseStats().draftCourses;
+    const snap = getCgiDashboardSnapshot();
+    const pending = snap.pendingInstructorAssignments.filter((row) => liveEmail(row.email)).length;
+    const lines = [];
+    if (user.role === ROLES.SUPER_ADMIN && drafts) {
+      lines.push(
+        `Draft courses on record: ${drafts}.`,
+        "Next: open Course publishing, set Status to Published, then press Save publishing.",
+      );
+    } else if (drafts) {
+      lines.push(
+        `Draft courses on record: ${drafts}.`,
+        "Next: open Courses and finish the draft. A Super Admin publishes it from Course publishing.",
+      );
+    }
+    if (pending) {
+      lines.push(
+        `Students waiting for an instructor: ${pending}.`,
+        "Next: open Assignment Engine and assign the ATPL instructor.",
+      );
+    }
+    if (!lines.length) {
+      lines.push(
+        "No draft course or instructor assignment is waiting.",
+        user.role === ROLES.SUPER_ADMIN
+          ? "Next: open Users to manage an account, or Dashboard to review the lecture queue."
+          : "Next: open Dashboard to review the lecture queue.",
+      );
+    }
+    return lines.join("\n");
+  }
+
+  if (user.role === ROLES.INSTRUCTOR) {
+    const today = new Date().toISOString().slice(0, 10);
+    const upcoming = getCalendarEventsForUser(user).filter((event) => event.date >= today);
+    if (!upcoming.length) {
+      return "No upcoming class is on your timetable. Next: open Schedule to review later sessions.";
+    }
+    const first = upcoming[0]!;
+    return [
+      `Next class: ${first.title} · ${first.date}${first.time ? ` ${first.time}` : ""}.`,
+      "Next: open Live Classes and press Join Zoom when the lecture starts.",
+    ].join("\n");
+  }
+
+  try {
+    const schedule = getStudentAtplPackageSchedule(user.id, user.email);
+    const lecture = describeActiveAtplLecture(schedule);
+    if (lecture) {
+      return [
+        `Next lecture: ${lecture}.`,
+        "Next: open Schedule and press Join Zoom when it starts.",
+      ].join("\n");
+    }
+    if (schedule.packageOwned) {
+      return "Your ATPL package is on record. Next: open Schedule for the current lecture.";
+    }
+  } catch {
+    /* fall through */
+  }
+  return "No ATPL package is on your record. Next: open the ATPL Course page and choose the package.";
+}
+
+function publishWho(user: UserProfile) {
+  if (user.role === ROLES.SUPER_ADMIN) {
+    return [
+      "A Super Admin publishes a course.",
+      "Next: open Course publishing, set Status to Published, then press Save publishing.",
+    ].join("\n");
+  }
+  return [
+    "A Super Admin publishes a course. This account cannot publish it.",
+    user.role === ROLES.ADMIN
+      ? "Next: open Courses, finish the draft, then ask a Super Admin to publish it."
+      : "Next: open Courses to see the courses already published.",
+  ].join("\n");
+}
 
 function namedCourseQuestion(query: string) {
   return /\b(instrumentation|altimeter|navigation|meteorology|helicopter|atpl-\d{3}|basics of aviation|air law)\b/i.test(
@@ -317,13 +657,40 @@ export function platformGlossary(user: UserProfile, query: string): GlossaryAnsw
     return pack("Class and course", `/${roleRoot(user)}/dashboard`, classVsCourse(user));
   }
 
-  if (!ASK.test(asked) && !/\brole\b|دور/i.test(asked)) return null;
+  if (DIFF.test(asked) && /admin/i.test(asked) && /super\s*admin/i.test(asked)) {
+    return pack(
+      "Admin and Super Admin",
+      user.role === ROLES.SUPER_ADMIN ? "/super-admin/users" : "/admin/dashboard",
+      [roleAnswer(user, "admin"), "", roleAnswer(user, "super_admin")].join("\n"),
+    );
+  }
+
+  if (NEXT.test(asked)) {
+    return pack("Next step", `/${roleRoot(user)}/dashboard`, nextStepAnswer(user));
+  }
+
+  if (WHO.test(asked) && /publish|نشر/i.test(asked)) {
+    return pack(
+      "Who publishes a course",
+      user.role === ROLES.SUPER_ADMIN
+        ? "/super-admin/courses/publishing"
+        : `/${roleRoot(user)}/courses`,
+      publishWho(user),
+    );
+  }
+
+  if (!ASK.test(asked) && !WHERE.test(asked) && !/\brole\b|دور/i.test(asked)) return null;
   if (namedCourseQuestion(asked) && !/publishing|assignment engine|left tab/i.test(asked)) {
     return null;
   }
 
+  const topic = topicFromQuery(asked);
   const role = roleFromQuery(asked);
-  if (role && (/\brole\b|دور|what is|what's|ما هو|ما هي/i.test(asked) || ASK.test(asked))) {
+  if (
+    !topic &&
+    role &&
+    (/\brole\b|دور|what is|what's|ما هو|ما هي/i.test(asked) || ASK.test(asked))
+  ) {
     const href =
       role === "super_admin"
         ? "/super-admin/users"
@@ -337,7 +704,6 @@ export function platformGlossary(user: UserProfile, query: string): GlossaryAnsw
     return pack("Role", href, roleAnswer(user, role));
   }
 
-  const topic = topicFromQuery(asked);
   if (!topic) return null;
 
   // "What is in the instrumentation course?" is a course record, not the Courses menu.
@@ -355,7 +721,7 @@ export function platformGlossary(user: UserProfile, query: string): GlossaryAnsw
     // "what is the instrumentation course" already returned via namedCourseQuestion.
     // "what is courses" or "what is the courses tab" continues.
     if (
-      !/\bwhat(?:'s| is| are) (?:a |the )?courses?\??$/i.test(asked.trim()) &&
+      !/\bwhat(?:'s| is| are) (?:a |the |my )?courses?\??$/i.test(asked.trim()) &&
       !/\b(tab|menu|page|left)\b/i.test(asked)
     ) {
       return null;

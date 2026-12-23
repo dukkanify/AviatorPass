@@ -116,7 +116,7 @@ export function platformGuide(user: UserProfile, query: string): PlatformGuide |
   if (!isGuideQuestion(query)) return null;
   const aboutRoles = /role|اختصاص|الأدوار|الادوار|five roles|each role/i.test(query);
   const aboutReschedule =
-    /reschedul|اعاد\p{L}*\s*جدول|إعادة\s*جدول|who (can|controls|reschedules)/iu.test(query);
+    /reschedul|اعاد\p{L}*\s*جدول|إعادة\s*جدول|who (?:can |controls )?reschedul/iu.test(query);
   const aboutAssign =
     /assign\w*(?:\s+\w+){0,3}\s+instructor|instructor assignment|assignment engine|تعيين\s*المدرب|تعيين\s*مدرب|اختيار\s*المدرب|who assigns/i.test(
       query,

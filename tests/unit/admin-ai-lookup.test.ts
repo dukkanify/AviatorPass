@@ -173,6 +173,53 @@ describe("admin AI records", () => {
     expect(arabic.answer).not.toMatch(/Not available/);
   });
 
+  it("answers the remaining left-menu pages and where to open publishing", () => {
+    const bookings = lookupAdminQuestion(superAdmin(), "what is Bookings?");
+    expect(bookings.answer).toMatch(/Bookings/);
+    expect(bookings.answer).not.toMatch(/Not available/);
+    const wallets = lookupAdminQuestion(superAdmin(), "what is Instructor Wallets?");
+    expect(wallets.answer).toMatch(/Instructor Wallets/);
+    expect(wallets.answer).not.toMatch(/Instructor role/);
+    const where = lookupAdminQuestion(superAdmin(), "where is Course publishing?");
+    expect(where.answer).toMatch(/Course publishing/);
+    expect(where.answer).not.toMatch(/No course on record/);
+    expect(where.results[0]?.href).toBe("/super-admin/courses/publishing");
+    const communities = lookupAdminQuestion(superAdmin(), "what is Communities?");
+    expect(communities.answer).toMatch(/Communities/);
+    expect(communities.answer).not.toMatch(/Not available/);
+    const settings = lookupAdminQuestion(superAdmin(), "what is Settings?");
+    expect(settings.answer).toMatch(/Settings holds/);
+    expect(settings.results[0]?.href).toBe("/super-admin/account");
+    const platform = lookupAdminQuestion(superAdmin(), "what is Platform Settings?");
+    expect(platform.answer).toMatch(/Platform Settings/);
+    expect(platform.results[0]?.href).toBe("/super-admin/settings");
+  });
+
+  it("tells a Super Admin how to publish a course and who can publish it", () => {
+    const steps = lookupAdminQuestion(superAdmin(), "how do I publish a course?");
+    expect(steps.answer).toMatch(/Save publishing/);
+    expect(steps.answer).not.toMatch(/There is no step/);
+    const who = lookupAdminQuestion(superAdmin(), "who can publish a course?");
+    expect(who.answer).toMatch(/Super Admin publishes/);
+    expect(who.answer).not.toMatch(/Reschedule/);
+  });
+
+  it("tells the signed-in account what to do next", () => {
+    const lookup = lookupAdminQuestion(superAdmin(), "what should I do next?");
+    expect(lookup.answer).toMatch(/Next:/);
+    expect(lookup.answer).not.toMatch(/Not available/);
+  });
+
+  it("answers student menu pages that are not course records", () => {
+    const courses = lookupAdminQuestion(student(), "what is My Courses?");
+    expect(courses.answer).toMatch(/Courses holds/);
+    expect(courses.answer).not.toMatch(/Not available/);
+    expect(courses.results[0]?.href).toBe("/student/courses");
+    const billing = lookupAdminQuestion(student(), "what is Billing & invoices?");
+    expect(billing.answer).toMatch(/Billing/);
+    expect(billing.results[0]?.href).toBe("/student/billing");
+  });
+
   it("still answers a stored lesson after the glossary", () => {
     const lookup = lookupCourseQuestion(student(), "what is an altimeter?");
     expect(lookup?.answer).toMatch(/altimeter/i);
