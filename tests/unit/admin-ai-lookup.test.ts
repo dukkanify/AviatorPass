@@ -45,7 +45,16 @@ describe("admin AI records", () => {
     expect(guide?.answer).toMatch(/Reschedule \+1 day/);
     expect(guide?.answer).toMatch(/Chief Ground Instructor/);
     expect(guide?.answer).toMatch(/Assignment Engine/);
+    expect(guide?.answer).toMatch(/Open Assignment Engine/);
     expect(guide?.answer).not.toMatch(/Students cannot/);
+    expect(guide?.results[0]?.href).toBe("/admin/assignment");
+  });
+
+  it("tells an admin how to open Assignment Engine", () => {
+    const lookup = lookupAdminQuestion(admin(), "how do I use Assignment Engine?");
+    expect(lookup.answer).toMatch(/admin menu/);
+    expect(lookup.answer).toMatch(/ATPL subject/);
+    expect(lookup.results[0]?.href).toBe("/admin/assignment");
   });
 
   it("tells a student they cannot reschedule or assign", () => {

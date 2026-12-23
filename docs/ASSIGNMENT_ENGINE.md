@@ -25,13 +25,15 @@ ATPL journey orchestration for instructor assign/reassign, availability, conflic
 
 ## Paths
 
-| Layer  | Path                                                         |
-| ------ | ------------------------------------------------------------ |
-| Types  | `types/assignment.ts`                                        |
-| Store  | `services/assignment/store.ts` (`.data/aep-assignment.json`) |
-| Engine | `services/assignment/engine.ts`                              |
-| API    | `/api/assignment`, `/api/assignment/process`                 |
-| CGI UI | `/cgi/assignment`                                            |
-| SQL    | `database/migrations/022_instructor_assignment_engine.sql`   |
+| Layer          | Path                                                         |
+| -------------- | ------------------------------------------------------------ |
+| Types          | `types/assignment.ts`                                        |
+| Store          | `services/assignment/store.ts` (`.data/aep-assignment.json`) |
+| Engine         | `services/assignment/engine.ts`                              |
+| API            | `/api/assignment`, `/api/assignment/process`                 |
+| CGI UI         | `/cgi/assignment`                                            |
+| Admin UI       | `/admin/assignment`                                          |
+| Super Admin UI | `/super-admin/assignment`                                    |
+| SQL            | `database/migrations/022_instructor_assignment_engine.sql`   |
 
 CGI “Change instructor” routes through `reassignInstructorEngine`.
