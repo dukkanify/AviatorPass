@@ -5,6 +5,7 @@
 
 import { DASHBOARD_NAV } from "@/constants/dashboard-nav";
 import { ROLES } from "@/constants/roles";
+import { STUDENT_LEARNING_NAV_ITEMS } from "@/constants/student-learning-nav";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
 import { getCourseStats } from "@/services/courses/course-service";
 import {
@@ -38,6 +39,9 @@ const NEXT =
 const WHO = /\bwho (?:can|publishes|publish)\b|من ينشر|مين ينشر/iu;
 
 const DIFF = /differen|فرق|الفرق بين/iu;
+
+const MENU =
+  /\b(?:each|every|all)\b[\s\S]{0,48}\b(?:menu|tabs?)\b|\bmenu tabs?\b|كل\s*(?:تبويب|عناصر القائمة)|اشرح[\s\S]{0,40}(?:كل\s*)?(?:القائمة|التبويبات)/iu;
 
 function liveEmail(email: string | null | undefined) {
   return Boolean(email) && !email!.trim().toLowerCase().endsWith(".test");
@@ -644,9 +648,51 @@ function topicFromQuery(query: string) {
 }
 
 function menuHref(user: UserProfile, topic: Topic) {
-  const nav = DASHBOARD_NAV[user.role] ?? [];
+  const nav = menuItems(user);
   const hit = nav.find((item) => topic.labels.some((label) => item.label.toLowerCase() === label));
   return hit?.href ?? topic.href(user);
+}
+
+function menuItems(user: UserProfile) {
+  if (user.role === ROLES.STUDENT) return STUDENT_LEARNING_NAV_ITEMS;
+  return DASHBOARD_NAV[user.role] ?? [];
+}
+
+function purposeForMenuItem(user: UserProfile, label: string) {
+  if (/browse/i.test(label)) {
+    return "Browse all courses opens the public catalogue so a student can buy another programme.";
+  }
+  const q = label.toLowerCase();
+  const ranked = [...TOPICS].sort(
+    (a, b) =>
+      Math.max(...b.labels.map((item) => item.length)) -
+      Math.max(...a.labels.map((item) => item.length)),
+  );
+  for (const topic of ranked) {
+    if (topic.labels.some((item) => q === item || q.includes(item))) {
+      return topic.answer(user).split("\n")[0] ?? `${label} is on the left menu.`;
+    }
+  }
+  return `${label} is a left-menu page on this account.`;
+}
+
+function menuOverview(user: UserProfile) {
+  const items = menuItems(user);
+  const role =
+    user.role === ROLES.SUPER_ADMIN
+      ? "Super Admin"
+      : user.role === ROLES.ADMIN
+        ? "Admin"
+        : user.role === ROLES.CHIEF_GROUND_INSTRUCTOR
+          ? "Chief Ground Instructor"
+          : user.role === ROLES.INSTRUCTOR
+            ? "Instructor"
+            : "Student";
+  return [
+    `These are the left-menu tabs on this ${role} account.`,
+    ...items.map((item) => `${item.label}: ${purposeForMenuItem(user, item.label)}`),
+    "Next: ask about one tab by name, such as Course publishing.",
+  ].join("\n");
 }
 
 export function platformGlossary(user: UserProfile, query: string): GlossaryAnswer | null {
@@ -677,6 +723,10 @@ export function platformGlossary(user: UserProfile, query: string): GlossaryAnsw
         : `/${roleRoot(user)}/courses`,
       publishWho(user),
     );
+  }
+
+  if (MENU.test(asked) && !topicFromQuery(asked)) {
+    return pack("Left menu", `/${roleRoot(user)}/dashboard`, menuOverview(user));
   }
 
   if (!ASK.test(asked) && !WHERE.test(asked) && !/\brole\b|دور/i.test(asked)) return null;
