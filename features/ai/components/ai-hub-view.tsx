@@ -151,9 +151,7 @@ function AiHubView({ roleLabel, mode }: AiHubViewProps) {
                 : "Answers use platform records. If a record is missing, the assistant says it is not on record."}
             </p>
           </div>
-          <Badge variant="secondary" className="capitalize">
-            {mode} mode
-          </Badge>
+          <Badge variant="secondary">{roleLabel}</Badge>
         </CardContent>
       </Card>
 

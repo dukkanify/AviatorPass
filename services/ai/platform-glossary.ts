@@ -496,7 +496,13 @@ const TOPICS: Topic[] = [
   {
     id: "ai-assistant",
     labels: ["ai assistant", "ai learning assistant"],
-    href: (user) => (user.role === ROLES.STUDENT ? "/student/ai" : `/${roleRoot(user)}/dashboard`),
+    href: (user) => {
+      if (user.role === ROLES.STUDENT) return "/student/ai";
+      if (user.role === ROLES.INSTRUCTOR) return "/instructor/ai";
+      if (user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) return "/cgi/ai";
+      if (user.role === ROLES.ADMIN) return "/admin/ai";
+      return "/super-admin/ai";
+    },
     answer: () =>
       "The AI Learning Assistant answers questions from this account and the platform records. Next: ask the question in the chat.",
   },

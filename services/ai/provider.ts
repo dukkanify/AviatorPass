@@ -274,7 +274,7 @@ export function generateAssistantReply(input: {
       ].join("\n");
     default:
       return [
-        `I’m your ${persona} AI learning assistant for AviatorPass.`,
+        `I’m your ${context.roleLabel} AI learning assistant for AviatorPass.`,
         grounded,
         ``,
         `I answer from your enrollments, progress, and schedule records. I do not invent official exam rules or lesson text that is not on the platform.`,
