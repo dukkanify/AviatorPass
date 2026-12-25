@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  assignmentNextStep,
+  assignmentStatusLabel,
+  assignmentWorkloadLabel,
   cleanEventTitle,
   eventTypeLabel,
   formatEventWhen,
@@ -38,5 +41,19 @@ describe("assignment request display", () => {
     expect(eventTypeLabel("live_class")).toBe("Live class");
     expect(cleanEventTitle("Zoom Classroom UAT · 12:43 GST")).toBe("Zoom Classroom UAT");
     expect(formatEventWhen("2026-10-30T16:41:48.000Z")).toMatch(/\d{2}\/\d{2}\/2026/);
+  });
+
+  it("names the real lecture status and the next action", () => {
+    expect(assignmentStatusLabel("scheduling_required")).toBe("Needs a time");
+    expect(assignmentStatusLabel("queued")).toBe("Waiting for a slot");
+    expect(assignmentStatusLabel("unable_to_schedule")).toBe("Could not schedule");
+    expect(assignmentWorkloadLabel({ schedulingRequired: 16, waitingQueue: 20, unable: 0 })).toBe(
+      "16 need a time · 20 waiting for a slot",
+    );
+    const next = assignmentNextStep({ schedulingRequired: 16, waitingQueue: 20, unable: 0 });
+    expect(next.label).toBe("Set lecture times");
+    expect(next.detail).toMatch(/16 lectures already have an instructor/);
+    expect(next.detail).not.toMatch(/blocked|conflict/i);
+    expect(next.href).toBe("#recent-requests");
   });
 });

@@ -25,6 +25,9 @@ import {
 } from "@/components/ui/select";
 import { DateTimePicker } from "@/components/ui/date-time-picker";
 import {
+  assignmentNextStep,
+  assignmentStatusLabel,
+  assignmentWorkloadLabel,
   cleanEventTitle,
   eventDayKey,
   eventTypeLabel,
@@ -82,6 +85,11 @@ type Snapshot = {
     instructorId: string;
     status: string;
     preferredStartsAt: string | null;
+    lessonTitle?: string | null;
+    courseCode?: string | null;
+    courseTitle?: string | null;
+    instructorName?: string | null;
+    studentName?: string | null;
   }>;
 };
 
@@ -143,14 +151,13 @@ function StatusBadge({ status }: { status: string }) {
     <Badge
       variant="outline"
       className={cn(
-        "capitalize",
         tone === "action" && "border-accent/50 bg-accent/15 font-medium text-foreground",
         tone === "ok" &&
           "border-emerald-600/40 bg-emerald-500/15 font-medium text-emerald-900 dark:text-emerald-200",
         tone === "warn" && "border-destructive/40 bg-destructive/15 font-medium text-destructive",
       )}
     >
-      {status.replaceAll("_", " ")}
+      {assignmentStatusLabel(status)}
     </Badge>
   );
 }
@@ -221,8 +228,8 @@ function RecentRequestsBoard({
       <div className="flex flex-wrap gap-2">
         {(
           [
-            { id: "needs_action", label: "Needs action", count: needsCount },
-            { id: "queued", label: "Queued", count: queuedCount },
+            { id: "needs_action", label: "Need a time or a retry", count: needsCount },
+            { id: "queued", label: "Waiting for a slot", count: queuedCount },
             { id: "all", label: "All", count: sorted.length },
           ] as const
         ).map((item) => (
@@ -250,10 +257,10 @@ function RecentRequestsBoard({
         <EmptyState
           message={
             filter === "needs_action"
-              ? "No conflicts or blocked requests right now."
+              ? "No lecture needs a time or a retry right now."
               : filter === "queued"
-                ? "No queued requests."
-                : "No requests yet."
+                ? "No lecture is waiting for a slot."
+                : "No assignment requests yet."
           }
         />
       ) : (
@@ -615,25 +622,8 @@ export function AssignmentEngineView({
 
   const actionNeeded =
     data.counts.schedulingRequired + data.counts.waitingQueue + data.counts.unable;
-
-  const nextStep =
-    data.counts.schedulingRequired > 0 || data.counts.unable > 0
-      ? {
-          href: "#recent-requests",
-          label: "Fix blocked requests",
-          detail: "Open Needs action, read the conflict, then Fix in assign or Retry schedule.",
-        }
-      : data.counts.waitingQueue > 0
-        ? {
-            href: "#waiting-queue",
-            label: "Process waiting queue",
-            detail: "Retry queued lectures until instructors have open slots.",
-          }
-        : {
-            href: "#assign-action",
-            label: "Assign an instructor",
-            detail: "Pick subject + instructor, then Assign, Reassign, or Schedule + Zoom.",
-          };
+  const nextStep = assignmentNextStep(data.counts);
+  const workloadLabel = assignmentWorkloadLabel(data.counts);
 
   async function refresh() {
     setData(await assignFetch<Snapshot>("?view=dashboard"));
@@ -681,7 +671,8 @@ export function AssignmentEngineView({
                 How to work this page
               </p>
               <p className="text-sm text-muted-foreground">
-                Follow the four steps in order. The gold border marks your next action.
+                Start with the highlighted step. The number on a step is the live count of lectures
+                in that list.
               </p>
             </div>
             <div
@@ -697,11 +688,7 @@ export function AssignmentEngineView({
               ) : (
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
               )}
-              {actionNeeded > 0
-                ? actionNeeded === 1
-                  ? "1 item waiting"
-                  : `${actionNeeded} items waiting`
-                : "Queue clear"}
+              {actionNeeded > 0 ? workloadLabel : "Nothing waiting"}
             </div>
           </div>
 
@@ -711,27 +698,27 @@ export function AssignmentEngineView({
                 step: 1,
                 href: "#assign-action",
                 title: "Assign instructor",
-                body: "Choose subject + instructor, then Assign or Reassign.",
+                body: "Choose the subject and instructor, then Assign or Reassign.",
               },
               {
                 step: 2,
                 href: "#waiting-queue",
-                title: "Clear waiting queue",
-                body: "Process queue when slots free up.",
+                title: "Waiting queue",
+                body: "Lectures waiting for a free instructor slot.",
                 count: data.counts.waitingQueue,
               },
               {
                 step: 3,
                 href: "#recent-requests",
-                title: "Fix blocked requests",
-                body: "Resolve conflicts and retry schedule.",
+                title: "Set lecture times",
+                body: "Instructor is assigned. Set or retry the lecture time.",
                 count: data.counts.schedulingRequired + data.counts.unable,
               },
               {
                 step: 4,
                 href: "#instructor-calendar",
                 title: "Check calendar",
-                body: "Confirm availability before Schedule + Zoom.",
+                body: "See free hours before you schedule.",
               },
             ].map((item) => (
               <li key={item.step}>
@@ -768,14 +755,10 @@ export function AssignmentEngineView({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Scheduling required"
-          value={data.counts.schedulingRequired}
-          icon={Hourglass}
-        />
+        <StatCard label="Needs a time" value={data.counts.schedulingRequired} icon={Hourglass} />
         <StatCard label="Waiting queue" value={data.counts.waitingQueue} icon={Users} />
         <StatCard label="Scheduled" value={data.counts.scheduled} icon={CheckCircle2} />
-        <StatCard label="Unable to schedule" value={data.counts.unable} icon={AlertTriangle} />
+        <StatCard label="Could not schedule" value={data.counts.unable} icon={AlertTriangle} />
       </div>
 
       {error ? (
@@ -903,7 +886,7 @@ export function AssignmentEngineView({
           id="waiting-queue"
           step={2}
           title="Waiting queue"
-          hint="Students or lectures waiting for an open instructor slot. Process queue retries scheduling automatically."
+          hint="These lectures are waiting because the instructor had no free slot. Process queue tries to book them again."
           count={data.queue.length}
           tone={data.queue.length ? "action" : "ok"}
           defaultOpen={data.queue.length > 0}
@@ -930,13 +913,16 @@ export function AssignmentEngineView({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="font-medium">
-                        {instructorNameById.get(q.instructorId) ?? "Instructor"}
+                        {q.courseCode && q.courseTitle
+                          ? `${q.courseCode} · ${q.courseTitle}`
+                          : q.lessonTitle || "Lecture"}
                       </p>
                       <p className="text-muted-foreground">
-                        Request {q.assignmentRequestId.slice(0, 8)}
+                        {q.instructorName || instructorNameById.get(q.instructorId) || "Instructor"}
+                        {q.studentName ? ` · Student ${q.studentName}` : ""}
                         {q.preferredStartsAt
-                          ? ` · preferred ${new Date(q.preferredStartsAt).toLocaleString()}`
-                          : ""}
+                          ? ` · Preferred ${new Date(q.preferredStartsAt).toLocaleString()}`
+                          : " · No preferred time stored"}
                       </p>
                     </div>
                     <StatusBadge status={q.status} />
@@ -950,8 +936,8 @@ export function AssignmentEngineView({
         <Panel
           id="recent-requests"
           step={3}
-          title="Recent assignment requests"
-          hint="Blocked and queued requests first. Use Fix in assign to load the form, or Retry schedule after clearing calendar conflicts."
+          title="Lectures that need a time"
+          hint="Needs a time means the instructor is assigned and the lecture has no time yet. Waiting for a slot means no free hour was found. Could not schedule means the retries ran out. Use Fix in assign to load the form, or Retry schedule."
           count={data.recentRequests.filter(needsAttention).length}
           tone={data.counts.unable > 0 || data.counts.schedulingRequired > 0 ? "warn" : "neutral"}
           defaultOpen={
@@ -998,7 +984,7 @@ export function AssignmentEngineView({
           id="instructor-calendar"
           step={4}
           title="Instructor calendar"
-          hint="Availability windows and live sessions for the selected instructor. Use this before Assign / Schedule to avoid conflicts."
+          hint="Free hours and booked sessions for the selected instructor. Check this before Assign or Schedule + Zoom."
           tone="neutral"
           defaultOpen={Boolean(calendar?.events.length)}
         >
