@@ -4,6 +4,81 @@ export function kindLabel(kind: string): string {
   return "Assign";
 }
 
+export function assignmentStatusLabel(status: string): string {
+  const value = status.toLowerCase();
+  if (value === "scheduling_required") return "Needs a time";
+  if (value === "queued" || value === "waiting" || value === "processing")
+    return "Waiting for a slot";
+  if (value === "scheduled" || value === "fulfilled") return "Scheduled";
+  if (value === "unable_to_schedule" || value === "failed") return "Could not schedule";
+  if (value === "cancelled") return "Cancelled";
+  return status.replaceAll("_", " ");
+}
+
+export function assignmentNextStep(counts: {
+  schedulingRequired: number;
+  waitingQueue: number;
+  unable: number;
+}): { href: string; label: string; detail: string } {
+  if (counts.unable > 0) {
+    const n = counts.unable;
+    return {
+      href: "#recent-requests",
+      label: "Review lectures that could not be scheduled",
+      detail: `${n} ${n === 1 ? "lecture" : "lectures"} could not be scheduled. Open the list, read the reason, then Retry schedule or choose another instructor.`,
+    };
+  }
+  if (counts.schedulingRequired > 0) {
+    const n = counts.schedulingRequired;
+    return {
+      href: "#recent-requests",
+      label: "Set lecture times",
+      detail: `${n} ${n === 1 ? "lecture already has" : "lectures already have"} an instructor and still ${n === 1 ? "needs" : "need"} a time. Open the list and Retry schedule, or set a preferred time in Assign.`,
+    };
+  }
+  if (counts.waitingQueue > 0) {
+    const n = counts.waitingQueue;
+    return {
+      href: "#waiting-queue",
+      label: "Process the waiting queue",
+      detail: `${n} ${n === 1 ? "lecture is" : "lectures are"} waiting for a free instructor slot. Open Waiting queue and press Process queue.`,
+    };
+  }
+  return {
+    href: "#assign-action",
+    label: "Assign an instructor",
+    detail: "Choose the subject and instructor, then Assign, Reassign, or Schedule + Zoom.",
+  };
+}
+
+export function assignmentWorkloadLabel(counts: {
+  schedulingRequired: number;
+  waitingQueue: number;
+  unable: number;
+}): string {
+  const parts: string[] = [];
+  if (counts.unable > 0) {
+    parts.push(
+      counts.unable === 1 ? "1 could not be scheduled" : `${counts.unable} could not be scheduled`,
+    );
+  }
+  if (counts.schedulingRequired > 0) {
+    parts.push(
+      counts.schedulingRequired === 1
+        ? "1 needs a time"
+        : `${counts.schedulingRequired} need a time`,
+    );
+  }
+  if (counts.waitingQueue > 0) {
+    parts.push(
+      counts.waitingQueue === 1
+        ? "1 waiting for a slot"
+        : `${counts.waitingQueue} waiting for a slot`,
+    );
+  }
+  return parts.length ? parts.join(" · ") : "Nothing waiting";
+}
+
 /** Drop raw ids / placeholder titles so operators see a readable name. */
 export function cleanConflictLabel(label: string): string {
   const trimmed = label.trim();

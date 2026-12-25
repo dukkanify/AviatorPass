@@ -1349,6 +1349,28 @@ export function getAssignmentEngineSnapshot() {
     const student = request.studentId ? findUserById(request.studentId) : null;
     return !isFixtureAccount(student?.email);
   });
+  const requestById = new Map(requests.map((request) => [request.id, request]));
+  const queue = listWaitingQueue().flatMap((item) => {
+    const request = requestById.get(item.assignmentRequestId);
+    if (!request || request.status !== "queued") return [];
+    const course = getCourseById(request.courseId);
+    const instructor = findUserById(request.instructorId);
+    const student = request.studentId ? findUserById(request.studentId) : null;
+    return [
+      {
+        ...item,
+        lessonTitle: request.lessonTitle,
+        courseCode: course?.code ?? null,
+        courseTitle: course?.title ?? null,
+        instructorName: displayName(instructor),
+        studentName: student ? displayName(student) : null,
+      },
+    ];
+  });
+  const openRequests = requests.filter((request) => isOpenAssignmentStatus(request.status));
+  const recentClosed = requests
+    .filter((request) => !isOpenAssignmentStatus(request.status))
+    .slice(0, 20);
   return {
     settings: readAssignmentDb().settings,
     counts: {
@@ -1358,7 +1380,7 @@ export function getAssignmentEngineSnapshot() {
       queued: requests.filter((r) => r.status === "queued").length,
       scheduled: requests.filter((r) => r.status === "scheduled").length,
       unable: requests.filter((r) => r.status === "unable_to_schedule").length,
-      waitingQueue: listWaitingQueue().length,
+      waitingQueue: queue.length,
     },
     instructors: instructors.map((u) => ({
       id: u.id,
@@ -1370,7 +1392,7 @@ export function getAssignmentEngineSnapshot() {
           r.instructorId === u.id && (r.status === "scheduling_required" || r.status === "queued"),
       ).length,
     })),
-    recentRequests: requests.slice(0, 40).map((request) => {
+    recentRequests: [...openRequests, ...recentClosed].map((request) => {
       const course = getCourseById(request.courseId);
       const instructor = findUserById(request.instructorId);
       const student = request.studentId ? findUserById(request.studentId) : null;
@@ -1378,17 +1400,11 @@ export function getAssignmentEngineSnapshot() {
         ...request,
         courseCode: course?.code ?? null,
         courseTitle: course?.title ?? null,
-        instructorName:
-          [instructor?.firstName, instructor?.lastName].filter(Boolean).join(" ").trim() ||
-          instructor?.email ||
-          null,
-        studentName:
-          [student?.firstName, student?.lastName].filter(Boolean).join(" ").trim() ||
-          student?.email ||
-          null,
+        instructorName: instructor ? displayName(instructor) : null,
+        studentName: student ? displayName(student) : null,
       };
     }),
-    queue: listWaitingQueue(),
+    queue,
     atplCourses: readCoursesDb()
       .courses.filter((c) => !c.deletedAt && /^ATPL-/i.test(c.code))
       .map((c) => ({
