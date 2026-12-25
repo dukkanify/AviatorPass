@@ -18,11 +18,7 @@ import { ACCOUNT_STATUS } from "@/constants/account-status";
 import { getCourseStats, getFastCourseStats } from "@/services/courses/course-service";
 import { listStoredCourseSummaries } from "@/lib/data/lms-course-detail-store";
 import { ensureCoursesSeeded } from "@/services/courses/seed";
-import {
-  countEnrollmentsByCourse,
-  listEnrollmentsForStudent,
-  readCoursesDb,
-} from "@/services/courses/store";
+import { listEnrollmentsForStudent, readCoursesDb } from "@/services/courses/store";
 import { getClassStats, getPlatformClassCounts } from "@/services/classes/class-service";
 import { listBlogPosts } from "@/services/communication/blog-service";
 import { listModerationLogs } from "@/services/communication/moderation-service";
@@ -36,6 +32,7 @@ import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
 import { getOverallProgress } from "@/services/learning/progress-service";
 import { getFinanceDashboard } from "@/services/payments/report-service";
 import { listOrdersByStatus } from "@/lib/data/lms-payment-ledger-store";
+import { minorToMajor } from "@/services/payments/money";
 import { listInstructorStudents } from "@/services/courses/instructor-students";
 import { getCgiDashboardSnapshot } from "@/services/cgi/journey-service";
 import {
@@ -150,9 +147,13 @@ export function getSuperAdminDashboardPayload() {
     activity: getRecentActivityFeed(),
     charts: {
       growth: listStudentGrowthMonths(),
-      revenue: finance.monthlyGrowth.length
+      revenue: (finance.monthlyGrowth.length
         ? finance.monthlyGrowth
-        : [{ name: "Now", value: finance.monthlyRevenue }],
+        : [{ name: "Now", value: finance.monthlyRevenue }]
+      ).map((point) => ({
+        name: point.name,
+        value: minorToMajor(point.value, finance.currency),
+      })),
       enrollments: getEnrollmentSeries(),
       attendance: getAttendanceSeries(),
     },
@@ -218,7 +219,19 @@ function courseCodeById(): Map<string, string> {
 
 export function getEnrollmentSeries(): SeriesPoint[] {
   const byId = courseCodeById();
-  const counts = countEnrollmentsByCourse();
+  const live = new Set(
+    listStoredUsersByRole(ROLES.STUDENT)
+      .filter((user) => !user.email.trim().toLowerCase().endsWith(".test"))
+      .map((user) => user.id),
+  );
+  const tallies = new Map<string, number>();
+  for (const studentId of live) {
+    for (const enrollment of listEnrollmentsForStudent(studentId)) {
+      if (!["approved", "completed", "pending"].includes(enrollment.status)) continue;
+      tallies.set(enrollment.courseId, (tallies.get(enrollment.courseId) ?? 0) + 1);
+    }
+  }
+  const counts = [...tallies.entries()].map(([courseId, count]) => ({ courseId, count }));
   const top = counts
     .map((row) => ({
       name: byId.get(row.courseId) ?? row.courseId,

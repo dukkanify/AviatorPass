@@ -43,5 +43,6 @@ describe("live admin counts", () => {
     expect(series.length).toBeGreaterThan(0);
     expect(series.every((point) => point.name !== "course")).toBe(true);
     expect(series.some((point) => /ATPL|PPL|BASICS|CPL/.test(point.name))).toBe(true);
+    expect(series.every((point) => point.value <= countLiveUsersByRole(ROLES.STUDENT))).toBe(true);
   });
 });
