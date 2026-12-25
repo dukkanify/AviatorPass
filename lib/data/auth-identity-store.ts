@@ -282,6 +282,41 @@ export function countUsersByRole(role: string): number {
   return (ensureUserIndex().byRole.get(role) ?? []).length;
 }
 
+function isFixtureEmail(email: string | null | undefined): boolean {
+  return (email ?? "").trim().toLowerCase().endsWith(".test");
+}
+
+/** Role count that matches the control-panel lists: fixture `.test` accounts stay out. */
+export function countLiveUsersByRole(role: string): number {
+  if (!role) return 0;
+  if (sqlEnabled()) {
+    ensureSqlTables();
+    const rows = neonSql<{ n: number | string }>(
+      `SELECT COUNT(*)::int AS n FROM ${USER_TABLE}
+       WHERE role = $1 AND lower(email) NOT LIKE '%.test'`,
+      [role],
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
+  return (ensureUserIndex().byRole.get(role) ?? []).filter((user) => !isFixtureEmail(user.email))
+    .length;
+}
+
+export function countLiveUsersByStatus(status: string): number {
+  if (!status) return 0;
+  if (sqlEnabled()) {
+    ensureSqlTables();
+    const rows = neonSql<{ n: number | string }>(
+      `SELECT COUNT(*)::int AS n FROM ${USER_TABLE}
+       WHERE coalesce(payload->>'status', '') = $1 AND lower(email) NOT LIKE '%.test'`,
+      [status],
+    );
+    return Number(rows[0]?.n ?? 0);
+  }
+  return readUserRows().filter((user) => user.status === status && !isFixtureEmail(user.email))
+    .length;
+}
+
 export function countUsersByStatus(status: string): number {
   if (!status) return 0;
   if (sqlEnabled()) {
@@ -313,7 +348,7 @@ export function listStudentGrowthMonths(): Array<{ name: string; value: number }
     const rows = neonSql<{ name: string; n: number | string }>(
       `SELECT left(coalesce(payload->>'createdAt', ''), 7) AS name, COUNT(*)::int AS n
        FROM ${USER_TABLE}
-       WHERE role = $1
+       WHERE role = $1 AND lower(email) NOT LIKE '%.test'
        GROUP BY 1
        ORDER BY 1`,
       ["student"],
@@ -327,7 +362,7 @@ export function listStudentGrowthMonths(): Array<{ name: string; value: number }
       });
     return series.length ? series : [{ name: "Now", value: 0 }];
   }
-  const students = listUsersByRole("student");
+  const students = listUsersByRole("student").filter((user) => !isFixtureEmail(user.email));
   const map = new Map<string, number>();
   for (const user of students) {
     const key = user.createdAt.slice(0, 7);

@@ -535,12 +535,27 @@ function countLiveApprovedStudents(): number {
   return total;
 }
 
+function catalogCountsFromDatabase() {
+  ensureCoursesSeeded();
+  const byStatus: Record<string, number> = {};
+  let total = 0;
+  for (const course of readCoursesDb().courses) {
+    if (course.deletedAt || isPublicCatalogFixture(course)) continue;
+    total += 1;
+    const status = course.status || "unknown";
+    byStatus[status] = (byStatus[status] ?? 0) + 1;
+  }
+  return { total, byStatus };
+}
+
 /** Dashboard counts — status and code only, never the full syllabus payloads. */
 export function getFastCourseStats(): Pick<
   CourseStats,
   "totalCourses" | "publishedCourses" | "draftCourses" | "activeStudents" | "totalEnrollments"
 > {
-  const counts = liveCatalogCounts();
+  const indexed = liveCatalogCounts();
+  // The syllabus index can be empty while the catalog still has the live courses.
+  const counts = indexed.total > 0 ? indexed : catalogCountsFromDatabase();
   return {
     totalCourses: counts.total,
     publishedCourses: counts.byStatus.published ?? 0,

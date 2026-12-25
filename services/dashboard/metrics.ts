@@ -5,8 +5,8 @@
 import { ensureDemoUsersSeeded } from "@/services/auth/demo-users";
 import {
   countActiveSessions,
-  countUsersByRole,
-  countUsersByStatus,
+  countLiveUsersByRole,
+  countLiveUsersByStatus,
   listAllUsers,
   listUsersByRole as listStoredUsersByRole,
   listStudentGrowthMonths,
@@ -35,6 +35,7 @@ import { listWallets } from "@/services/payments/wallet-service";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
 import { getOverallProgress } from "@/services/learning/progress-service";
 import { getFinanceDashboard } from "@/services/payments/report-service";
+import { listOrdersByStatus } from "@/lib/data/lms-payment-ledger-store";
 import { listInstructorStudents } from "@/services/courses/instructor-students";
 import { getCgiDashboardSnapshot } from "@/services/cgi/journey-service";
 import {
@@ -52,6 +53,35 @@ function emptyFinance() {
     pendingPayments: 0,
     monthlyGrowth: [] as Array<{ name: string; value: number }>,
     revenueByInstructor: [] as Array<{ available: number }>,
+    currency: "KWD",
+  };
+}
+
+function isLiveEmail(email: string | null | undefined): boolean {
+  const value = (email ?? "").trim().toLowerCase();
+  return Boolean(value) && !value.endsWith(".test");
+}
+
+/** Super Admin money cards follow live student orders, in minor units. */
+function liveFinanceDashboard() {
+  const finance = getFinanceDashboard();
+  const paid = listOrdersByStatus("paid").filter((order) => isLiveEmail(order.studentEmail));
+  const monthlyMap = new Map<string, number>();
+  for (const order of paid) {
+    const key = (order.paidAt ?? order.createdAt).slice(0, 7);
+    monthlyMap.set(key, (monthlyMap.get(key) ?? 0) + order.totalAmount);
+  }
+  const monthlyGrowth = [...monthlyMap.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([name, value]) => ({ name, value }));
+  const pendingPayments =
+    listOrdersByStatus("pending").filter((order) => isLiveEmail(order.studentEmail)).length +
+    listOrdersByStatus("failed").filter((order) => isLiveEmail(order.studentEmail)).length;
+  return {
+    ...finance,
+    monthlyRevenue: monthlyGrowth.at(-1)?.value ?? 0,
+    monthlyGrowth,
+    pendingPayments,
   };
 }
 
@@ -59,9 +89,9 @@ function buildPlatformOverview(
   finance:
     ReturnType<typeof getFinanceDashboard> | ReturnType<typeof emptyFinance> = emptyFinance(),
 ) {
-  const students = countUsersByRole(ROLES.STUDENT);
-  const instructors = countUsersByRole(ROLES.INSTRUCTOR);
-  const admins = countUsersByRole(ROLES.ADMIN) + countUsersByRole(ROLES.SUPER_ADMIN);
+  const students = countLiveUsersByRole(ROLES.STUDENT);
+  const instructors = countLiveUsersByRole(ROLES.INSTRUCTOR);
+  const admins = countLiveUsersByRole(ROLES.ADMIN) + countLiveUsersByRole(ROLES.SUPER_ADMIN);
   const courseStats = getFastCourseStats();
   const classCounts = getPlatformClassCounts();
   const growth =
@@ -93,7 +123,8 @@ function buildPlatformOverview(
     ),
     pendingPayments: finance.pendingPayments,
     platformGrowth: growth,
-    pendingApprovals: countUsersByStatus(ACCOUNT_STATUS.PENDING),
+    pendingApprovals: countLiveUsersByStatus(ACCOUNT_STATUS.PENDING),
+    currency: "currency" in finance ? finance.currency : "KWD",
     communityReports: 0,
     blogActivity: 0,
     liveClasses: 0,
@@ -106,11 +137,11 @@ export function getPlatformOverviewCounts() {
 }
 
 export function getPlatformOverview() {
-  return buildPlatformOverview(getFinanceDashboard());
+  return buildPlatformOverview(liveFinanceDashboard());
 }
 
 export function getSuperAdminDashboardPayload() {
-  const finance = getFinanceDashboard();
+  const finance = liveFinanceDashboard();
   const journey = atplControlRoomCounts();
   return {
     journey,
@@ -172,13 +203,25 @@ export function getRevenueSeries(): SeriesPoint[] {
  * Lightweight enrollment chart for role dashboards.
  * Avoids buildExecutiveAnalytics() — that path seeds every module and can take minutes.
  */
+function courseCodeById(): Map<string, string> {
+  const byId = new Map<string, string>();
+  for (const course of listStoredCourseSummaries()) {
+    if (course.code) byId.set(course.id, course.code);
+  }
+  if (byId.size > 0) return byId;
+  for (const course of readCoursesDb().courses) {
+    if (course.deletedAt || !course.code) continue;
+    byId.set(course.id, course.code);
+  }
+  return byId;
+}
+
 export function getEnrollmentSeries(): SeriesPoint[] {
-  const details = listStoredCourseSummaries();
-  const byId = new Map(details.map((course) => [course.id, course]));
+  const byId = courseCodeById();
   const counts = countEnrollmentsByCourse();
   const top = counts
     .map((row) => ({
-      name: byId.get(row.courseId)?.code ?? row.courseId.slice(0, 6),
+      name: byId.get(row.courseId) ?? row.courseId,
       value: row.count,
     }))
     .sort((a, b) => b.value - a.value)
@@ -187,7 +230,7 @@ export function getEnrollmentSeries(): SeriesPoint[] {
 
   const buckets = { PPL: 0, CPL: 0, ATPL: 0 };
   for (const row of counts) {
-    const code = byId.get(row.courseId)?.code ?? "";
+    const code = byId.get(row.courseId) ?? "";
     if (code.startsWith("ATPL")) buckets.ATPL += row.count;
     else if (code.startsWith("CPL")) buckets.CPL += row.count;
     else if (code.startsWith("PPL")) buckets.PPL += row.count;
@@ -303,8 +346,11 @@ export function listUsersByRole(
     .slice()
     // Newest accounts first so fresh registrations appear at the top of the control panel.
     .sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
-  const pageSize = Math.min(200, Math.max(1, options?.pageSize ?? users.length));
-  const page = Math.max(1, options?.page ?? 1);
+  // Control-panel lists omit pageSize and need every matching account.
+  // A silent cap of 200 hid older real students behind newer `.test` fixtures.
+  if (!options?.pageSize) return users.map(toUserProfile);
+  const pageSize = Math.min(200, Math.max(1, options.pageSize));
+  const page = Math.max(1, options.page ?? 1);
   const start = (page - 1) * pageSize;
   return users.slice(start, start + pageSize).map(toUserProfile);
 }

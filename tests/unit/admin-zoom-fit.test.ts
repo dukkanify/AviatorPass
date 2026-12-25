@@ -61,7 +61,7 @@ describe("super admin password and wrapped classroom", () => {
       metrics.indexOf("export function getGrowthSeries"),
     );
     expect(overview).toMatch(/getFastCourseStats\(/);
-    expect(overview).toMatch(/countUsersByRole\(/);
+    expect(overview).toMatch(/countLiveUsersByRole\(/);
     expect(overview).not.toMatch(/listAllUsers\(/);
     expect(overview).not.toMatch(/readClassesDb\(/);
     expect(overview).not.toMatch(/getCourseStats\(/);

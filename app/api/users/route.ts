@@ -27,8 +27,9 @@ export async function GET(request: Request) {
     const users = listUsersByRole(role ?? undefined, pageSize ? { page, pageSize } : undefined);
 
     // Admins cannot see super_admins in lists unless they are super admin
-    const filtered =
+    const visible =
       user.role === ROLES.SUPER_ADMIN ? users : users.filter((u) => u.role !== ROLES.SUPER_ADMIN);
+    const filtered = visible.filter((row) => !row.email.trim().toLowerCase().endsWith(".test"));
 
     return NextResponse.json({
       success: true,

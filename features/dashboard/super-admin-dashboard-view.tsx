@@ -29,7 +29,7 @@ import {
   type ActivityItem,
   type CalendarEvent,
 } from "@/components/dashboard";
-import { formatCurrency } from "@/utils/format";
+import { formatMinor } from "@/services/payments/money";
 
 const EMPTY_JOURNEY = {
   pendingInstructor: 0,
@@ -46,6 +46,7 @@ const EMPTY_OVERVIEW = {
   instructorWalletBalance: 0,
   pendingPayments: 0,
   platformGrowth: 0,
+  currency: "KWD",
 };
 
 function SuperAdminDashboardView() {
@@ -134,7 +135,7 @@ function SuperAdminDashboardView() {
           hint="Paid students waiting for TKI 1"
         />
         <StatCard
-          label="Scheduling Required"
+          label="Needs a new time"
           value={journey.schedulingRequired}
           icon={GraduationCap}
           hint="Instructor could not book the next lecture"
@@ -162,7 +163,7 @@ function SuperAdminDashboardView() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Monthly revenue"
-          value={formatCurrency(overview.monthlyRevenue)}
+          value={formatMinor(overview.monthlyRevenue, overview.currency)}
           icon={DollarSign}
           hint={
             overview.platformGrowth
@@ -172,7 +173,7 @@ function SuperAdminDashboardView() {
         />
         <StatCard
           label="Instructor wallets"
-          value={formatCurrency(overview.instructorWalletBalance)}
+          value={formatMinor(overview.instructorWalletBalance, overview.currency)}
           icon={Wallet}
         />
         <StatCard

@@ -766,7 +766,7 @@ export function CgiConsoleView({ initial }: { initial: Snapshot }) {
         <QueueSection
           id="queue-scheduling"
           step={4}
-          title="Scheduling Required"
+          title="Needs a new time"
           hint="The instructor could not agree the next lecture time. Assign another instructor below. Super Admin sees the same queue."
           count={schedulingRequired.length}
           tone={schedulingRequired.length ? "action" : "ok"}

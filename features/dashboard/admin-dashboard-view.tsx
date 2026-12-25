@@ -85,7 +85,7 @@ function AdminDashboardView({
             href="/admin/students"
           />
           <StatCard
-            label="Scheduling Required"
+            label="Needs a new time"
             value={journey.schedulingRequired}
             icon={GraduationCap}
             hint="Instructor could not book the next lecture"
