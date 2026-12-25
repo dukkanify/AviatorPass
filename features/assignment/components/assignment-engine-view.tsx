@@ -755,14 +755,10 @@ export function AssignmentEngineView({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Scheduling required"
-          value={data.counts.schedulingRequired}
-          icon={Hourglass}
-        />
+        <StatCard label="Needs a time" value={data.counts.schedulingRequired} icon={Hourglass} />
         <StatCard label="Waiting queue" value={data.counts.waitingQueue} icon={Users} />
         <StatCard label="Scheduled" value={data.counts.scheduled} icon={CheckCircle2} />
-        <StatCard label="Unable to schedule" value={data.counts.unable} icon={AlertTriangle} />
+        <StatCard label="Could not schedule" value={data.counts.unable} icon={AlertTriangle} />
       </div>
 
       {error ? (
