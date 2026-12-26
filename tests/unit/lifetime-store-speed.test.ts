@@ -188,7 +188,7 @@ describe("lifetime store speed contracts", () => {
     expect(src("services/courses/instructor-students.ts")).toMatch(/listEnrollmentsForCourse\(/);
     expect(src("services/courses/course-service.ts")).toMatch(/countEnrollments\(/);
     expect(src("services/courses/course-service.ts")).toMatch(/listDistinctStudentIds\(/);
-    expect(src("services/dashboard/metrics.ts")).toMatch(/countEnrollmentsByCourse\(/);
+    expect(src("services/dashboard/metrics.ts")).toMatch(/listEnrollmentsForStudent\(/);
     expect(src("services/analytics/aggregator.ts")).toMatch(/countEnrollmentsByCourse\(/);
     expect(src("services/analytics/aggregator.ts")).not.toMatch(/readCoursesDb\(\)\.enrollments/);
     expect(src("services/cgi/journey-service.ts")).toMatch(/rebindEnrollmentsStudent\(/);

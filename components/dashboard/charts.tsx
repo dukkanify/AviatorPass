@@ -120,7 +120,7 @@ export function LineTrendChart({
       <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
         <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
-        <YAxis tickLine={false} axisLine={false} fontSize={12} width={36} />
+        <YAxis tickLine={false} axisLine={false} fontSize={12} width={56} />
         <Tooltip />
         <Legend />
         {keys.map((key, i) => (
@@ -143,8 +143,17 @@ export function BarsChart({ data }: { data: SeriesPoint[] }) {
     <ResponsiveContainer width="100%" height="100%" minHeight={288}>
       <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-        <XAxis dataKey="name" tickLine={false} axisLine={false} fontSize={12} />
-        <YAxis tickLine={false} axisLine={false} fontSize={12} width={36} />
+        <XAxis
+          dataKey="name"
+          tickLine={false}
+          axisLine={false}
+          fontSize={11}
+          interval={0}
+          angle={-30}
+          textAnchor="end"
+          height={56}
+        />
+        <YAxis tickLine={false} axisLine={false} fontSize={12} width={42} />
         <Tooltip />
         <Bar dataKey="value" fill={CHART_COLORS[0]} radius={[6, 6, 0, 0]} />
       </BarChart>
