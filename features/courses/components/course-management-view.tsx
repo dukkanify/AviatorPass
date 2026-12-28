@@ -67,7 +67,6 @@ import { EasyProgrammePrices } from "@/features/courses/components/easy-programm
 import { CourseStatsWidgets } from "@/features/courses/components/course-stats-widgets";
 import { formatRelative } from "@/utils/format";
 import { cn } from "@/lib/utils";
-import { formatMinor } from "@/services/payments/money";
 import type { CourseCategory, CourseListItem, CourseStats } from "@/types/courses";
 
 const statusClass: Record<string, string> = {
@@ -284,12 +283,6 @@ function CourseManagementView({
       cell: (row) => row.counts.activeEnrollments,
     },
     {
-      id: "revenue",
-      header: "Revenue",
-      cell: (row) =>
-        formatMinor((row.priceAmount ?? 0) * row.counts.activeEnrollments, row.currency || "AED"),
-    },
-    {
       id: "status",
       header: "Status",
       sortable: true,
@@ -367,7 +360,11 @@ function CourseManagementView({
     <div className="space-y-6">
       <PageHeader
         title="Courses"
-        description="Add a course, set its price, then publish it so students see it on the website."
+        description={
+          canManagePublishing
+            ? "Add a course, then publish it so students see it on the website. Package prices are in the cards on this page."
+            : "Add a course, then publish it so students see it on the website."
+        }
         breadcrumbs={[{ label: roleLabel }, { label: "Courses" }]}
         actions={
           <div className="flex flex-wrap gap-2">
@@ -407,8 +404,9 @@ function CourseManagementView({
             <div>
               <CardTitle className="text-base">Catalog</CardTitle>
               <CardDescription>
-                Package prices are edited in the price cards on this page. Use Add course for a new
-                title.
+                {canManagePublishing
+                  ? "Package prices are edited in the cards above and below this list. Use Add course for a new title."
+                  : "Use Add course for a new title."}
               </CardDescription>
             </div>
             <div className="flex gap-2">

@@ -126,5 +126,7 @@ describe("easy course prices", () => {
     expect(source).not.toContain("Price (click to edit)");
     expect(source).not.toContain("Bulk price");
     expect(source).not.toContain("InlineCoursePrice");
+    expect(source).not.toContain('header: "Revenue"');
+    expect(source).not.toContain("set its price");
   });
 });
