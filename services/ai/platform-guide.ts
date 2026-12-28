@@ -4,7 +4,7 @@
  */
 
 import { howToGuide } from "@/services/ai/how-to";
-import { platformGlossary } from "@/services/ai/platform-glossary";
+import { platformGlossary, platformPageAnswer } from "@/services/ai/platform-glossary";
 import { describeActiveAtplLecture } from "@/constants/atpl-complete-package";
 import { ROLES } from "@/constants/roles";
 import { getCalendarEventsForUser } from "@/services/classes/calendar-service";
@@ -113,6 +113,8 @@ export function platformGuide(user: UserProfile, query: string): PlatformGuide |
   if (steps) return steps;
   const glossary = platformGlossary(user, query);
   if (glossary) return glossary;
+  const page = platformPageAnswer(user, query);
+  if (page) return page;
   if (!isGuideQuestion(query)) return null;
   const aboutRoles = /role|اختصاص|الأدوار|الادوار|five roles|each role/i.test(query);
   const aboutReschedule =

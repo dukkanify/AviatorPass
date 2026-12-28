@@ -27,7 +27,7 @@ export function answerInquiry(user: UserProfile, query: string): string | null {
     "Not available.",
     `Nothing on record for “${asked}”.`,
     user.role === ROLES.STUDENT
-      ? "I can answer from your courses, your schedule, and a lesson that is stored."
-      : "I can answer from courses, classes, students, instructors, invoices, refunds, and support tickets.",
+      ? "I can answer from your courses, your schedule, the pages on this account, and a lesson that is stored."
+      : "I can answer from the left-menu pages, the steps for this account, and courses, classes, students, instructors, invoices, refunds, and support tickets.",
   ].join("\n");
 }

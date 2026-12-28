@@ -197,11 +197,19 @@ const TOPICS: Topic[] = [
     answer: (user) =>
       user.role === ROLES.STUDENT
         ? "Courses holds the programmes on this account. Next: open My Courses to continue a lesson."
-        : [
-            "Courses is the catalogue of programmes. A course holds the modules, lessons, price, and primary instructor.",
-            "A published course is the one students can see.",
-            "Next: open Courses, then open the course title.",
-          ].join("\n"),
+        : user.role === ROLES.SUPER_ADMIN
+          ? [
+              "Courses is the catalogue of programmes. A course holds the modules, lessons, and primary instructor.",
+              "Package prices are on the cards on this page: Basics & PPL package prices, and ATPL package prices.",
+              "A published course is the one students can see.",
+              "Next: open Courses. To change a checkout price, edit the package card and save.",
+            ].join("\n")
+          : [
+              "Courses is the catalogue of programmes. A course holds the modules, lessons, and primary instructor.",
+              "A published course is the one students can see.",
+              "Package prices are saved by a Super Admin on Courses.",
+              "Next: open Courses, then open the course title.",
+            ].join("\n"),
   },
   {
     id: "classes",
@@ -278,7 +286,7 @@ const TOPICS: Topic[] = [
   },
   {
     id: "site-copy",
-    labels: ["site copy"],
+    labels: ["site copy", "website text"],
     href: () => "/super-admin/site-copy",
     answer: () =>
       "Site copy is where a Super Admin edits the public website text. Next: open Site copy.",
@@ -317,10 +325,12 @@ const TOPICS: Topic[] = [
   },
   {
     id: "email",
-    labels: ["email automation"],
+    labels: ["email automation", "manual dispatch"],
     href: (user) => `/${roleRoot(user)}/email`,
-    answer: () =>
-      "Email automation sends the platform emails for enrollment, lectures, and payments. Next: open Email automation.",
+    answer: (user) =>
+      user.role === ROLES.ADMIN || user.role === ROLES.SUPER_ADMIN
+        ? "Email automation sends the platform emails for enrollment, lectures, and payments. Manual dispatch on the same page sends a branded test email. Next: open Email automation."
+        : "Email automation and Manual dispatch are on the admin and Super Admin accounts. This account does not open that page.",
   },
   {
     id: "wallets",
@@ -784,5 +794,46 @@ export function platformGlossary(user: UserProfile, query: string): GlossaryAnsw
     }
   }
 
+  return pack(topic.labels[0] ?? topic.id, menuHref(user, topic), topic.answer(user));
+}
+
+const PAGE_ASK =
+  /\bwhere (?:can|do|should) i\b|\bwhere do i\b|فين|اين اقدر|أين أقدر|اين اجد|أين أجد/iu;
+
+const RECORD_ASK =
+  /how many|unpaid|open support|pending|list |show me|instrumentation|altimeter|navigation|meteorology|helicopter|atpl-\d{3}/i;
+
+/** Bare page names and "where can I open …" questions. Record lookups stay on the record path. */
+export function platformPageAnswer(user: UserProfile, query: string): GlossaryAnswer | null {
+  const asked = query.trim();
+  if (!asked || RECORD_ASK.test(asked) || namedCourseQuestion(asked)) return null;
+  const topic = topicFromQuery(asked);
+  if (!topic) return null;
+  const bare = asked
+    .replace(/[?!.]+$/g, "")
+    .trim()
+    .toLowerCase();
+  const exact = topic.labels.some((label) => bare === label || bare === `the ${label}`);
+  if (!exact && !PAGE_ASK.test(asked)) return null;
+  if ((topic.id === "courses" || topic.id === "classes") && !exact) return null;
+  if (
+    (topic.id === "email" || topic.id === "site-copy" || topic.id === "settings") &&
+    user.role !== ROLES.ADMIN &&
+    user.role !== ROLES.SUPER_ADMIN &&
+    topic.id !== "settings"
+  ) {
+    return pack(
+      topic.labels[0] ?? topic.id,
+      `/${roleRoot(user)}/dashboard`,
+      `${topic.labels[0]} is on the admin and Super Admin accounts. This account does not open that page.`,
+    );
+  }
+  if (topic.id === "site-copy" && user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Site copy",
+      `/${roleRoot(user)}/dashboard`,
+      "Site copy is a Super Admin page for the public website text. This account cannot edit it.",
+    );
+  }
   return pack(topic.labels[0] ?? topic.id, menuHref(user, topic), topic.answer(user));
 }
