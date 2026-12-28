@@ -13,6 +13,7 @@ type AtplSubjectPublicPageProps = {
   subject: AtplLandingSubjectPublic;
   enrollHref: string;
   priceLabel: string | null;
+  salesOpen?: boolean;
   siblings: AtplLandingSubjectPublic[];
 };
 
@@ -20,6 +21,7 @@ function AtplSubjectPublicPage({
   subject,
   enrollHref,
   priceLabel,
+  salesOpen = true,
   siblings,
 }: AtplSubjectPublicPageProps) {
   return (
@@ -34,12 +36,18 @@ function AtplSubjectPublicPage({
                 `${subject.title} is included in the ${ATPL_COMPLETE_PACKAGE_NAME}.`}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button size="lg" variant="accent" asChild>
-                <Link href={enrollHref}>
-                  {ACTION_LABELS.chooseThisPackage}
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              {salesOpen ? (
+                <Button size="lg" variant="accent" asChild>
+                  <Link href={enrollHref}>
+                    {ACTION_LABELS.chooseThisPackage}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              ) : (
+                <p className="text-sm font-medium text-white">
+                  ATPL enrollment is closed. New ATPL packages are not available for purchase.
+                </p>
+              )}
               <Button size="lg" variant="outline" className="border-white/30 text-white" asChild>
                 <Link href={routes.atpl}>All 13 subjects</Link>
               </Button>

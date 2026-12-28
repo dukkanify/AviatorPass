@@ -53,7 +53,9 @@ describe("ATPL sales switch", () => {
     const marketing = getAtplProgramMarketing();
     expect(marketing.enrollHref).toBe("/atpl");
     expect(marketing.enrollHref).not.toContain("/checkout");
+    expect(marketing.priceLabel).toBeTruthy();
     expect(getAtplPackageTierMarketing().every((pkg) => pkg.enrollHref === "/atpl")).toBe(true);
+    expect(getAtplPackageTierMarketing().every((pkg) => Boolean(pkg.priceLabel))).toBe(true);
 
     expect(() => quoteGuestCheckout(undefined, "KW")).toThrow(
       /not available for purchase right now/,

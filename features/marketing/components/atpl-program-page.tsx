@@ -353,7 +353,9 @@ function AtplProgramPageContent({
                     ))}
                   </ul>
                   <div className="atpl-package-card-footer">
-                    <p className="atpl-package-card-price">{pkg.priceLabel ?? "Stripe Checkout"}</p>
+                    <p className="atpl-package-card-price">
+                      {pkg.priceLabel ?? (salesOpen ? "Stripe Checkout" : "Enrollment is closed")}
+                    </p>
                     {salesOpen ? (
                       <EnrolButton
                         enrollHref={pkg.enrollHref}
@@ -371,7 +373,9 @@ function AtplProgramPageContent({
             })}
           </div>
           <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-            {PRICING.note}
+            {salesOpen
+              ? PRICING.note
+              : "ATPL enrollment is closed. New ATPL packages are not available for purchase."}
           </p>
 
           <div className="mx-auto mt-16 max-w-3xl" aria-labelledby="before-enrol-heading">

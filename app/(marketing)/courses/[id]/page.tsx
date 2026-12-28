@@ -10,6 +10,7 @@ import { resolveAtplSubjectRef } from "@/lib/marketing/resolve-atpl-subject";
 import { programmePageForCourse } from "@/lib/marketing/programme-packages";
 import { getPublicListedCourseByRef } from "@/services/courses/course-service";
 import { listAtplPackageReviewSubjects } from "@/services/marketing/atpl-package-review";
+import { isAtplSalesOpen } from "@/services/courses/atpl-sales";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -40,6 +41,7 @@ export default async function PublicCourseOrSubjectPage({ params }: PageProps) {
         subject={subject}
         enrollHref={enrollHref}
         priceLabel={priceLabel}
+        salesOpen={isAtplSalesOpen()}
         siblings={listAtplPackageReviewSubjects()}
       />
     );

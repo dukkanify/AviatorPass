@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 
 import { requireAuth, requirePermission } from "@/services/auth/guards";
@@ -106,6 +107,7 @@ export async function POST(request: Request) {
       }
       const atplSalesOpen = await setAtplSalesOpen(body.open, actor.id);
       revalidateMarketingPaths(["/", "/atpl", "/online-courses", "/courses"]);
+      revalidatePath("/courses/[id]", "page");
       return NextResponse.json({
         success: true,
         data: { atplSalesOpen },

@@ -43,11 +43,13 @@ export function getAtplProgramMarketing(country?: string | null): AtplProgramMar
     const product =
       listProducts({ activeOnly: true }).find((p) => p.metadata?.sku === ATPL_PACKAGE_SKU_FULL) ??
       null;
-    if (product && isAtplSalesOpen()) {
+    if (product) {
       const priced = resolveCountryPrice(product, resolved);
       return {
         landingHref: routes.atpl,
-        enrollHref: checkoutEnrollHref(product.id, priced.country),
+        enrollHref: isAtplSalesOpen()
+          ? checkoutEnrollHref(product.id, priced.country)
+          : routes.atpl,
         priceLabel: formatMinor(priced.amount, priced.currency),
         country: priced.country,
       };
@@ -72,9 +74,7 @@ export function getAtplPackageTierMarketing(country?: string | null): AtplPackag
     const products = listProducts({ activeOnly: true });
     const salesOpen = isAtplSalesOpen();
     return ATPL_PACKAGE_TIERS.map((tier) => {
-      const product = salesOpen
-        ? products.find((row) => row.metadata?.sku === tier.sku)
-        : undefined;
+      const product = products.find((row) => row.metadata?.sku === tier.sku);
       if (!product) {
         return {
           sku: tier.sku,
@@ -95,7 +95,7 @@ export function getAtplPackageTierMarketing(country?: string | null): AtplPackag
         subjectLabel: tier.subjectLabel,
         cta: tier.cta,
         featured: tier.featured,
-        enrollHref: checkoutEnrollHref(product.id, priced.country),
+        enrollHref: salesOpen ? checkoutEnrollHref(product.id, priced.country) : routes.atpl,
         priceLabel: formatMinor(priced.amount, priced.currency),
       };
     });
