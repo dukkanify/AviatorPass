@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { suggestCourseCode } from "@/features/courses/lib/course-studio";
@@ -111,5 +114,19 @@ describe("easy course prices", () => {
       admin,
       original as Parameters<typeof updateProgrammePackagePrices>[1],
     );
+  });
+
+  it("keeps package price cards and removes the single-currency catalog price editor", () => {
+    const source = readFileSync(
+      path.join(process.cwd(), "features/courses/components/course-management-view.tsx"),
+      "utf8",
+    );
+    expect(source).toContain("<EasyProgrammePrices />");
+    expect(source).toContain("<EasyAtplPrices />");
+    expect(source).not.toContain("Price (click to edit)");
+    expect(source).not.toContain("Bulk price");
+    expect(source).not.toContain("InlineCoursePrice");
+    expect(source).not.toContain('header: "Revenue"');
+    expect(source).not.toContain("set its price");
   });
 });
