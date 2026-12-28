@@ -158,7 +158,14 @@ function Header({ atplSalesOpen = true }: { atplSalesOpen?: boolean }) {
           >
             <Link href={routes.login}>Log in</Link>
           </Button>
-          {atplEnrolClosed ? null : (
+          {atplEnrolClosed ? (
+            <p className="rounded-xl border border-accent/50 bg-accent/15 px-3 py-2 text-right text-[11px] font-semibold uppercase tracking-[0.14em] text-accent">
+              Closed
+              <span className="mt-0.5 block text-[10px] tracking-[0.16em] text-white/80">
+                Coming soon
+              </span>
+            </p>
+          ) : (
             <Button
               variant="accent"
               className="hero-cta-primary h-10 rounded-xl px-4 shadow-[0_12px_28px_-16px_rgba(204,160,76,0.85)]"
@@ -272,7 +279,12 @@ function Header({ atplSalesOpen = true }: { atplSalesOpen?: boolean }) {
               >
                 <Link href={routes.login}>Log in</Link>
               </Button>
-              {atplEnrolClosed ? null : (
+              {atplEnrolClosed ? (
+                <p className="rounded-xl border border-accent/50 bg-accent/15 px-3 py-3 text-center text-sm font-semibold text-accent">
+                  ATPL Course is closed
+                  <span className="mt-1 block text-xs font-medium text-white/80">Coming soon</span>
+                </p>
+              ) : (
                 <Button variant="accent" className="hero-cta-primary h-11" asChild>
                   <Link href={enrolHref}>
                     {enrolLabel}

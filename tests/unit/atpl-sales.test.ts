@@ -3,6 +3,11 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ensureDemoUsersSeeded } from "@/services/auth/demo-users";
 import { findUserByEmail, toUserProfile } from "@/services/auth/store";
 import { isAtplSalesOpen, setAtplSalesOpen } from "@/services/courses/atpl-sales";
+import {
+  ATPL_SALES_CLOSED_BODY,
+  ATPL_SALES_CLOSED_SOON,
+  ATPL_SALES_CLOSED_TITLE,
+} from "@/lib/marketing/atpl-sales-closed-copy";
 import { platformGuide } from "@/services/ai/platform-guide";
 import {
   getAtplPackageTierMarketing,
@@ -85,10 +90,17 @@ describe("ATPL sales switch", () => {
     ).rejects.toThrow(/not available for purchase right now/);
   });
 
+  it("uses a clear closed and coming soon notice", () => {
+    expect(ATPL_SALES_CLOSED_TITLE).toBe("ATPL Course is closed");
+    expect(ATPL_SALES_CLOSED_SOON).toBe("Coming soon");
+    expect(ATPL_SALES_CLOSED_BODY).toMatch(/already enrolled keep their access/);
+  });
+
   it("tells a Super Admin how to stop ATPL sales", () => {
     const guide = platformGuide(superAdmin(), "how do I stop ATPL?");
     expect(guide?.answer).toMatch(/Open Courses/);
     expect(guide?.answer).toMatch(/Save ATPL sales/);
+    expect(guide?.answer).toMatch(/closed and coming soon/);
     expect(guide?.answer).toMatch(/keep their access/);
     expect(guide?.results[0]?.href).toBe("/super-admin/courses");
 
