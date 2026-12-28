@@ -329,7 +329,19 @@ function GuestCheckoutView() {
             Checkout was cancelled. You can try again.
           </p>
         ) : null}
-        {loadError ? <p className="mt-3 text-sm text-destructive">{loadError}</p> : null}
+        {loadError ? (
+          <div className="mt-3 space-y-2">
+            <p className="text-sm text-destructive">{loadError}</p>
+            {/not available for purchase/i.test(loadError) ? (
+              <Link
+                href={routes.atpl}
+                className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+              >
+                Back to the ATPL Course
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <form

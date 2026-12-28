@@ -16,6 +16,7 @@ import {
 } from "@/services/payments/currency-detection";
 import { formatMinor } from "@/services/payments/money";
 import { ensureAtplPackageAndRegionalRules } from "@/services/payments/seed";
+import { isAtplSalesOpen } from "@/services/courses/atpl-sales";
 
 export type AtplProgramMarketing = {
   landingHref: string;
@@ -42,7 +43,7 @@ export function getAtplProgramMarketing(country?: string | null): AtplProgramMar
     const product =
       listProducts({ activeOnly: true }).find((p) => p.metadata?.sku === ATPL_PACKAGE_SKU_FULL) ??
       null;
-    if (product) {
+    if (product && isAtplSalesOpen()) {
       const priced = resolveCountryPrice(product, resolved);
       return {
         landingHref: routes.atpl,
@@ -56,7 +57,9 @@ export function getAtplProgramMarketing(country?: string | null): AtplProgramMar
   }
   return {
     landingHref: routes.atpl,
-    enrollHref: `${routes.checkout}?country=${encodeURIComponent(resolved.toUpperCase())}`,
+    enrollHref: isAtplSalesOpen()
+      ? `${routes.checkout}?country=${encodeURIComponent(resolved.toUpperCase())}`
+      : routes.atpl,
     priceLabel: null,
     country: resolved.toUpperCase(),
   };
@@ -67,8 +70,11 @@ export function getAtplPackageTierMarketing(country?: string | null): AtplPackag
   try {
     ensureAtplPackageAndRegionalRules();
     const products = listProducts({ activeOnly: true });
+    const salesOpen = isAtplSalesOpen();
     return ATPL_PACKAGE_TIERS.map((tier) => {
-      const product = products.find((row) => row.metadata?.sku === tier.sku);
+      const product = salesOpen
+        ? products.find((row) => row.metadata?.sku === tier.sku)
+        : undefined;
       if (!product) {
         return {
           sku: tier.sku,

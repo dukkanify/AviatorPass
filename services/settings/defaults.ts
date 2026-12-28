@@ -182,6 +182,7 @@ export const DEFAULT_PLATFORM_SETTINGS: PlatformSettings = {
   },
   courses: {
     publicDeliveryFilter: "all",
+    atplSalesOpen: true,
   },
   updatedAt: new Date(0).toISOString(),
   updatedBy: null,

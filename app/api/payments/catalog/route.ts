@@ -6,6 +6,7 @@ import { ensureCustomerJourneyProducts } from "@/services/journeys/customer-jour
 import { ensurePaymentsSeeded } from "@/services/payments/seed";
 import type { AtplPackageSku } from "@/constants/atpl-complete-package";
 import { revalidateMarketingPaths } from "@/lib/marketing/revalidate-marketing";
+import { isAtplSalesOpen, setAtplSalesOpen } from "@/services/courses/atpl-sales";
 import {
   createCoupon,
   getPaymentSettings,
@@ -38,6 +39,14 @@ export async function GET(request: Request) {
     if (view === "coupons") {
       await requirePermission(PERMISSIONS.FINANCE_REPORTS);
       return NextResponse.json({ success: true, data: listCoupons(), error: null });
+    }
+    if (view === "atpl_sales") {
+      await requirePermission(PERMISSIONS.SYSTEM_SETTINGS);
+      return NextResponse.json({
+        success: true,
+        data: { atplSalesOpen: isAtplSalesOpen() },
+        error: null,
+      });
     }
     if (view === "atpl_prices") {
       await requirePermission(PERMISSIONS.SYSTEM_PAYMENTS);
@@ -87,6 +96,23 @@ export async function POST(request: Request) {
     const user = await requirePermission(PERMISSIONS.SYSTEM_PAYMENTS);
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
 
+    if (body?.action === "atpl_sales") {
+      const actor = await requirePermission(PERMISSIONS.SYSTEM_SETTINGS);
+      if (typeof body.open !== "boolean") {
+        return NextResponse.json(
+          { success: false, data: null, error: "Choose whether ATPL sales are open" },
+          { status: 400 },
+        );
+      }
+      const atplSalesOpen = await setAtplSalesOpen(body.open, actor.id);
+      revalidateMarketingPaths(["/", "/atpl", "/online-courses", "/courses"]);
+      return NextResponse.json({
+        success: true,
+        data: { atplSalesOpen },
+        error: null,
+      });
+    }
+
     if (body?.action === "atpl_prices") {
       const tiersInput =
         (body.tiers as Partial<Record<AtplPackageSku, Record<string, number>>> | undefined) ??
@@ -107,8 +133,7 @@ export async function POST(request: Request) {
       const saved = updateProgrammePackagePrices(
         user,
         (body.packages as
-          | Partial<Record<ProgrammePackagePriceSku, Record<string, number>>>
-          | undefined) ?? {},
+          Partial<Record<ProgrammePackagePriceSku, Record<string, number>>> | undefined) ?? {},
       );
       revalidateMarketingPaths([
         "/",

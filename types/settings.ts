@@ -223,6 +223,8 @@ export interface FeatureFlags {
 export interface CourseCatalogSettings {
   /** Public catalog shows all, recorded only, or live only */
   publicDeliveryFilter: "all" | "recorded" | "live";
+  /** When false, new ATPL package purchases are closed. Enrolled students keep access. */
+  atplSalesOpen: boolean;
 }
 
 export interface PlatformSettings {

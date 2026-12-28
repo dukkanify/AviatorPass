@@ -28,6 +28,8 @@ const EMAIL = /email automation|manual dispatch|manual email|dispatch email|بر
 const SITE_COPY = /site copy|website text|public (?:page )?text|homepage text|نص الموقع/iu;
 const LOGO = /\blogo\b|branding|شعار/iu;
 const HIDE = /\bhide\b|اخفاء|إخفاء/iu;
+const STOP_SALES = /\b(stop|close|pause|reopen|open)\b|اوقف|أوقف|إيقاف|ايقاف|وقف|أغلق|اغلق|افتح/iu;
+const ATPL_PROGRAM = /\batpl\b|برنامج\s*atpl/iu;
 const REFUND = /refund|استرداد|استرجاع/iu;
 const JOIN = /\bjoin\b|انضم|ادخل المحاضرة|أدخل/iu;
 const RESCHEDULE = /reschedul|إعادة\s*جدول|اعادة\s*جدول|اعاد\p{L}*\s*جدول/iu;
@@ -487,6 +489,29 @@ function logoSteps(user: UserProfile): HowToGuide {
   );
 }
 
+function stopAtplSteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Stop ATPL sales",
+      "/super-admin/courses",
+      "Only a Super Admin can stop new ATPL sales. Open Courses, turn off ATPL sales open, and press Save ATPL sales. Students already enrolled keep their access.",
+    );
+  }
+  return pack(
+    "Stop ATPL sales",
+    "/super-admin/courses",
+    [
+      "Stop new ATPL purchases from Courses.",
+      "1. Open Courses.",
+      "2. In ATPL sales, turn off ATPL sales open.",
+      "3. Press Save ATPL sales.",
+      "The public ATPL page then shows that enrollment is closed, and checkout refuses new ATPL purchases.",
+      "Students already enrolled keep their access.",
+      "To sell ATPL again, turn ATPL sales open back on and press Save ATPL sales.",
+    ].join("\n"),
+  );
+}
+
 function hideCourseSteps(user: UserProfile): HowToGuide {
   if (user.role !== ROLES.SUPER_ADMIN) {
     return pack(
@@ -674,6 +699,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
   if (SITE_COPY.test(query)) return siteCopySteps(user);
   if (LOGO.test(query)) return logoSteps(user);
   if (REFUND.test(query)) return refundSteps(user);
+  if (STOP_SALES.test(query) && ATPL_PROGRAM.test(query)) return stopAtplSteps(user);
   if (HIDE.test(query) && COURSE.test(query)) return hideCourseSteps(user);
   if (ASSIGN_COURSE.test(query) && (COURSE.test(query) || /instructor|مدرب/iu.test(query))) {
     return assignCourseSteps(user, query);
@@ -695,7 +721,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
     [
       "Not available.",
       `There is no step for “${asked}”.`,
-      "Steps on record: change package prices, add a course, publish or hide a course, assign a course instructor, use Assignment Engine, schedule or join a class, add a user or instructor, save a lesson video URL, send a manual email, edit site copy, change the logo, review a refund, and book a mock exam.",
+      "Steps on record: change package prices, stop ATPL sales, add a course, publish or hide a course, assign a course instructor, use Assignment Engine, schedule or join a class, add a user or instructor, save a lesson video URL, send a manual email, edit site copy, change the logo, review a refund, and book a mock exam.",
     ].join("\n"),
   );
 }

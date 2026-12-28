@@ -14,6 +14,7 @@ import {
   sendStudentAtplPurchaseEmail,
 } from "@/services/email/instructor-assignment-ops-email";
 import { assertCanCheckout, assertOwnOrder, PaymentError } from "@/services/payments/access";
+import { isAtplPackageSku, isAtplSalesOpen } from "@/services/courses/atpl-sales";
 import { getProduct, validateCoupon } from "@/services/payments/catalog-service";
 import { resolveCountryPrice } from "@/services/payments/country-pricing";
 import { getPaymentGateway } from "@/services/payments/gateway";
@@ -142,6 +143,9 @@ export async function createCheckoutOrder(input: {
 
   const product = getProduct(input.productId);
   if (!product || !product.active) throw new PaymentError("Product not available", 404);
+  if (isAtplPackageSku(product.metadata?.sku) && !isAtplSalesOpen()) {
+    throw new PaymentError("The ATPL Course is not available for purchase right now", 404);
+  }
 
   const idempotencyKey = input.idempotencyKey?.trim() || generateToken(16);
   const existing = getOrderByIdempotencyKey(idempotencyKey);
