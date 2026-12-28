@@ -213,7 +213,7 @@ function AtplProgramPageContent({
             {salesOpen ? (
               <EnrolButton enrollHref={enrollHref} className="hero-cta-primary px-10" />
             ) : (
-              <AtplSalesClosedNotice tone="light" />
+              <AtplSalesClosedNotice />
             )}
           </div>
         </div>
@@ -364,9 +364,9 @@ function AtplProgramPageContent({
                         className="atpl-package-card-cta hero-cta-primary"
                       />
                     ) : (
-                      <p className="text-sm font-semibold text-[var(--landing-ink-soft)]">
+                      <p className="rounded-xl border-2 border-red-300 bg-[#b91c1c] px-3 py-2 text-center text-sm font-bold text-white">
                         {ATPL_SALES_CLOSED_TITLE}
-                        <span className="mt-0.5 block text-xs font-medium text-accent">
+                        <span className="mt-0.5 block text-xs font-semibold uppercase tracking-[0.12em] text-red-100">
                           {ATPL_SALES_CLOSED_SOON}
                         </span>
                       </p>
@@ -376,7 +376,13 @@ function AtplProgramPageContent({
               );
             })}
           </div>
-          <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
+          <p
+            className={
+              salesOpen
+                ? "mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground"
+                : "mx-auto mt-8 max-w-2xl text-center text-sm font-bold leading-relaxed text-red-700"
+            }
+          >
             {salesOpen ? PRICING.note : `${ATPL_SALES_CLOSED_TITLE}. ${ATPL_SALES_CLOSED_SOON}.`}
           </p>
 
@@ -405,10 +411,22 @@ function AtplProgramPageContent({
 
       <section className="atpl-section atpl-section-final" id="enrol">
         <div className="container-app text-center">
-          <h2 className="atpl-heading-light mx-auto max-w-[18ch]">
+          <h2
+            className={
+              salesOpen
+                ? "atpl-heading-light mx-auto max-w-[18ch]"
+                : "mx-auto max-w-[18ch] font-display text-3xl font-bold tracking-tight text-red-400 sm:text-4xl"
+            }
+          >
             {salesOpen ? "Ready to enrol in Aviator Pass?" : ATPL_SALES_CLOSED_TITLE}
           </h2>
-          <p className="mx-auto mt-5 max-w-md text-white/55">
+          <p
+            className={
+              salesOpen
+                ? "mx-auto mt-5 max-w-md text-white/55"
+                : "mx-auto mt-5 max-w-md text-sm font-bold uppercase tracking-[0.16em] text-red-200"
+            }
+          >
             {salesOpen
               ? "Continue to secure checkout. No registration until payment succeeds."
               : ATPL_SALES_CLOSED_SOON}

@@ -322,7 +322,13 @@ function GuestCheckoutView() {
         <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-accent">
           Secure checkout
         </p>
-        <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+        <h1
+          className={
+            loadError && /not available for purchase/i.test(loadError)
+              ? "mt-2 font-display text-3xl font-bold tracking-tight text-red-700 sm:text-4xl"
+              : "mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl"
+          }
+        >
           {loadError && /not available for purchase/i.test(loadError)
             ? ATPL_SALES_CLOSED_TITLE
             : "Enrol in Aviator Pass"}
@@ -342,20 +348,20 @@ function GuestCheckoutView() {
           /not available for purchase/i.test(loadError) ? (
             <div
               role="status"
-              className="mt-5 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-4 text-left sm:px-5"
+              className="mt-5 rounded-2xl border-2 border-red-300 bg-[#b91c1c] px-4 py-4 text-left text-white shadow-[0_12px_32px_-16px_rgba(185,28,28,0.85)] sm:px-5"
             >
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-red-100">
                 {ATPL_SALES_CLOSED_SOON}
               </p>
-              <p className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">
+              <p className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
                 {ATPL_SALES_CLOSED_TITLE}
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-sm font-medium leading-relaxed text-white">
                 {ATPL_SALES_CLOSED_BODY}
               </p>
               <Link
                 href={routes.atpl}
-                className="mt-3 inline-block text-sm font-medium text-accent underline-offset-4 hover:underline"
+                className="mt-3 inline-block text-sm font-bold text-white underline underline-offset-4"
               >
                 Back to the ATPL Course
               </Link>
