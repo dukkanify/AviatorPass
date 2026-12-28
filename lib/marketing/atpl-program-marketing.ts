@@ -16,6 +16,7 @@ import {
 } from "@/services/payments/currency-detection";
 import { formatMinor } from "@/services/payments/money";
 import { ensureAtplPackageAndRegionalRules } from "@/services/payments/seed";
+import { isAtplSalesOpen } from "@/services/courses/atpl-sales";
 
 export type AtplProgramMarketing = {
   landingHref: string;
@@ -46,7 +47,9 @@ export function getAtplProgramMarketing(country?: string | null): AtplProgramMar
       const priced = resolveCountryPrice(product, resolved);
       return {
         landingHref: routes.atpl,
-        enrollHref: checkoutEnrollHref(product.id, priced.country),
+        enrollHref: isAtplSalesOpen()
+          ? checkoutEnrollHref(product.id, priced.country)
+          : routes.atpl,
         priceLabel: formatMinor(priced.amount, priced.currency),
         country: priced.country,
       };
@@ -56,7 +59,9 @@ export function getAtplProgramMarketing(country?: string | null): AtplProgramMar
   }
   return {
     landingHref: routes.atpl,
-    enrollHref: `${routes.checkout}?country=${encodeURIComponent(resolved.toUpperCase())}`,
+    enrollHref: isAtplSalesOpen()
+      ? `${routes.checkout}?country=${encodeURIComponent(resolved.toUpperCase())}`
+      : routes.atpl,
     priceLabel: null,
     country: resolved.toUpperCase(),
   };
@@ -67,6 +72,7 @@ export function getAtplPackageTierMarketing(country?: string | null): AtplPackag
   try {
     ensureAtplPackageAndRegionalRules();
     const products = listProducts({ activeOnly: true });
+    const salesOpen = isAtplSalesOpen();
     return ATPL_PACKAGE_TIERS.map((tier) => {
       const product = products.find((row) => row.metadata?.sku === tier.sku);
       if (!product) {
@@ -89,7 +95,7 @@ export function getAtplPackageTierMarketing(country?: string | null): AtplPackag
         subjectLabel: tier.subjectLabel,
         cta: tier.cta,
         featured: tier.featured,
-        enrollHref: checkoutEnrollHref(product.id, priced.country),
+        enrollHref: salesOpen ? checkoutEnrollHref(product.id, priced.country) : routes.atpl,
         priceLabel: formatMinor(priced.amount, priced.currency),
       };
     });

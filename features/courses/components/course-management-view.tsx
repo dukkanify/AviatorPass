@@ -63,6 +63,7 @@ import { courseFetch } from "@/features/courses/lib/api";
 import { AtplSubjectsEasyPanel } from "@/features/courses/components/atpl-subjects-easy-panel";
 import { CourseFormDialog } from "@/features/courses/components/course-form-dialog";
 import { EasyAtplPrices } from "@/features/courses/components/easy-atpl-prices";
+import { EasyAtplSales } from "@/features/courses/components/easy-atpl-sales";
 import { EasyProgrammePrices } from "@/features/courses/components/easy-programme-prices";
 import { CourseStatsWidgets } from "@/features/courses/components/course-stats-widgets";
 import { formatRelative } from "@/utils/format";
@@ -606,6 +607,7 @@ function CourseManagementView({
         </CardContent>
       </Card>
 
+      {canManagePublishing ? <EasyAtplSales /> : null}
       {canManagePublishing ? <EasyAtplPrices /> : null}
       {canManagePublishing ? <AtplSubjectsEasyPanel /> : null}
 

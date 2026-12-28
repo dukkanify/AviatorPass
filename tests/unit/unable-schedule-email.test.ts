@@ -23,7 +23,7 @@ import { ensureClassesSeeded } from "@/services/classes/seed";
 import { writeClassesDb } from "@/services/classes/store";
 import { ensureCoursesSeeded } from "@/services/courses/seed";
 import { readCoursesDb } from "@/services/courses/store";
-import { listOutboundEmails } from "@/services/email/outbox";
+import { EMAIL_OUTBOX_CAP, listOutboundEmails } from "@/services/email/outbox";
 import { listNotifications } from "@/services/notifications/notification-service";
 
 function uniqueSlot(offsetHours: number) {
@@ -34,7 +34,7 @@ function uniqueSlot(offsetHours: number) {
 }
 
 function newEmails(beforeIds: Set<string>) {
-  return listOutboundEmails(80).filter((m) => !beforeIds.has(m.id));
+  return listOutboundEmails(EMAIL_OUTBOX_CAP).filter((m) => !beforeIds.has(m.id));
 }
 
 describe("unable to schedule next lecture", () => {
@@ -82,7 +82,7 @@ describe("unable to schedule next lecture", () => {
     });
     expect(live?.id).toBeTruthy();
 
-    const beforeIds = new Set(listOutboundEmails(80).map((m) => m.id));
+    const beforeIds = new Set(listOutboundEmails(EMAIL_OUTBOX_CAP).map((m) => m.id));
     const result = await reportUnableToScheduleNextLecture({
       liveClassId: live!.id,
       studentId: student.id,
@@ -217,7 +217,7 @@ describe("unable to schedule next lecture", () => {
       db.settings.lookAheadDays = 0;
     });
 
-    const beforeIds = new Set(listOutboundEmails(80).map((m) => m.id));
+    const beforeIds = new Set(listOutboundEmails(EMAIL_OUTBOX_CAP).map((m) => m.id));
     const unable = await scheduleAssignmentSession({
       requestId: assigned.request.id,
       actorId: cgi.id,

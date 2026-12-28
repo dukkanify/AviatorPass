@@ -9,6 +9,7 @@ import {
   getAtplProgramMarketing,
 } from "@/lib/marketing/atpl-program-marketing";
 import { listAtplPackageReviewSubjects } from "@/services/marketing/atpl-package-review";
+import { isAtplSalesOpen } from "@/services/courses/atpl-sales";
 
 /** Site copy CMS — keep ATPL landing fresh after Super Admin edits. */
 export const revalidate = 60;
@@ -30,6 +31,7 @@ export default async function AtplCoursePage() {
   const { enrollHref, priceLabel } = getAtplProgramMarketing();
   const packages = getAtplPackageTierMarketing();
   const subjects = listAtplPackageReviewSubjects();
+  const salesOpen = isAtplSalesOpen();
 
   return (
     <div className="landing-root home-premium atpl-landing-page">
@@ -61,6 +63,7 @@ export default async function AtplCoursePage() {
         priceLabel={priceLabel}
         packages={packages}
         subjects={subjects}
+        salesOpen={salesOpen}
       />
     </div>
   );

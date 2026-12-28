@@ -34,7 +34,11 @@ type AtplProgramPageProps = {
   priceLabel: string | null;
   packages: AtplPackageTierMarketing[];
   subjects: AtplLandingSubjectPublic[];
+  salesOpen?: boolean;
 };
+
+const SALES_CLOSED =
+  "ATPL enrollment is closed. New ATPL packages are not available for purchase. Students already enrolled keep their access.";
 
 function EnrolButton({
   enrollHref,
@@ -57,11 +61,16 @@ function EnrolButton({
   );
 }
 
+function SalesClosedNotice() {
+  return <p className="text-sm font-medium text-accent">{SALES_CLOSED}</p>;
+}
+
 function AtplProgramPageContent({
   enrollHref,
   priceLabel,
   packages,
   subjects,
+  salesOpen = true,
 }: AtplProgramPageProps) {
   const copy = getAtplSiteCopy();
   const hero = { ...ATPL_LANDING_HERO, ...copy.hero };
@@ -105,17 +114,21 @@ function AtplProgramPageContent({
             ))}
           </ul>
           <div className="mt-10 flex w-full max-w-sm flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-            <Button
-              size="lg"
-              variant="accent"
-              className="hero-cta-primary w-full px-10 sm:w-auto"
-              asChild
-            >
-              <Link href={enrollHref}>
-                {hero.primaryCta}
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </Button>
+            {salesOpen ? (
+              <Button
+                size="lg"
+                variant="accent"
+                className="hero-cta-primary w-full px-10 sm:w-auto"
+                asChild
+              >
+                <Link href={enrollHref}>
+                  {hero.primaryCta}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            ) : (
+              <p className="max-w-xl text-sm font-medium text-white">{SALES_CLOSED}</p>
+            )}
             <Button
               size="lg"
               variant="outline"
@@ -196,7 +209,11 @@ function AtplProgramPageContent({
             ))}
           </ol>
           <div className="mt-10">
-            <EnrolButton enrollHref={enrollHref} className="hero-cta-primary px-10" />
+            {salesOpen ? (
+              <EnrolButton enrollHref={enrollHref} className="hero-cta-primary px-10" />
+            ) : (
+              <SalesClosedNotice />
+            )}
           </div>
         </div>
       </section>
@@ -336,19 +353,29 @@ function AtplProgramPageContent({
                     ))}
                   </ul>
                   <div className="atpl-package-card-footer">
-                    <p className="atpl-package-card-price">{pkg.priceLabel ?? "Stripe Checkout"}</p>
-                    <EnrolButton
-                      enrollHref={pkg.enrollHref}
-                      label={pkg.cta}
-                      className="atpl-package-card-cta hero-cta-primary"
-                    />
+                    <p className="atpl-package-card-price">
+                      {pkg.priceLabel ?? (salesOpen ? "Stripe Checkout" : "Enrollment is closed")}
+                    </p>
+                    {salesOpen ? (
+                      <EnrolButton
+                        enrollHref={pkg.enrollHref}
+                        label={pkg.cta}
+                        className="atpl-package-card-cta hero-cta-primary"
+                      />
+                    ) : (
+                      <p className="text-sm font-medium text-muted-foreground">
+                        Enrollment is closed
+                      </p>
+                    )}
                   </div>
                 </article>
               );
             })}
           </div>
           <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-muted-foreground">
-            {PRICING.note}
+            {salesOpen
+              ? PRICING.note
+              : "ATPL enrollment is closed. New ATPL packages are not available for purchase."}
           </p>
 
           <div className="mx-auto mt-16 max-w-3xl" aria-labelledby="before-enrol-heading">
@@ -377,13 +404,19 @@ function AtplProgramPageContent({
       <section className="atpl-section atpl-section-final" id="enrol">
         <div className="container-app text-center">
           <h2 className="atpl-heading-light mx-auto max-w-[18ch]">
-            Ready to enrol in Aviator Pass?
+            {salesOpen ? "Ready to enrol in Aviator Pass?" : "ATPL enrollment is closed"}
           </h2>
           <p className="mx-auto mt-5 max-w-md text-white/55">
-            Continue to secure checkout. No registration until payment succeeds.
+            {salesOpen
+              ? "Continue to secure checkout. No registration until payment succeeds."
+              : "New ATPL packages are not available for purchase."}
           </p>
           <div className="mt-8 flex w-full max-w-sm flex-col justify-center gap-3 sm:mx-auto sm:max-w-none sm:flex-row sm:flex-wrap">
-            <EnrolButton enrollHref={enrollHref} className="hero-cta-primary px-10" />
+            {salesOpen ? (
+              <EnrolButton enrollHref={enrollHref} className="hero-cta-primary px-10" />
+            ) : (
+              <p className="mx-auto max-w-md text-sm text-white/80">{SALES_CLOSED}</p>
+            )}
             <Button
               size="lg"
               variant="outline"
@@ -396,7 +429,7 @@ function AtplProgramPageContent({
         </div>
       </section>
 
-      <AtplStickyEnrol enrollHref={enrollHref} priceLabel={priceLabel} />
+      {salesOpen ? <AtplStickyEnrol enrollHref={enrollHref} priceLabel={priceLabel} /> : null}
     </>
   );
 }

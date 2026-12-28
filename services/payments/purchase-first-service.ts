@@ -40,6 +40,7 @@ import {
   writeAuthDb,
   type StoredUser,
 } from "@/services/auth/store";
+import { isAtplPackageSku, isAtplSalesOpen } from "@/services/courses/atpl-sales";
 import { listStudentEnrollments } from "@/services/courses/enrollment-service";
 import { dispatchEmailEvent, dispatchRoleAlert } from "@/services/email/automation-service";
 import { emitNotification } from "@/services/notifications/notification-service";
@@ -240,6 +241,9 @@ export function listGuestCheckoutMethods(countryCode: string): GuestCheckoutMeth
 export function quoteGuestCheckout(productId?: string | null, country = "KW"): GuestCheckoutQuote {
   const product = (productId ? getProduct(productId) : null) ?? getAtplPackageProduct();
   if (!product || !product.active) {
+    throw new PaymentError("The ATPL Course is not available for purchase right now", 404);
+  }
+  if (isAtplPackageSku(product.metadata?.sku) && !isAtplSalesOpen()) {
     throw new PaymentError("The ATPL Course is not available for purchase right now", 404);
   }
   const settings = readPaymentsDb().settings;

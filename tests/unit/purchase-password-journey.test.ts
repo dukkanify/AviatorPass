@@ -31,7 +31,7 @@ import {
   renderInstructorAssignmentPendingOpsEmail,
   renderStudentAtplPurchaseEmail,
 } from "@/services/email/instructor-assignment-ops-email";
-import { listOutboundEmails } from "@/services/email/outbox";
+import { EMAIL_OUTBOX_CAP, listOutboundEmails } from "@/services/email/outbox";
 import { PROJECT_SUPPORT_EMAIL } from "@/lib/branding/legacy-client-identity";
 import { ensureCoursesSeeded } from "@/services/courses/seed";
 import { ensurePaymentsSeeded } from "@/services/payments/seed";
@@ -93,7 +93,7 @@ describe("purchase password and package confirmation journey", () => {
     expect(signedIn.success).toBe(true);
     expect(signedIn.data?.mustChangePassword).toBeFalsy();
 
-    const ops = listOutboundEmails(80).filter(
+    const ops = listOutboundEmails(EMAIL_OUTBOX_CAP).filter(
       (row) =>
         row.meta?.kind === "instructor_assignment_ops" && row.meta?.orderId === result.order.id,
     );

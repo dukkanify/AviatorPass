@@ -28,7 +28,7 @@ function itemIsActive(pathname: string, item: MarketingNavItem): boolean {
   return pathname === itemPath || pathname.startsWith(`${itemPath}/`);
 }
 
-function Header() {
+function Header({ atplSalesOpen = true }: { atplSalesOpen?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
@@ -36,6 +36,7 @@ function Header() {
   const [mobileCoursesOpen, setMobileCoursesOpen] = React.useState(false);
   const isHome = pathname === "/";
   const onAtplCourse = pathname === routes.atpl;
+  const atplEnrolClosed = onAtplCourse && !atplSalesOpen;
   const enrolHref = onAtplCourse ? routes.checkout : routes.onlineCourses;
   const enrolLabel = onAtplCourse ? ACTION_LABELS.enrolNow : ACTION_LABELS.browseCourses;
   const solid = !(isHome && !scrolled && !open);
@@ -157,16 +158,18 @@ function Header() {
           >
             <Link href={routes.login}>Log in</Link>
           </Button>
-          <Button
-            variant="accent"
-            className="hero-cta-primary h-10 rounded-xl px-4 shadow-[0_12px_28px_-16px_rgba(204,160,76,0.85)]"
-            asChild
-          >
-            <Link href={enrolHref}>
-              {enrolLabel}
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-          </Button>
+          {atplEnrolClosed ? null : (
+            <Button
+              variant="accent"
+              className="hero-cta-primary h-10 rounded-xl px-4 shadow-[0_12px_28px_-16px_rgba(204,160,76,0.85)]"
+              asChild
+            >
+              <Link href={enrolHref}>
+                {enrolLabel}
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          )}
         </div>
 
         <Button
@@ -269,12 +272,14 @@ function Header() {
               >
                 <Link href={routes.login}>Log in</Link>
               </Button>
-              <Button variant="accent" className="hero-cta-primary h-11" asChild>
-                <Link href={enrolHref}>
-                  {enrolLabel}
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </Button>
+              {atplEnrolClosed ? null : (
+                <Button variant="accent" className="hero-cta-primary h-11" asChild>
+                  <Link href={enrolHref}>
+                    {enrolLabel}
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         </div>

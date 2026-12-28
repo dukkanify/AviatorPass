@@ -320,335 +320,356 @@ function GuestCheckoutView() {
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
           Enrol in Aviator Pass
         </h1>
-        <p className="mt-3 max-w-xl text-muted-foreground">
-          Choose your study start date and a suitable time for the first lecture, then pay. We
-          create your student account the moment payment succeeds.
-        </p>
+        {loadError ? null : (
+          <p className="mt-3 max-w-xl text-muted-foreground">
+            Choose your study start date and a suitable time for the first lecture, then pay. We
+            create your student account the moment payment succeeds.
+          </p>
+        )}
         {canceled ? (
           <p className="mt-3 text-sm text-destructive">
             Checkout was cancelled. You can try again.
           </p>
         ) : null}
-        {loadError ? <p className="mt-3 text-sm text-destructive">{loadError}</p> : null}
+        {loadError ? (
+          <div className="mt-3 space-y-2">
+            <p className="text-sm text-destructive">{loadError}</p>
+            {/not available for purchase/i.test(loadError) ? (
+              <Link
+                href={routes.atpl}
+                className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+              >
+                Back to the ATPL Course
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      <form
-        onSubmit={(e) => void onPay(e)}
-        className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
-      >
-        <div className="min-w-0 space-y-6 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
-          <div className="flex items-center gap-2 text-sm font-medium">
-            <Lock className="size-4 text-accent" />
-            Customer details
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="firstName">First name</Label>
-              <Input
-                id="firstName"
-                autoComplete="given-name"
-                value={form.firstName}
-                onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
-                required
-              />
+      {loadingQuote && !loadError ? (
+        <p className="text-sm text-muted-foreground">Loading checkout…</p>
+      ) : null}
+      {!loadingQuote && !loadError ? (
+        <form
+          onSubmit={(e) => void onPay(e)}
+          className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]"
+        >
+          <div className="min-w-0 space-y-6 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <Lock className="size-4 text-accent" />
+              Customer details
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="lastName">Last name</Label>
-              <Input
-                id="lastName"
-                autoComplete="family-name"
-                value={form.lastName}
-                onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
-                required
-              />
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                autoComplete="email"
-                value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Mobile number</Label>
-              <Input
-                id="phone"
-                type="tel"
-                autoComplete="tel"
-                inputMode="tel"
-                placeholder={`${dialForCountry(checkoutCountries(quote), form.country) || "+965"}xxxxxxxx`}
-                value={form.phone}
-                onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="country">Country</Label>
-              <select
-                id="country"
-                className="h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base sm:h-10 sm:text-sm"
-                value={form.country}
-                onChange={(e) => {
-                  const nextCountry = e.target.value;
-                  writeCheckoutCountryCookie(nextCountry);
-                  setForm((f) => ({
-                    ...f,
-                    ...withCountryDial(f, nextCountry, checkoutCountries(quote)),
-                  }));
-                }}
-              >
-                {checkoutCountries(quote).map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {countryOptionLabel({
-                      name: c.name,
-                      dialCode: c.dialCode || dialCodeForCountry(c.code),
-                    })}
-                  </option>
-                ))}
-              </select>
-              <p className="text-xs text-muted-foreground">
-                Prices, currency, and instalment options follow the selected country.
-              </p>
-            </div>
-            <div className="space-y-2 sm:col-span-2">
-              <Label htmlFor="billingAddress">Billing address</Label>
-              <Input
-                id="billingAddress"
-                autoComplete="street-address"
-                value={form.billingAddress}
-                onChange={(e) => setForm((f) => ({ ...f, billingAddress: e.target.value }))}
-                placeholder="Street, city"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-3 rounded-xl border border-accent/25 bg-accent/5 p-4">
-            <p className="text-sm font-medium">Study start and first lecture</p>
-            <p className="text-sm text-muted-foreground">
-              Choose when you want to begin. The first lecture must be at least{" "}
-              {ATPL_PACKAGE_MIN_NOTICE_HOURS} hours from now.
-            </p>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="studyStartDate">Study start date</Label>
+                <Label htmlFor="firstName">First name</Label>
                 <Input
-                  id="studyStartDate"
-                  type="date"
-                  min={minStudyDate}
-                  value={form.studyStartDate}
-                  onChange={(e) => {
-                    setForm((f) => ({ ...f, studyStartDate: e.target.value }));
-                    setScheduleError(null);
-                  }}
+                  id="firstName"
+                  autoComplete="given-name"
+                  value={form.firstName}
+                  onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
                   required
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="firstLectureTime">Time for the first lecture (UTC)</Label>
+                <Label htmlFor="lastName">Last name</Label>
                 <Input
-                  id="firstLectureTime"
-                  type="time"
-                  value={form.firstLectureTime}
-                  onChange={(e) => {
-                    setForm((f) => ({ ...f, firstLectureTime: e.target.value }));
-                    setScheduleError(null);
-                  }}
+                  id="lastName"
+                  autoComplete="family-name"
+                  value={form.lastName}
+                  onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
                   required
                 />
               </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {ATPL_PACKAGE_LECTURE_TIME_OPTIONS.map((time) => (
-                <button
-                  key={time}
-                  type="button"
-                  onClick={() => {
-                    setForm((f) => ({ ...f, firstLectureTime: time }));
-                    setScheduleError(null);
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  value={form.email}
+                  onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="phone">Mobile number</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  inputMode="tel"
+                  placeholder={`${dialForCountry(checkoutCountries(quote), form.country) || "+965"}xxxxxxxx`}
+                  value={form.phone}
+                  onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+                  required
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="country">Country</Label>
+                <select
+                  id="country"
+                  className="h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base sm:h-10 sm:text-sm"
+                  value={form.country}
+                  onChange={(e) => {
+                    const nextCountry = e.target.value;
+                    writeCheckoutCountryCookie(nextCountry);
+                    setForm((f) => ({
+                      ...f,
+                      ...withCountryDial(f, nextCountry, checkoutCountries(quote)),
+                    }));
                   }}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                    form.firstLectureTime === time
-                      ? "border-accent bg-accent/15 text-foreground"
-                      : "border-border text-muted-foreground hover:border-accent/60"
-                  }`}
                 >
-                  {time}
-                </button>
-              ))}
-            </div>
-            {scheduleError ? <p className="text-sm text-destructive">{scheduleError}</p> : null}
-            <p className="text-sm leading-relaxed text-foreground/80">{ATPL_PACKAGE_TKI_NOTICE}</p>
-          </div>
-
-          <div className="space-y-3">
-            <p className="text-sm font-medium">Payment method</p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {(quote?.methods ?? [])
-                .filter((method) => method.available)
-                .map((method) => {
-                  const Icon = methodIcon(method.id);
-                  return (
-                    <button
-                      key={method.id}
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, methodBrand: method.id }))}
-                      className={`flex min-h-11 items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition ${
-                        form.methodBrand === method.id
-                          ? "border-accent bg-accent/10"
-                          : "border-border hover:border-accent/60"
-                      }`}
-                    >
-                      <span className="flex items-center gap-2">
-                        {method.id === "apple_pay" ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src="/partners/apple-logo.svg" alt="" className="h-5 w-auto" />
-                        ) : method.id === "tamara" ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src="/partners/tamara-logo.svg" alt="" className="h-5 w-auto" />
-                        ) : method.id === "taly" ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src="/partners/taly-logo.svg" alt="" className="h-5 w-auto" />
-                        ) : (
-                          <Icon className="size-4" />
-                        )}
-                        {methodLabel(method)}
-                      </span>
-                    </button>
-                  );
-                })}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Stripe is available in every country. Tamara appears for the United Arab Emirates and
-              Saudi Arabia. Taly appears for Kuwait. Unsupported gateways are hidden.
-            </p>
-          </div>
-
-          <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4 sm:p-5">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                Before You Enrol
-              </p>
-              <h2 className="mt-2 font-display text-lg font-semibold text-foreground">
-                Terms for joining this package
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {quote
-                  ? `Read these terms for ${quote.product.name} before you pay.`
-                  : "Loading the joining terms for your selected package…"}
-              </p>
-            </div>
-            {quote ? (
-              <>
-                <ol className="atpl-joining-terms">
-                  {joiningTerms.map((term, index) => (
-                    <li key={term}>
-                      <span className="atpl-joining-term-index">{index + 1}</span>
-                      <p>{term}</p>
-                    </li>
+                  {checkoutCountries(quote).map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {countryOptionLabel({
+                        name: c.name,
+                        dialCode: c.dialCode || dialCodeForCountry(c.code),
+                      })}
+                    </option>
                   ))}
-                </ol>
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-3 py-3 text-sm">
-                  <input
-                    type="checkbox"
-                    className="mt-1 size-4 shrink-0 accent-[hsl(var(--accent))]"
-                    checked={form.acceptJoiningTerms}
+                </select>
+                <p className="text-xs text-muted-foreground">
+                  Prices, currency, and instalment options follow the selected country.
+                </p>
+              </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label htmlFor="billingAddress">Billing address</Label>
+                <Input
+                  id="billingAddress"
+                  autoComplete="street-address"
+                  value={form.billingAddress}
+                  onChange={(e) => setForm((f) => ({ ...f, billingAddress: e.target.value }))}
+                  placeholder="Street, city"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3 rounded-xl border border-accent/25 bg-accent/5 p-4">
+              <p className="text-sm font-medium">Study start and first lecture</p>
+              <p className="text-sm text-muted-foreground">
+                Choose when you want to begin. The first lecture must be at least{" "}
+                {ATPL_PACKAGE_MIN_NOTICE_HOURS} hours from now.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="studyStartDate">Study start date</Label>
+                  <Input
+                    id="studyStartDate"
+                    type="date"
+                    min={minStudyDate}
+                    value={form.studyStartDate}
                     onChange={(e) => {
-                      setForm((f) => ({ ...f, acceptJoiningTerms: e.target.checked }));
-                      if (e.target.checked) setTermsError(null);
+                      setForm((f) => ({ ...f, studyStartDate: e.target.value }));
+                      setScheduleError(null);
                     }}
-                    aria-invalid={Boolean(termsError)}
+                    required
                   />
-                  <span>
-                    I have read and agree to the joining terms for this package before paying.
-                  </span>
-                </label>
-                {termsError ? <p className="text-sm text-destructive">{termsError}</p> : null}
-              </>
-            ) : null}
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="firstLectureTime">Time for the first lecture (UTC)</Label>
+                  <Input
+                    id="firstLectureTime"
+                    type="time"
+                    value={form.firstLectureTime}
+                    onChange={(e) => {
+                      setForm((f) => ({ ...f, firstLectureTime: e.target.value }));
+                      setScheduleError(null);
+                    }}
+                    required
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {ATPL_PACKAGE_LECTURE_TIME_OPTIONS.map((time) => (
+                  <button
+                    key={time}
+                    type="button"
+                    onClick={() => {
+                      setForm((f) => ({ ...f, firstLectureTime: time }));
+                      setScheduleError(null);
+                    }}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                      form.firstLectureTime === time
+                        ? "border-accent bg-accent/15 text-foreground"
+                        : "border-border text-muted-foreground hover:border-accent/60"
+                    }`}
+                  >
+                    {time}
+                  </button>
+                ))}
+              </div>
+              {scheduleError ? <p className="text-sm text-destructive">{scheduleError}</p> : null}
+              <p className="text-sm leading-relaxed text-foreground/80">
+                {ATPL_PACKAGE_TKI_NOTICE}
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-sm font-medium">Payment method</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(quote?.methods ?? [])
+                  .filter((method) => method.available)
+                  .map((method) => {
+                    const Icon = methodIcon(method.id);
+                    return (
+                      <button
+                        key={method.id}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, methodBrand: method.id }))}
+                        className={`flex min-h-11 items-center justify-between rounded-xl border px-3 py-2.5 text-left text-sm transition ${
+                          form.methodBrand === method.id
+                            ? "border-accent bg-accent/10"
+                            : "border-border hover:border-accent/60"
+                        }`}
+                      >
+                        <span className="flex items-center gap-2">
+                          {method.id === "apple_pay" ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src="/partners/apple-logo.svg" alt="" className="h-5 w-auto" />
+                          ) : method.id === "tamara" ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src="/partners/tamara-logo.svg" alt="" className="h-5 w-auto" />
+                          ) : method.id === "taly" ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src="/partners/taly-logo.svg" alt="" className="h-5 w-auto" />
+                          ) : (
+                            <Icon className="size-4" />
+                          )}
+                          {methodLabel(method)}
+                        </span>
+                      </button>
+                    );
+                  })}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Stripe is available in every country. Tamara appears for the United Arab Emirates
+                and Saudi Arabia. Taly appears for Kuwait. Unsupported gateways are hidden.
+              </p>
+            </div>
+
+            <div className="space-y-3 rounded-2xl border border-border bg-muted/30 p-4 sm:p-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
+                  Before You Enrol
+                </p>
+                <h2 className="mt-2 font-display text-lg font-semibold text-foreground">
+                  Terms for joining this package
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {quote
+                    ? `Read these terms for ${quote.product.name} before you pay.`
+                    : "Loading the joining terms for your selected package…"}
+                </p>
+              </div>
+              {quote ? (
+                <>
+                  <ol className="atpl-joining-terms">
+                    {joiningTerms.map((term, index) => (
+                      <li key={term}>
+                        <span className="atpl-joining-term-index">{index + 1}</span>
+                        <p>{term}</p>
+                      </li>
+                    ))}
+                  </ol>
+                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-card px-3 py-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4 shrink-0 accent-[hsl(var(--accent))]"
+                      checked={form.acceptJoiningTerms}
+                      onChange={(e) => {
+                        setForm((f) => ({ ...f, acceptJoiningTerms: e.target.checked }));
+                        if (e.target.checked) setTermsError(null);
+                      }}
+                      aria-invalid={Boolean(termsError)}
+                    />
+                    <span>
+                      I have read and agree to the joining terms for this package before paying.
+                    </span>
+                  </label>
+                  {termsError ? <p className="text-sm text-destructive">{termsError}</p> : null}
+                </>
+              ) : null}
+            </div>
+
+            <Button
+              type="submit"
+              variant="accent"
+              className="h-12 w-full"
+              disabled={pending || !quote || loadingQuote}
+            >
+              {loadingQuote
+                ? "Loading checkout…"
+                : pending
+                  ? "Processing…"
+                  : form.methodBrand === "tamara"
+                    ? "Continue to Tamara"
+                    : form.methodBrand === "taly"
+                      ? "Continue to Taly"
+                      : `Pay ${quote?.totalLabel ?? ""} securely`}
+            </Button>
+            <p className="text-center text-xs text-muted-foreground">
+              Want a free account without buying?{" "}
+              <Link href={routes.register} className="text-primary hover:underline">
+                Register with OTP
+              </Link>
+            </p>
           </div>
 
-          <Button
-            type="submit"
-            variant="accent"
-            className="h-12 w-full"
-            disabled={pending || !quote || loadingQuote}
-          >
-            {loadingQuote
-              ? "Loading checkout…"
-              : pending
-                ? "Processing…"
-                : form.methodBrand === "tamara"
-                  ? "Continue to Tamara"
-                  : form.methodBrand === "taly"
-                    ? "Continue to Taly"
-                    : `Pay ${quote?.totalLabel ?? ""} securely`}
-          </Button>
-          <p className="text-center text-xs text-muted-foreground">
-            Want a free account without buying?{" "}
-            <Link href={routes.register} className="text-primary hover:underline">
-              Register with OTP
-            </Link>
-          </p>
-        </div>
-
-        <aside className="h-fit min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
-          <p className="text-sm font-semibold">Order summary</p>
-          <div>
-            <p className="font-display text-lg">
-              {quote?.product.name ?? ATPL_COMPLETE_PACKAGE_NAME}
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {quote?.product.description ??
-                "Airline Transport Pilot License theory package, 13 subjects."}
-            </p>
-          </div>
-          <dl className="space-y-2 text-sm">
-            {form.studyStartDate && form.firstLectureTime ? (
-              <div className="flex justify-between gap-3 text-muted-foreground">
-                <dt>Requested first lecture</dt>
-                <dd className="text-right">
-                  {formatAtplPackageScheduleLabel(form.studyStartDate, form.firstLectureTime)}
+          <aside className="h-fit min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+            <p className="text-sm font-semibold">Order summary</p>
+            <div>
+              <p className="font-display text-lg">
+                {quote?.product.name ?? ATPL_COMPLETE_PACKAGE_NAME}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {quote?.product.description ??
+                  "Airline Transport Pilot License theory package, 13 subjects."}
+              </p>
+            </div>
+            <dl className="space-y-2 text-sm">
+              {form.studyStartDate && form.firstLectureTime ? (
+                <div className="flex justify-between gap-3 text-muted-foreground">
+                  <dt>Requested first lecture</dt>
+                  <dd className="text-right">
+                    {formatAtplPackageScheduleLabel(form.studyStartDate, form.firstLectureTime)}
+                  </dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between text-muted-foreground">
+                <dt>Country</dt>
+                <dd>
+                  {(quote?.countries ?? []).find((c) => c.code === form.country)?.name ??
+                    form.country ??
+                    "-"}
                 </dd>
               </div>
+              <div className="flex justify-between text-muted-foreground">
+                <dt>Currency</dt>
+                <dd>{quote?.currency ?? quote?.detectedCurrency ?? "-"}</dd>
+              </div>
+              <div className="flex justify-between font-medium">
+                <dt>Total due today</dt>
+                <dd className="font-display text-xl">{quote?.totalLabel ?? "-"}</dd>
+              </div>
+            </dl>
+            <ul className="space-y-2 text-sm text-muted-foreground">
+              <li className="flex gap-2">
+                <ShieldCheck className="mt-0.5 size-4 text-accent" />
+                Instant access after payment, no OTP before checkout
+              </li>
+              <li className="flex gap-2">
+                <Lock className="mt-0.5 size-4 text-accent" />
+                Card data never stored on AviatorPass (PCI-aware tokens)
+              </li>
+            </ul>
+            {quote?.supportEmail ? (
+              <p className="break-email text-xs text-muted-foreground">
+                Support: {quote.supportEmail}
+              </p>
             ) : null}
-            <div className="flex justify-between text-muted-foreground">
-              <dt>Country</dt>
-              <dd>
-                {(quote?.countries ?? []).find((c) => c.code === form.country)?.name ??
-                  form.country ??
-                  "-"}
-              </dd>
-            </div>
-            <div className="flex justify-between text-muted-foreground">
-              <dt>Currency</dt>
-              <dd>{quote?.currency ?? quote?.detectedCurrency ?? "-"}</dd>
-            </div>
-            <div className="flex justify-between font-medium">
-              <dt>Total due today</dt>
-              <dd className="font-display text-xl">{quote?.totalLabel ?? "-"}</dd>
-            </div>
-          </dl>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li className="flex gap-2">
-              <ShieldCheck className="mt-0.5 size-4 text-accent" />
-              Instant access after payment, no OTP before checkout
-            </li>
-            <li className="flex gap-2">
-              <Lock className="mt-0.5 size-4 text-accent" />
-              Card data never stored on AviatorPass (PCI-aware tokens)
-            </li>
-          </ul>
-          {quote?.supportEmail ? (
-            <p className="break-email text-xs text-muted-foreground">
-              Support: {quote.supportEmail}
-            </p>
-          ) : null}
-        </aside>
-      </form>
+          </aside>
+        </form>
+      ) : null}
     </div>
   );
 }
