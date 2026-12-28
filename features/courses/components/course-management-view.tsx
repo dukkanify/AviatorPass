@@ -8,7 +8,6 @@ import {
   Archive,
   BookOpen,
   Copy,
-  DollarSign,
   Download,
   Eye,
   Grid3X3,
@@ -43,7 +42,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -61,17 +59,15 @@ import {
   DIFFICULTY_LEVELS,
 } from "@/constants/courses";
 import { routes } from "@/constants/routes";
-import { COURSE_CURRENCIES } from "@/features/courses/lib/course-studio";
 import { courseFetch } from "@/features/courses/lib/api";
 import { AtplSubjectsEasyPanel } from "@/features/courses/components/atpl-subjects-easy-panel";
 import { CourseFormDialog } from "@/features/courses/components/course-form-dialog";
 import { EasyAtplPrices } from "@/features/courses/components/easy-atpl-prices";
 import { EasyProgrammePrices } from "@/features/courses/components/easy-programme-prices";
-import { InlineCoursePrice } from "@/features/courses/components/inline-course-price";
 import { CourseStatsWidgets } from "@/features/courses/components/course-stats-widgets";
 import { formatRelative } from "@/utils/format";
 import { cn } from "@/lib/utils";
-import { formatMinor, majorToMinor } from "@/services/payments/money";
+import { formatMinor } from "@/services/payments/money";
 import type { CourseCategory, CourseListItem, CourseStats } from "@/types/courses";
 
 const statusClass: Record<string, string> = {
@@ -106,9 +102,6 @@ function CourseManagementView({
   const [categoryId, setCategoryId] = React.useState("all");
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
   const [selected, setSelected] = React.useState<string[]>([]);
-  const [priceOpen, setPriceOpen] = React.useState(false);
-  const [bulkPrice, setBulkPrice] = React.useState("");
-  const [bulkCurrency, setBulkCurrency] = React.useState("AED");
   const [formOpen, setFormOpen] = React.useState(false);
   const [editingCourse, setEditingCourse] = React.useState<CourseListItem | null>(null);
   const importRef = React.useRef<HTMLInputElement>(null);
@@ -297,12 +290,6 @@ function CourseManagementView({
         formatMinor((row.priceAmount ?? 0) * row.counts.activeEnrollments, row.currency || "AED"),
     },
     {
-      id: "priceAmount",
-      header: "Price (click to edit)",
-      sortable: true,
-      cell: (row) => <InlineCoursePrice course={row} onSaved={() => void load()} />,
-    },
-    {
       id: "status",
       header: "Status",
       sortable: true,
@@ -420,7 +407,8 @@ function CourseManagementView({
             <div>
               <CardTitle className="text-base">Catalog</CardTitle>
               <CardDescription>
-                Click a price to edit it. Use Add course for a new title.
+                Package prices are edited in the price cards on this page. Use Add course for a new
+                title.
               </CardDescription>
             </div>
             <div className="flex gap-2">
@@ -518,10 +506,6 @@ function CourseManagementView({
               <Archive className="mr-1 h-3.5 w-3.5" />
               Archive
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setPriceOpen(true)}>
-              <DollarSign className="mr-1 h-3.5 w-3.5" />
-              Bulk price
-            </Button>
             <Button size="sm" variant="outline" onClick={() => void runBulk("export")}>
               <Download className="mr-1 h-3.5 w-3.5" />
               Export
@@ -604,7 +588,6 @@ function CourseManagementView({
                       {course.primaryInstructorName ?? "Unassigned"} ·{" "}
                       {course.counts.activeEnrollments} students
                     </p>
-                    <InlineCoursePrice course={course} onSaved={() => void load()} />
                     <Button
                       type="button"
                       size="sm"
@@ -708,59 +691,6 @@ function CourseManagementView({
         instructors={[]}
         onSaved={() => void load()}
       />
-
-      <AlertDialog open={priceOpen} onOpenChange={setPriceOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Bulk price update</AlertDialogTitle>
-            <AlertDialogDescription>
-              Apply a new price to {selected.length || 0} selected courses.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label htmlFor="bulk-price">Price</Label>
-              <Input
-                id="bulk-price"
-                type="number"
-                min={0}
-                step="0.01"
-                value={bulkPrice}
-                onChange={(e) => setBulkPrice(e.target.value)}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label>Currency</Label>
-              <Select value={bulkCurrency} onValueChange={setBulkCurrency}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {COURSE_CURRENCIES.map((item) => (
-                    <SelectItem key={item.code} value={item.code}>
-                      {item.flag} {item.code}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={(e) => {
-                e.preventDefault();
-                void runBulk("update_price", {
-                  priceAmount: majorToMinor(Number(bulkPrice) || 0, bulkCurrency),
-                  currency: bulkCurrency,
-                }).then(() => setPriceOpen(false));
-              }}
-            >
-              Update prices
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
