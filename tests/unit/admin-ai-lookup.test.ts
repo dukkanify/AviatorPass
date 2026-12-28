@@ -14,6 +14,10 @@ function admin() {
 }
 
 function student() {
+  return studentAccount();
+}
+
+function studentAccount() {
   const user = findUserByEmail("student@aviatorpass.com");
   if (!user) throw new Error("student demo user missing");
   return toUserProfile(user);
@@ -137,6 +141,69 @@ describe("admin AI records", () => {
     expect(guide?.answer).toMatch(/Not available/);
     expect(guide?.answer).toMatch(/bake a cake/);
     expect(guide?.answer).not.toMatch(/Upcoming classes/);
+  });
+
+  it("tells a Super Admin where to change the course prices", () => {
+    const lookup = lookupAdminQuestion(superAdmin(), "where can i change the courses prices");
+    expect(lookup.answer).toMatch(/Open Courses/);
+    expect(lookup.answer).toMatch(/Basics & PPL package prices/);
+    expect(lookup.answer).toMatch(/Save package prices/);
+    expect(lookup.answer).toMatch(/ATPL package prices/);
+    expect(lookup.answer).toMatch(/Save ATPL prices/);
+    expect(lookup.answer).toMatch(/AED/);
+    expect(lookup.answer).not.toMatch(/No course on record/);
+    expect(lookup.answer).not.toMatch(/Not available/);
+    expect(lookup.results[0]?.href).toBe("/super-admin/courses");
+    const arabic = lookupAdminQuestion(superAdmin(), "فين اغير اسعار الكورسات");
+    expect(arabic.answer).toMatch(/Save ATPL prices/);
+    expect(arabic.answer).not.toMatch(/No course on record/);
+  });
+
+  it("tells an admin and a student that a Super Admin saves package prices", () => {
+    const adminAnswer = lookupAdminQuestion(admin(), "how do I change the course prices?");
+    expect(adminAnswer.answer).toMatch(/Only a Super Admin/);
+    expect(adminAnswer.answer).toMatch(/Save ATPL prices/);
+    expect(adminAnswer.answer).not.toMatch(/There is no step/);
+    const studentAnswer = lookupAdminQuestion(student(), "where can I change the course prices?");
+    expect(studentAnswer.answer).toMatch(/student sees the saved price/);
+    expect(studentAnswer.answer).not.toMatch(/No course on record/);
+  });
+
+  it("answers the other platform steps a client asks for", () => {
+    const mock = lookupAdminQuestion(admin(), "where can I change mock exam prices?");
+    expect(mock.answer).toMatch(/Save pricing/);
+    expect(mock.results[0]?.href).toBe("/admin/mock-exams");
+    const email = lookupAdminQuestion(superAdmin(), "how do I send a manual email?");
+    expect(email.answer).toMatch(/Dispatch email/);
+    expect(email.results[0]?.href).toBe("/super-admin/email");
+    const dispatch = lookupAdminQuestion(superAdmin(), "manual dispatch");
+    expect(dispatch.answer).toMatch(/Manual dispatch/);
+    expect(dispatch.answer).not.toMatch(/No course on record/);
+    const copy = lookupAdminQuestion(superAdmin(), "where can I edit the website text?");
+    expect(copy.answer).toMatch(/Site copy/);
+    expect(copy.results[0]?.href).toBe("/super-admin/site-copy");
+    const publish = lookupAdminQuestion(superAdmin(), "where can I publish a course?");
+    expect(publish.answer).toMatch(/Save publishing/);
+    const student = lookupAdminQuestion(admin(), "where can I add a student?");
+    expect(student.answer).toMatch(/Add student/);
+    const join = lookupAdminQuestion(studentAccount(), "how do I join a class?");
+    expect(join.answer).toMatch(/Join Zoom/);
+    expect(join.answer).not.toMatch(/Schedule class/);
+    const move = lookupAdminQuestion(admin(), "how do I reschedule a class?");
+    expect(move.answer).toMatch(/Reschedule \+1 day/);
+    expect(move.answer).not.toMatch(/Create session/);
+    const certs = lookupAdminQuestion(studentAccount(), "where can I see my certificates?");
+    expect(certs.answer).toMatch(/Certificates/);
+    expect(certs.answer).not.toMatch(/Not available/);
+    const studentEmail = lookupAdminQuestion(studentAccount(), "where is manual dispatch?");
+    expect(studentEmail.answer).toMatch(/does not open that page|admin and Super Admin/);
+    expect(studentEmail.answer).not.toMatch(/Next: open Email automation/);
+    const studentInvoice = lookupAdminQuestion(
+      studentAccount(),
+      "where can I see unpaid invoices?",
+    );
+    expect(studentInvoice.answer).toMatch(/Billing & invoices/);
+    expect(studentInvoice.answer).not.toMatch(/Not available/);
   });
 
   it("leaves a course lookup on the record path", () => {

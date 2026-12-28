@@ -36,7 +36,7 @@ function notAvailable(query: string) {
   return [
     "Not available.",
     `Nothing on record for “${asked}”.`,
-    "I can answer from courses, classes, students, instructors, invoices, refunds, and support tickets.",
+    "I can answer from the left-menu pages, the steps for this account, and courses, classes, students, instructors, invoices, refunds, and support tickets.",
   ].join("\n");
 }
 

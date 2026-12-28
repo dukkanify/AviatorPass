@@ -15,6 +15,26 @@ export type HowToGuide = {
 
 const HOW = /\bhow (?:do|can|to|i)\b|كيف|ازاي|إزاي|ازاى|طريقة|خطوات/iu;
 
+/** Where/how tasks. "Where is the instrumentation course?" stays a record lookup. */
+const TASK =
+  /\bhow (?:do|can|to|i)\b|\bwhere (?:can|do|should|to)\b|كيف|ازاي|إزاي|ازاى|طريقة|خطوات|فين|أين أ|اين ا|أغير|اغير|أعدّل|اعدل|أعدل/iu;
+
+const CHANGE = /\b(change|edit|update|set|adjust|save)\b|غير|أغير|اغير|عدّل|اعدل|أعدل|تعديل/iu;
+
+const PRICE = /prices?|pricing|سعر|أسعار|اسعار|\b(?:kwd|aed|sar|usd|eur)\b/iu;
+
+const MOCK = /mock exams?|امتحان/iu;
+const EMAIL = /email automation|manual dispatch|manual email|dispatch email|بريد/iu;
+const SITE_COPY = /site copy|website text|public (?:page )?text|homepage text|نص الموقع/iu;
+const LOGO = /\blogo\b|branding|شعار/iu;
+const HIDE = /\bhide\b|اخفاء|إخفاء/iu;
+const REFUND = /refund|استرداد|استرجاع/iu;
+const JOIN = /\bjoin\b|انضم|ادخل المحاضرة|أدخل/iu;
+const RESCHEDULE = /reschedul|إعادة\s*جدول|اعادة\s*جدول|اعاد\p{L}*\s*جدول/iu;
+const CERTIFICATE = /certificates?|شهادة|شهادات/iu;
+const SUPPORT_ASK = /support|ticket|دعم|تذكرة/iu;
+const BOOK = /\bbook\b|احجز|حجز/iu;
+
 const VIDEO = /video|فيديو|upload|رفع|recorded video/iu;
 const CLASS = /class|classes|حصة|حصص|محاضرة/iu;
 const ASSIGN_COURSE = /assign|asign|تعيين|خصص/iu;
@@ -32,6 +52,7 @@ const NAME_STOP =
 function root(user: UserProfile) {
   if (user.role === ROLES.SUPER_ADMIN) return "super-admin";
   if (user.role === ROLES.ADMIN) return "admin";
+  if (user.role === ROLES.CHIEF_GROUND_INSTRUCTOR) return "cgi";
   if (user.role === ROLES.INSTRUCTOR) return "instructor";
   return "student";
 }
@@ -343,17 +364,330 @@ function assignCourseSteps(user: UserProfile, query: string): HowToGuide {
   );
 }
 
+function priceQuestion(query: string) {
+  if (!PRICE.test(query) || MOCK.test(query)) return false;
+  if (TASK.test(query) || CHANGE.test(query)) return true;
+  return /^\s*(?:the\s+)?(?:course|courses|atpl|package|checkout)?\s*prices?\s*\??\s*$/i.test(
+    query.trim(),
+  );
+}
+
+function priceSteps(user: UserProfile): HowToGuide {
+  const href = user.role === ROLES.SUPER_ADMIN ? "/super-admin/courses" : courseHref(user);
+  if (user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Package prices are saved by a Super Admin",
+      href,
+      [
+        "Checkout prices are package prices. Only a Super Admin can save them.",
+        "A Super Admin opens Courses, edits Basics & PPL package prices and ATPL package prices, then presses Save package prices and Save ATPL prices.",
+        "Each currency is its own field: KWD, AED, SAR, USD, and EUR.",
+        user.role === ROLES.STUDENT
+          ? "A student sees the saved price at checkout and cannot change it."
+          : "This account cannot save those prices.",
+      ].join("\n"),
+    );
+  }
+  return pack(
+    "Change package prices",
+    "/super-admin/courses",
+    [
+      "Change course prices on Courses. The catalogue list does not edit the checkout prices.",
+      "1. Open Courses.",
+      "2. In Basics & PPL package prices, enter KWD, AED, SAR, USD, and EUR for each Recorded and Live package.",
+      "3. Press Save package prices.",
+      "4. In ATPL package prices, enter each currency for the 1-subject, 5-subject, and 13-subject packages.",
+      "5. Press Save ATPL prices.",
+      "Each currency field is saved on its own. AED is the United Arab Emirates amount.",
+    ].join("\n"),
+  );
+}
+
+function mockPriceSteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.ADMIN && user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Mock exam prices",
+      user.role === ROLES.STUDENT ? "/student/mock-exams" : `/${root(user)}/dashboard`,
+      "Mock exam prices are set by an admin on Mock exams. This account cannot change them. A student opens Mock exams to see the amount before payment.",
+    );
+  }
+  return pack(
+    "Change mock exam prices",
+    `/${root(user)}/mock-exams`,
+    [
+      "Change mock exam prices on Mock exams.",
+      "1. Open Mock exams.",
+      "2. Under Exam prices, set the Base price for each exam.",
+      "3. Press Save pricing.",
+      "Students see that amount before any rush fee.",
+    ].join("\n"),
+  );
+}
+
+function emailSteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.ADMIN && user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Email automation",
+      `/${root(user)}/dashboard`,
+      "Email automation and Manual dispatch are on the admin and Super Admin accounts.",
+    );
+  }
+  return pack(
+    "Email automation",
+    `/${root(user)}/email`,
+    [
+      "Email automation sends the platform emails. Manual dispatch is on the same page.",
+      "1. Open Email automation.",
+      "2. Under Manual dispatch, choose the event.",
+      "3. Enter the recipient email, the title, and the detail.",
+      "4. Press Dispatch email.",
+    ].join("\n"),
+  );
+}
+
+function siteCopySteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Site copy",
+      `/${root(user)}/dashboard`,
+      "Only a Super Admin edits the public website text, from Site copy.",
+    );
+  }
+  return pack(
+    "Edit site copy",
+    "/super-admin/site-copy",
+    [
+      "Edit the public website text from Site copy.",
+      "1. Open Site copy.",
+      "2. Choose the page.",
+      "3. Edit the headline or the body.",
+      "4. Press Save.",
+    ].join("\n"),
+  );
+}
+
+function logoSteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Logo",
+      `/${root(user)}/dashboard`,
+      "Only a Super Admin changes the logo, from Platform Settings.",
+    );
+  }
+  return pack(
+    "Change the logo",
+    "/super-admin/settings",
+    [
+      "Change the logo from Platform Settings.",
+      "1. Open Platform Settings.",
+      "2. Open Branding.",
+      "3. Set Platform logo.",
+      "4. Press Save changes.",
+    ].join("\n"),
+  );
+}
+
+function hideCourseSteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Hide a course",
+      courseHref(user),
+      "Only a Super Admin hides a course. Open Course publishing, turn on Hide course, and press Save publishing.",
+    );
+  }
+  return pack(
+    "Hide a course",
+    "/super-admin/courses/publishing",
+    [
+      "Hide a course from Course publishing.",
+      "1. Open Course publishing.",
+      "2. Find the course.",
+      "3. Turn on Hide course.",
+      "4. Press Save publishing.",
+      "A hidden course is removed from the public pages.",
+    ].join("\n"),
+  );
+}
+
+function refundSteps(user: UserProfile): HowToGuide {
+  if (user.role === ROLES.STUDENT) {
+    return pack(
+      "Request a refund",
+      "/student/billing",
+      [
+        "Request a refund from Billing & invoices.",
+        "1. Open Billing & invoices.",
+        "2. Find the order.",
+        "3. Press Request refund.",
+        "An admin reviews the request on Payments.",
+      ].join("\n"),
+    );
+  }
+  if (user.role !== ROLES.ADMIN && user.role !== ROLES.SUPER_ADMIN) {
+    return pack(
+      "Refunds",
+      `/${root(user)}/dashboard`,
+      "A student requests a refund from Billing & invoices. An admin approves or rejects it on Payments.",
+    );
+  }
+  return pack(
+    "Review a refund",
+    `/${root(user)}/payments`,
+    [
+      "Review a refund on Payments.",
+      "1. Open Payments.",
+      "2. Open Refund center.",
+      "3. Press Approve or Reject on a requested refund.",
+    ].join("\n"),
+  );
+}
+
+function joinSteps(user: UserProfile): HowToGuide {
+  const href =
+    user.role === ROLES.STUDENT
+      ? "/student/schedule"
+      : user.role === ROLES.INSTRUCTOR
+        ? "/instructor/schedule"
+        : user.role === ROLES.CHIEF_GROUND_INSTRUCTOR
+          ? "/cgi/schedule"
+          : `/${root(user)}/classes`;
+  return pack(
+    "Join a class",
+    href,
+    [
+      "Join the live class from Schedule when it starts.",
+      "1. Open Schedule.",
+      "2. Find the class.",
+      "3. Press Join Zoom.",
+    ].join("\n"),
+  );
+}
+
+function rescheduleSteps(user: UserProfile): HowToGuide {
+  if (user.role === ROLES.STUDENT) {
+    return pack(
+      "Reschedule a class",
+      "/student/schedule",
+      "Students cannot reschedule a class. The Chief Ground Instructor or an admin moves it. Next: open Schedule to see the current time.",
+    );
+  }
+  if (user.role === ROLES.INSTRUCTOR) {
+    return pack(
+      "Reschedule a class",
+      "/instructor/schedule",
+      [
+        "Reschedule only a class you teach or assist.",
+        "1. Open Schedule.",
+        "2. Find the class.",
+        "3. Press Reschedule +1 day.",
+      ].join("\n"),
+    );
+  }
+  const href =
+    user.role === ROLES.CHIEF_GROUND_INSTRUCTOR
+      ? "/cgi/schedule"
+      : user.role === ROLES.SUPER_ADMIN
+        ? "/admin/schedule"
+        : `/${root(user)}/schedule`;
+  return pack(
+    "Reschedule a class",
+    href,
+    [
+      "Reschedule a live class from Schedule.",
+      "1. Open Schedule.",
+      "2. Find the class.",
+      "3. Press Reschedule +1 day.",
+      "The class moves one day forward.",
+    ].join("\n"),
+  );
+}
+
+function certificateSteps(user: UserProfile): HowToGuide {
+  const href =
+    user.role === ROLES.STUDENT
+      ? "/student/certificates"
+      : user.role === ROLES.INSTRUCTOR
+        ? "/instructor/certificates"
+        : `/${root(user)}/certificates`;
+  return pack(
+    "Certificates",
+    href,
+    "Certificates lists the issued course certificates. Next: open Certificates.",
+  );
+}
+
+function supportSteps(user: UserProfile): HowToGuide {
+  if (user.role === ROLES.STUDENT) {
+    return pack(
+      "Contact support",
+      "/student/support",
+      [
+        "Contact support from Support.",
+        "1. Open Support.",
+        "2. Enter the subject and describe the issue.",
+        "3. Press Submit ticket.",
+      ].join("\n"),
+    );
+  }
+  return pack(
+    "Support tickets",
+    `/${root(user)}/support`,
+    "Support holds the help tickets. Next: open Support and open the ticket.",
+  );
+}
+
+function bookMockSteps(user: UserProfile): HowToGuide {
+  if (user.role !== ROLES.STUDENT) {
+    return pack(
+      "Mock exams",
+      user.role === ROLES.INSTRUCTOR ? "/instructor/mock-exams" : `/${root(user)}/mock-exams`,
+      "A student books a mock exam from Mock exams. Staff manage the sessions and the prices on Mock exams.",
+    );
+  }
+  return pack(
+    "Book a mock exam",
+    "/student/mock-exams",
+    [
+      "Book a mock exam from Mock exams.",
+      "1. Open Mock exams.",
+      "2. Choose the exam and a time.",
+      "3. Press Confirm and pay.",
+    ].join("\n"),
+  );
+}
+
 export function howToGuide(user: UserProfile, query: string): HowToGuide | null {
-  if (!HOW.test(query)) return null;
+  if (MOCK.test(query) && PRICE.test(query)) return mockPriceSteps(user);
+  if (priceQuestion(query)) return priceSteps(user);
+  if (user.role === ROLES.STUDENT && /invoice|billing|فاتورة|فواتير/i.test(query)) {
+    return pack(
+      "Billing & invoices",
+      "/student/billing",
+      "Billing & invoices lists your payments and invoices. Next: open Billing & invoices.",
+    );
+  }
+  if (user.role === ROLES.STUDENT && SUPPORT_ASK.test(query)) return supportSteps(user);
+  if (!TASK.test(query) && !CHANGE.test(query)) return null;
   if (VIDEO.test(query)) return videoSteps(user, query);
   if (ASSIGNMENT_ENGINE.test(query)) return assignmentEngineSteps(user);
+  if (EMAIL.test(query)) return emailSteps(user);
+  if (SITE_COPY.test(query)) return siteCopySteps(user);
+  if (LOGO.test(query)) return logoSteps(user);
+  if (REFUND.test(query)) return refundSteps(user);
+  if (HIDE.test(query) && COURSE.test(query)) return hideCourseSteps(user);
   if (ASSIGN_COURSE.test(query) && (COURSE.test(query) || /instructor|مدرب/iu.test(query))) {
     return assignCourseSteps(user, query);
   }
   if (PUBLISH.test(query) && COURSE.test(query)) return publishCourseSteps(user);
   if (ADD_COURSE.test(query)) return addCourseSteps(user);
+  if (RESCHEDULE.test(query)) return rescheduleSteps(user);
+  if (JOIN.test(query) && CLASS.test(query)) return joinSteps(user);
+  if (MOCK.test(query) && (BOOK.test(query) || TASK.test(query))) return bookMockSteps(user);
+  if (CERTIFICATE.test(query)) return certificateSteps(user);
+  if (SUPPORT_ASK.test(query) && !/how many|open support/i.test(query)) return supportSteps(user);
   if (CLASS.test(query)) return classSteps(user);
   if (ACCOUNT.test(query)) return accountSteps(user);
+  if (!HOW.test(query)) return null;
   const asked = query.trim().replace(/\s+/g, " ").slice(0, 180);
   return pack(
     "Not available",
@@ -361,7 +695,7 @@ export function howToGuide(user: UserProfile, query: string): HowToGuide | null 
     [
       "Not available.",
       `There is no step for “${asked}”.`,
-      "Steps on record: add a course, publish a course, assign a course instructor, use Assignment Engine, schedule a class, add a user or instructor, and save a lesson video URL.",
+      "Steps on record: change package prices, add a course, publish or hide a course, assign a course instructor, use Assignment Engine, schedule or join a class, add a user or instructor, save a lesson video URL, send a manual email, edit site copy, change the logo, review a refund, and book a mock exam.",
     ].join("\n"),
   );
 }
