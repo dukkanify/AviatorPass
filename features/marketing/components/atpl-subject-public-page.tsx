@@ -6,6 +6,10 @@ import { Button } from "@/components/ui/button";
 import { ATPL_COMPLETE_PACKAGE_NAME } from "@/constants/atpl-complete-package";
 import { ACTION_LABELS } from "@/constants/programme-terms";
 import { routes } from "@/constants/routes";
+import {
+  AtplSalesClosedBanner,
+  AtplSalesClosedNotice,
+} from "@/features/marketing/components/atpl-sales-closed-notice";
 import { atplSubjectPublicHref } from "@/lib/marketing/atpl-subject-ref";
 import type { AtplLandingSubjectPublic } from "@/types/atpl-subjects";
 
@@ -26,6 +30,7 @@ function AtplSubjectPublicPage({
 }: AtplSubjectPublicPageProps) {
   return (
     <div className="landing-root home-premium">
+      {salesOpen ? null : <AtplSalesClosedBanner />}
       <section className="atpl-section atpl-section-dark pt-16 sm:pt-20">
         <div className="container-app grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center">
           <div>
@@ -44,9 +49,7 @@ function AtplSubjectPublicPage({
                   </Link>
                 </Button>
               ) : (
-                <p className="text-sm font-medium text-white">
-                  ATPL enrollment is closed. New ATPL packages are not available for purchase.
-                </p>
+                <AtplSalesClosedNotice className="w-full" />
               )}
               <Button size="lg" variant="outline" className="border-white/30 text-white" asChild>
                 <Link href={routes.atpl}>All 13 subjects</Link>

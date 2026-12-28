@@ -32,6 +32,11 @@ import {
   readCheckoutCountryCookie,
   writeCheckoutCountryCookie,
 } from "@/services/payments/currency-detection";
+import {
+  ATPL_SALES_CLOSED_BODY,
+  ATPL_SALES_CLOSED_SOON,
+  ATPL_SALES_CLOSED_TITLE,
+} from "@/lib/marketing/atpl-sales-closed-copy";
 import type { CatalogProduct, PaymentMethodBrand } from "@/types/payments";
 
 type Quote = {
@@ -318,7 +323,9 @@ function GuestCheckoutView() {
           Secure checkout
         </p>
         <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-          Enrol in Aviator Pass
+          {loadError && /not available for purchase/i.test(loadError)
+            ? ATPL_SALES_CLOSED_TITLE
+            : "Enrol in Aviator Pass"}
         </h1>
         {loadError ? null : (
           <p className="mt-3 max-w-xl text-muted-foreground">
@@ -332,17 +339,30 @@ function GuestCheckoutView() {
           </p>
         ) : null}
         {loadError ? (
-          <div className="mt-3 space-y-2">
-            <p className="text-sm text-destructive">{loadError}</p>
-            {/not available for purchase/i.test(loadError) ? (
+          /not available for purchase/i.test(loadError) ? (
+            <div
+              role="status"
+              className="mt-5 rounded-2xl border border-accent/40 bg-accent/10 px-4 py-4 text-left sm:px-5"
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                {ATPL_SALES_CLOSED_SOON}
+              </p>
+              <p className="mt-1 font-display text-xl font-semibold tracking-tight text-foreground">
+                {ATPL_SALES_CLOSED_TITLE}
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {ATPL_SALES_CLOSED_BODY}
+              </p>
               <Link
                 href={routes.atpl}
-                className="text-sm font-medium text-accent underline-offset-4 hover:underline"
+                className="mt-3 inline-block text-sm font-medium text-accent underline-offset-4 hover:underline"
               >
                 Back to the ATPL Course
               </Link>
-            ) : null}
-          </div>
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-destructive">{loadError}</p>
+          )
         ) : null}
       </div>
 

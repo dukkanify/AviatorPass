@@ -45,7 +45,7 @@ function EasyAtplSales() {
     toast.success(
       result.data.atplSalesOpen
         ? "ATPL sales are open"
-        : "ATPL sales are closed. Enrolled students keep access.",
+        : "ATPL Course is closed. Coming soon. Enrolled students keep access.",
     );
   }
 
@@ -70,7 +70,7 @@ function EasyAtplSales() {
               <p className="text-xs text-muted-foreground">
                 {open
                   ? "New students can choose an ATPL package and pay."
-                  : "The ATPL page shows that enrollment is closed. Checkout refuses new ATPL purchases."}
+                  : "The ATPL page shows Closed and Coming soon. Checkout refuses new ATPL purchases."}
               </p>
             </div>
             <Switch checked={open} onCheckedChange={setOpen} aria-label="ATPL sales open" />

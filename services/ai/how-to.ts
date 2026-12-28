@@ -505,7 +505,7 @@ function stopAtplSteps(user: UserProfile): HowToGuide {
       "1. Open Courses.",
       "2. In ATPL sales, turn off ATPL sales open.",
       "3. Press Save ATPL sales.",
-      "The public ATPL page then shows that enrollment is closed, and checkout refuses new ATPL purchases.",
+      "The public ATPL page then shows that the ATPL Course is closed and coming soon, and checkout refuses new ATPL purchases.",
       "Students already enrolled keep their access.",
       "To sell ATPL again, turn ATPL sales open back on and press Save ATPL sales.",
     ].join("\n"),
