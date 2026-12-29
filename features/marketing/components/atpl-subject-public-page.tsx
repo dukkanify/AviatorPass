@@ -51,9 +51,12 @@ function AtplSubjectPublicPage({
               ) : (
                 <AtplSalesClosedNotice className="w-full" />
               )}
-              <Button size="lg" variant="outline" className="border-white/30 text-white" asChild>
-                <Link href={routes.atpl}>All 13 subjects</Link>
-              </Button>
+              <Link
+                href={routes.atpl}
+                className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/30 bg-white/10 px-5 text-base font-medium text-white hover:bg-white/16"
+              >
+                All 13 subjects
+              </Link>
             </div>
             {priceLabel ? (
               <p className="mt-4 text-sm text-white/60">From {priceLabel} · live training</p>
