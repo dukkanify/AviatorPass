@@ -2,11 +2,11 @@
 
 ## Targets
 
-| Layer                              | Platform                                              |
-| ---------------------------------- | ----------------------------------------------------- |
-| Web app                            | Vercel                                                |
-| Database / Auth / Storage (target) | Supabase                                              |
-| Current demo data                  | `.data/*.json` on the Node filesystem (local/preview) |
+| Layer | Platform |
+| Web app (current production) | Vercel |
+| Web app (VPS prep) | Node on a VPS — see `docs/VPS_NAMECHEAP.md` |
+| Database / Auth / Storage (target) | Supabase |
+| Current demo data | `.data/*.json` on the Node filesystem (local/preview) |
 
 ## Prerequisites
 
@@ -70,3 +70,7 @@ npm run smoke:production
 Pushing `main` also runs **Deploy AviatorPass Production**. If `VERCEL_AVIATORPASS_DEPLOY_HOOK` is not in the GitHub Environment `Production`, that job **skips** the hook POST (Vercel Git still deploys `main`) and then polls `/api/health`. Manual `workflow_dispatch` and `npm run deploy:production` still require the secret.
 
 Walk `docs/PRODUCTION_CHECKLIST.md`.
+
+## VPS (Namecheap or any Ubuntu host)
+
+Vercel remains the live web host until DNS is switched. Prepared files and the start order are in `docs/VPS_NAMECHEAP.md`.

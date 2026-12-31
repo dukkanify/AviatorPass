@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Exo_2, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
 import { AppProviders } from "@/providers/app-providers";
 import { siteConfig } from "@/config/site";
@@ -7,23 +7,23 @@ import { APP_METADATA } from "@/constants/navigation";
 
 import "@/styles/globals.css";
 
-const ibmPlex = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "600"],
+const ibmPlex = localFont({
+  src: "./fonts/ibm-plex-sans-latin.woff2",
+  weight: "400 600",
   variable: "--font-ibm-plex",
   display: "swap",
   preload: true,
-  adjustFontFallback: true,
+  adjustFontFallback: "Arial",
 });
 
 /** Wide aerodynamic display face — Stimulatio Flat web substitute */
-const exo2 = Exo_2({
-  subsets: ["latin"],
-  weight: ["600", "700"],
+const exo2 = localFont({
+  src: "./fonts/exo-2-latin.woff2",
+  weight: "600 700",
   variable: "--font-exo-2",
   display: "swap",
   preload: false,
-  adjustFontFallback: true,
+  adjustFontFallback: "Arial",
 });
 
 export const metadata: Metadata = {

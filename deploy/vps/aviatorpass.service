@@ -1,0 +1,21 @@
+[Unit]
+Description=AviatorPass Next.js
+After=network.target
+
+[Service]
+Type=simple
+User=aviatorpass
+Group=aviatorpass
+WorkingDirectory=/opt/aviatorpass
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOSTNAME=127.0.0.1
+EnvironmentFile=-/opt/aviatorpass/.env.production
+ExecStart=/opt/aviatorpass/deploy/vps/start.sh
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
