@@ -1,0 +1,11 @@
+[Unit]
+Description=AviatorPass email queue and Zoom upgrade cron
+After=aviatorpass.service
+Requires=aviatorpass.service
+
+[Service]
+Type=oneshot
+User=aviatorpass
+Group=aviatorpass
+WorkingDirectory=/opt/aviatorpass
+ExecStart=/opt/aviatorpass/deploy/vps/cron-email-queue.sh

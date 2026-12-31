@@ -4,7 +4,7 @@ This guide covers security, environments, monitoring, backups, CI/CD, and launch
 
 ## Architecture (runtime)
 
-- **Frontend / BFF:** Next.js 15 on Vercel (recommended)
+- **Frontend / BFF:** Next.js 15 on Vercel today; VPS files are in `docs/VPS_NAMECHEAP.md`
 - **Data (current):** JSON stores under `.data/` (auth, courses, learning, payments, analytics, AI, ops logs)
 - **Data (target):** Supabase Postgres + Storage — see `database/migrations/` and `database/README.md`
 - **Auth:** OTP + signed session cookies (`lib/security/session-token.ts`)

@@ -42,6 +42,7 @@ export async function GET(request: Request) {
       vercelEnv: process.env.VERCEL_ENV ?? null,
       vercelUrl: process.env.VERCEL_URL ?? null,
       target: process.env.VERCEL_TARGET_ENV ?? null,
+      host: process.env.VERCEL ? "vercel" : "node",
     };
 
     return NextResponse.json({
