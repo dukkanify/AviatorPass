@@ -41,7 +41,8 @@
     "db:studio": "prisma studio --schema=database/prisma/schema.prisma",
     "db:store-import": "node scripts/json-store-import.mjs",
     "vps:check": "bash deploy/vps/check-env.sh",
-    "vps:build": "bash deploy/vps/build.sh"
+    "vps:build": "bash deploy/vps/build.sh",
+    "vps:pull-env": "node deploy/vps/pull-production-env.mjs"
   },
   "keywords": [
     "aviation",

@@ -7,10 +7,9 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
 if [[ ! -f "$ROOT/.env.production" ]]; then
-  cp "$ROOT/deploy/vps/env.vps.example" "$ROOT/.env.production"
-  chmod 600 "$ROOT/.env.production"
-  echo "Created $ROOT/.env.production from the VPS template."
-  echo "Fill the secrets on the server, then run this script again."
+  echo "Missing $ROOT/.env.production."
+  echo "Copy every live production key first: node deploy/vps/pull-production-env.mjs"
+  echo "Then place that file on the server and run this script again."
   exit 1
 fi
 
